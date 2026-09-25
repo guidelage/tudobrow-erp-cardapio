@@ -880,6 +880,9 @@ nav button{position:relative}
   text-align:left;box-shadow:var(--sombra)}
 .iniAtalho span{font-size:20px}
 @media(hover:hover){ .iniAtalho:hover{background:#f7ecdc} }
+/*──────── V6.5 · encomenda recém-aceita pisca no funil ────────*/
+@keyframes piscaNovo{0%,100%{box-shadow:var(--sombra,0 1px 3px rgba(0,0,0,.08))}30%,70%{box-shadow:0 0 0 3px var(--laranja)}}
+.piscaNovo{animation:piscaNovo 1.2s ease 2}
 /*──────── V6.0 · Desempenho ────────*/
 .anlPeriodo{margin-bottom:10px}
 .anlTopo{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:9px;margin-bottom:6px}
@@ -1064,19 +1067,28 @@ function higienizar(txt){
 var EMOJI_ZAP='auto';      /* 'auto' = troca só no computador (recomendado)
                               'sempre' = nunca troca (deixa o emoji original)
                               'nunca'  = troca em todo aparelho              */
-/* '' = some. Qualquer emoji fora do BMP que não esteja nesta lista também some. */
-/* Emoji fora do BMP  →  equivalente que mora no BMP e chega inteiro.
-   O U+FE0F no destino é o "seletor de cor": mantém o desenho colorido em vez
-   do símbolo preto. Ele também é do BMP, então passa sem problema.
-   Emoji fora do BMP que NÃO estiver nesta lista simplesmente some — junto
-   com o espaço que sobraria antes dele. */
+/* V6.5 · a causa de verdade: o encurtador wa.me, no computador, redireciona
+   para api.whatsapp.com e depois para web.whatsapp.com, re-codificando o texto
+   no caminho — é aí que o emoji de 4 bytes se parte e vira "�". Os links agora
+   vão direto para api.whatsapp.com/send (o destino final do próprio wa.me).
+   A troca por emoji "primo" continua como rede de segurança no computador até
+   você confirmar: abra o ERP com ?emoji=original no fim do endereço, mande uma
+   mensagem de teste e, se o emoji chegar inteiro, mude EMOJI_ZAP para 'sempre'. */
+try{ if(/[?&]emoji=original\b/.test(location.search)) EMOJI_ZAP='sempre'; }catch(e){}
 var EMOJI_SEGURO={
-  '\uD83C\uDF6B':'\u2764\uFE0F',   /* 🍫 → ❤️  título do pedido      */
+  '\uD83C\uDF6B':'\u2728',         /* 🍫 → ✨                        */
   '\uD83E\uDDE1':'\u2764\uFE0F',   /* 🧡 → ❤️  coração da marca      */
   '\uD83D\uDC4D':'\u2714\uFE0F',   /* 👍 → ✔️                       */
   '\uD83C\uDF89':'\u2728',         /* 🎉 → ✨                        */
+  '\uD83C\uDF82':'\u2728',         /* 🎂 → ✨  aniversário           */
   '\uD83E\uDDFE':'\u2709\uFE0F',   /* 🧾 → ✉️  comprovante          */
-  '\uD83D\uDCCD':'\u27A4'          /* 📍 → ➤   endereço              */
+  '\uD83D\uDCCD':'\u27A1\uFE0F',   /* 📍 → ➡️  endereço              */
+  '\uD83D\uDEF5':'\u26A1',         /* 🛵 → ⚡  delivery              */
+  '\uD83C\uDFE0':'\u2705',         /* 🏠 → ✅  retirada              */
+  '\uD83D\uDE0A':'\u263A\uFE0F',   /* 😊 → ☺️                       */
+  '\uD83D\uDE42':'\u263A\uFE0F',   /* 🙂 → ☺️                       */
+  '\uD83D\uDC9B':'\u2764\uFE0F',   /* 💛 → ❤️                       */
+  '\uD83D\uDE14':''                /* 😔 → some                      */
 };
 /* Pares substitutos (emoji fora do BMP) com os acessórios que vêm grudados:
    U+FE0F (seletor de cor) e U+200D (juntador de emoji composto). O espaço da
@@ -1115,7 +1127,7 @@ function paraZap(texto){
 /* Único ponto que monta link de WhatsApp no ERP: número opcional, texto sempre tratado */
 function urlZap(tel,texto){
   var d=so9(tel); if(d && d.length<=11) d='55'+d;
-  return 'https://wa.me/'+d+'?text='+encodeURIComponent(paraZap(texto));
+  return 'https://api.whatsapp.com/send?'+(d?'phone='+d+'&':'')+'text='+encodeURIComponent(paraZap(texto));
 }
 
 function toast(m){ var t=$('#toast'); t.innerHTML='<div class="toast">'+esc(m)+'</div>';
@@ -1275,9 +1287,44 @@ function sair(){
     return supabaseClient.auth.signOut().catch(function(){});
   }).then(function(){ mostrarLogin('Você saiu. Até já!'); });
 }
+var TROCA_SENHA=false, ERRO_RETORNO_SENHA='';
+function lerRetornoDeSenha(){
+  var h=''; try{ h=String(location.hash||'').replace(/^#/,''); }catch(e){}
+  if(!/access_token=|error_description=/.test(h)) return Promise.resolve();
+  var q={}; h.split('&').forEach(function(par){ var i=par.indexOf('=');
+    if(i>0) q[decodeURIComponent(par.slice(0,i))]=decodeURIComponent(par.slice(i+1).replace(/\+/g,' ')); });
+  try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){}   /* tira os tokens da barra */
+  if(q.error_description){ ERRO_RETORNO_SENHA='O link de troca de senha expirou ou já foi usado. Peça outro em "Esqueci minha senha".'; return Promise.resolve(); }
+  if(!q.access_token || !q.refresh_token) return Promise.resolve();
+  TROCA_SENHA = q.type==='recovery';
+  return Promise.resolve(supabaseClient.auth.setSession({access_token:q.access_token, refresh_token:q.refresh_token}))
+    .then(function(r){ if(r && r.error){ TROCA_SENHA=false; ERRO_RETORNO_SENHA='Esse link não vale mais. Peça outro em "Esqueci minha senha".'; } })
+    .catch(function(){ TROCA_SENHA=false; });
+}
+function modalNovaSenha(){
+  abrir('<h2>🔑 Crie sua senha nova</h2><p class="dica">Você entrou pelo link do e-mail. Escolha a senha nova (mínimo 8 caracteres).</p>'+
+    '<label class="f"><span>Senha nova</span><input id="novaSenha1" type="password" autocomplete="new-password" minlength="8"></label>'+
+    '<label class="f"><span>Repita a senha</span><input id="novaSenha2" type="password" autocomplete="new-password" minlength="8"></label>'+
+    '<div class="erroLogin" id="novaSenhaErro"></div>'+
+    '<div class="f2" style="margin-top:12px"><button class="btn suave" data-m="fechar">Depois</button>'+
+    '<button class="btn" data-m="salvar">Salvar senha</button></div>',
+    function(a){
+      if(a!=='salvar') return;
+      var s1=($('#novaSenha1')||{}).value||'', s2=($('#novaSenha2')||{}).value||'', er=$('#novaSenhaErro');
+      function erro(m){ if(er){ er.textContent=m; er.className='erroLogin on'; } }
+      if(s1.length<8) return erro('A senha precisa de pelo menos 8 caracteres.');
+      if(s1!==s2) return erro('As duas senhas não estão iguais.');
+      return Promise.resolve(supabaseClient.auth.updateUser({password:s1})).then(function(r){
+        if(r && r.error) return erro(r.error.message||'Não consegui trocar agora.');
+        TROCA_SENHA=false; fechar(); toast('Senha trocada ✅');
+      });
+    });
+}
 function recuperarSenha(email){
   if(!supabaseClient) return Promise.resolve(false);
-  return supabaseClient.auth.resetPasswordForEmail(email)
+  /* V6.5: sem redirectTo, o Supabase manda o link para o "Site URL" do projeto —
+     que ainda era o endereço do Netlify. Agora volta sempre para este ERP. */
+  return supabaseClient.auth.resetPasswordForEmail(email,{redirectTo:urlDoErp()})
     .then(function(r){ return !r.error; }).catch(function(){ return false; });
 }
 
@@ -2486,6 +2533,10 @@ var T={};                       // T.nomeDaTela = function(){ return html }
    manterAba=true e não é redirecionado. */
 function ir(v,manterAba){
   if(v==='loja_virtual' && !manterAba) LOJA_ABA='status';
+  /* V6.5: a aba Desempenho guardava o primeiro resultado e nunca buscava de
+     novo — quem testava no cardápio e voltava aqui via o número antigo. Agora
+     entrar na aba sempre confere o banco (mantendo os números na tela). */
+  if(v==='analytics' && ANL.estado!=='carregando' && (!ANL.em || Date.now()-ANL.em>15000)) setTimeout(carregarAnalytics,0);
   TELA=v; lsSet('tb.tela',v); window.scrollTo(0,0); desenhar();
 }
 
@@ -2943,13 +2994,15 @@ function htmlPedidosOnline(){
             '<button class="btn suave p" data-ped="aceitar:'+p.id+'">Aceitar sem pagar</button>'
           : '<button class="btn p" data-ped="aceitar:'+p.id+'">✅ Aceitar</button>')+
         (so9(cli.tel)?'<button class="btn suave p" data-ped="zap:'+p.id+'">💬 WhatsApp</button>':'')+
+        '<button class="btn suave p" data-ped="imprimir:'+p.id+'">🖨️ Comanda</button>'+
         '<button class="btn suave p" data-ped="recusar:'+p.id+'">Recusar</button></div></div>';
   }).join('');
   var hist=(PED.lista||[]).filter(function(p){ return p.status!=='novo'; }).slice(0,40).map(function(p){
     var r=ROT_PED[p.status]||[p.status,''];
     return '<div><div class="cresce"><div class="peq b corta">#'+p.numero+' · '+esc(p.cliente_nome||'Sem nome')+'</div>'+
       '<div class="mini fraco">'+horaPedido(p.criado_em)+' · '+esc(itensPedidoTxt(p.dados||{}))+'</div></div>'+
-      '<span class="tag '+r[1]+'">'+r[0]+'</span><div class="num peq" style="min-width:74px;text-align:right">'+money(pnum(p.total))+'</div></div>';
+      '<span class="tag '+r[1]+'">'+r[0]+'</span><div class="num peq" style="min-width:74px;text-align:right">'+money(pnum(p.total))+'</div>'+
+      '<button class="ibtn" data-ped="imprimir:'+p.id+'" title="Imprimir comanda" aria-label="Imprimir comanda do pedido '+p.numero+'">🖨️</button></div>';
   }).join('');
   return '<div class="card'+(novos.length?' laranja':'')+'"><div class="entre"><h2 style="margin:0">📥 Pedidos do cardápio'+
       (novos.length?' <span class="tag laranja">'+novos.length+' novo'+(novos.length>1?'s':'')+'</span>':'')+'</h2>'+
@@ -3018,7 +3071,9 @@ function aceitarPedido(id,marcarPago){
     if(total>0.005){ lancarAdiantamento(e.id, total, meioDoPedido(d.pagamento)); lancou=true; }
   }
   return marcarPedido(p,'aceito',{encomenda_id:e.id}).then(function(){
-    FASE='todas'; pintarBadgePedidos(); redesenharMantendo();
+    /* V6.5: depois de aceitar, o funil abre direto em Agendados (é onde o
+       pedido está agora) e rola até a encomenda recém-criada, que pisca. */
+    FASE='agendado'; pintarBadgePedidos(); redesenharMantendo(); focarEncomenda(e.id);
     toast(lancou
       ? 'Pedido #'+p.numero+' aceito e pago ✅'
       : 'Pedido #'+p.numero+' virou encomenda ✅'+
@@ -3049,6 +3104,7 @@ function acaoPedido(a){
       'Já caiu, aceitar', function(){ aceitarPedido(id,true); });
   }
   if(q[0]==='recusar') return recusarPedido(id);
+  if(q[0]==='imprimir') return modalRecibo(id,'ped');
   if(q[0]==='zap'){ var p=pedidoDe(id), cli=((p||{}).dados||{}).cliente||{};
     try{ window.open(urlZap(cli.tel,'Oi '+(cli.nome||'')+'! Recebemos o seu pedido #'+(p&&p.numero)+' 🍫'),'_blank'); }catch(e){} return; }
   if(q[0]==='som'){ PED.som=!PED.som; lsSet('tb.pedSom',PED.som?'1':'0'); if(PED.som) bip(); return redesenharMantendo(); }
@@ -3056,6 +3112,13 @@ function acaoPedido(a){
   if(q[0]==='sql') return modalSqlCompleto();
 }
 
+function focarEncomenda(id){
+  setTimeout(function(){
+    var el=document.querySelector('[data-enc-card="'+id+'"]'); if(!el) return;
+    try{ el.scrollIntoView({behavior:'smooth',block:'center'}); }catch(e){ el.scrollIntoView(); }
+    el.classList.add('piscaNovo'); setTimeout(function(){ el.classList.remove('piscaNovo'); },2400);
+  },60);
+}
 T.encomendas=function(){
   var lista=D.encomendas.slice().sort(function(a,b){
     if(a.status==='entregue'&&b.status!=='entregue') return 1;
@@ -3095,7 +3158,7 @@ T.encomendas=function(){
         dataBR(p.data)+' · '+esc(p.meio)+'</div><div class="num mini b verde">'+money(p.valor)+'</div>'+
         (e.status!=='entregue'?'<button class="ibtn" data-del-sinal="'+e.id+':'+p.id+
           '" title="Excluir sinal">🗑️</button>':'')+'</div>'; }).join('');
-    return '<div class="card" style="padding:14px">'+
+    return '<div class="card" style="padding:14px" data-enc-card="'+esc(e.id)+'">'+
       '<div class="entre" style="align-items:flex-start">'+
         '<div class="cresce"><div class="b" style="font-family:var(--titulo);font-size:16px">'+
           esc(e.cliente||'Sem nome')+' '+quando+(e.pedidoNum?' <span class="tag azul">'+esc(e.pedidoNum)+'</span>':'')+'</div>'+
@@ -3321,7 +3384,7 @@ function exportarClientes(){
 }
 
 /*═════════════════════ V5.9 · EQUIPE E ACESSOS ═════════════════════
-  Os logins moram no Supabase Auth (o Netlify só hospeda as páginas). Criar um
+  Os logins moram no Supabase Auth (o Cloudflare Pages só hospeda as páginas). Criar um
   usuário exige a chave de administrador, que NUNCA pode ficar no navegador; por
   isso a criação passa pela Edge Function "equipe", instalada uma vez no Supabase.
   Papéis:  gerente  → tudo · vendedor → entra travado no Modo Vendedor, sem PIN
@@ -3365,6 +3428,10 @@ function senhaForte(){
   return s;
 }
 function urlDoErp(){ try{ return location.origin+location.pathname; }catch(e){ return ''; } }
+/* V6.5: o cardápio mora na raiz do mesmo domínio do ERP (…pages.dev/ e …pages.dev/erp) */
+function linkCardapioSugerido(){
+  try{ return /^https?:$/.test(location.protocol) && !/netlify\.app/i.test(location.host) ? location.origin+'/' : ''; }catch(e){ return ''; }
+}
 function modalAcessoPronto(nome,email,senha){
   var txt='Oi'+(nome?' '+nome.split(' ')[0]:'')+'! Seu acesso ao sistema da '+(D.cfg.par.negocio||'TudoBrow!')+':\n'+
     'Endereço: '+urlDoErp()+'\nE-mail: '+email+'\nSenha: '+senha+'\n(troque a senha no primeiro acesso se preferir)';
@@ -3375,7 +3442,7 @@ function modalAcessoPronto(nome,email,senha){
     '<button class="btn suave" data-m="fechar" style="width:100%;margin-top:10px">Fechar</button>',
     function(a){
       if(a==='copiar'){ try{ navigator.clipboard.writeText(txt).then(function(){ toast('Copiado 📋'); }); }catch(e){} }
-      if(a==='zap'){ try{ window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank'); }catch(e){} }
+      if(a==='zap'){ try{ window.open(urlZap('',txt),'_blank'); }catch(e){} }
     });
 }
 function modalNovoAcesso(){
@@ -3439,7 +3506,7 @@ T.equipe=function(){
   if(EQ.lista===null && EQ.estado!=='carregando' && !EQ.falta && !EQ.erro) setTimeout(carregarEquipe,0);
   var intro='<div class="card"><h2>👥 Equipe e acessos</h2><p class="dica" style="margin:4px 0 0">Crie aqui o login de cada pessoa. '+
     '<b>Gerente</b> vê e mexe em tudo. <b>Vendedor</b> entra direto no Modo Vendedor: vende, cuida de encomendas e pedidos do cardápio, '+
-    'mas não vê custo, lucro, preços nem ajustes, e não consegue destravar com PIN. Os logins ficam no Supabase; o Netlify só hospeda as páginas.</p></div>';
+    'mas não vê custo, lucro, preços nem ajustes, e não consegue destravar com PIN. Os logins ficam no Supabase; o Cloudflare Pages só hospeda as páginas.</p></div>';
   if(EQ.falta) return intro+'<div class="card laranja"><h2>Falta instalar uma vez (uns 5 minutos)</h2>'+
     '<ol class="passosEq">'+
       '<li>Rode o <b>SQL da versão 5.9</b> no Supabase (SQL Editor › New query › cole › Run).<br><button class="btn suave p" data-eq="sql">Ver o SQL</button></li>'+
@@ -3470,11 +3537,11 @@ var CODIGO_EQUIPE="// TudoBrow! · Edge Function \"equipe\" — cria e gerencia 
 /* V6.1 · a medição do cardápio (aba Desempenho) nunca esteve neste SQL:
    o botão "Ver o SQL" parou na versão 5.9, com fotos, pedidos e equipe. Sem
    a tabela e as funções abaixo, pôr na sacola não aparecia em lugar nenhum. */
-var SQL_MEDICAO="\n-- 4. MEDIÇÃO DO CARDÁPIO — a aba \"Desempenho\" do ERP (versão 6.1)\n--    Guarda só o caminho anônimo do visitante: entrou, abriu um produto, pôs\n--    na sacola, foi ao checkout, mandou o pedido. Nenhum nome, telefone ou\n--    endereço entra aqui.\ncreate table if not exists public.eventos_cardapio (\n  id        bigserial primary key,\n  criado_em timestamptz not null default now(),\n  sessao    text not null,\n  tipo      text not null check (tipo in ('visita','produto','sacola','checkout','pedido')),\n  cod       text,\n  nome      text,\n  valor     numeric(10,2),\n  novo      boolean not null default false\n);\ncreate index if not exists eventos_cardapio_data on public.eventos_cardapio (criado_em desc);\n\n-- Se a tabela já existia de uma versão anterior, garante que todas as colunas\n-- usadas pelas funções abaixo estão lá (não mexe nas que já existem).\nalter table public.eventos_cardapio add column if not exists criado_em timestamptz not null default now();\nalter table public.eventos_cardapio add column if not exists sessao    text;\nalter table public.eventos_cardapio add column if not exists tipo      text;\nalter table public.eventos_cardapio add column if not exists cod       text;\nalter table public.eventos_cardapio add column if not exists nome      text;\nalter table public.eventos_cardapio add column if not exists valor     numeric(10,2);\nalter table public.eventos_cardapio add column if not exists novo      boolean not null default false;\n\n-- Cada etapa conta UMA vez por sessão (e cada produto uma vez por sessão).\n-- Isso impede que recarregar a página infle os números e segura o tamanho da\n-- tabela. É o mesmo combinado que o cardápio já faz do lado do navegador.\n--\n-- ATENÇÃO: a versão anterior desta tabela não tinha essa trava, então quem já\n-- media tem linhas repetidas (cada recarga de página gravou outra \"visita\").\n-- Antes de criar o índice, apagamos as repetições guardando SEMPRE a primeira\n-- ocorrência de cada etapa — que é justamente a que interessa. Nada de valor\n-- se perde: o funil sempre contou visitante, não linha.\ndelete from public.eventos_cardapio\n where id in (\n   select id from (\n     select id, row_number() over (\n              partition by sessao, tipo, coalesce(cod,'')\n              order by criado_em, id) as n\n       from public.eventos_cardapio) t\n   where t.n > 1);\n\ncreate unique index if not exists eventos_cardapio_unico\n  on public.eventos_cardapio (sessao, tipo, coalesce(cod,''));\nalter table public.eventos_cardapio enable row level security;\n-- sem policy de leitura: ninguém lê a tabela direto, só pelas funções abaixo\n\n-- Versões antigas destas funções podem ter outra assinatura ou outro tipo de\n-- retorno — nesse caso \"create or replace\" falharia. Derruba o que existir.\ndo $guarda$\ndeclare r record;\nbegin\n  for r in select p.oid::regprocedure as f\n             from pg_proc p join pg_namespace n on n.oid = p.pronamespace\n            where n.nspname = 'public'\n              and p.proname in ('registrar_eventos','resumo_cardapio','diagnostico_cardapio')\n  loop\n    execute 'drop function if exists ' || r.f || ' cascade';\n  end loop;\nend $guarda$;\n\n-- o cardápio (sem login) só consegue GRAVAR evento, por esta função\ncreate or replace function public.registrar_eventos(p jsonb)\nreturns void\nlanguage plpgsql security definer set search_path = public as $$\ndeclare s text;\nbegin\n  s := left(coalesce(p->>'sessao',''), 64);\n  if s = '' then return; end if;\n  if jsonb_typeof(p->'itens') is distinct from 'array' then return; end if;\n  if jsonb_array_length(p->'itens') > 40 then return; end if;\n  insert into public.eventos_cardapio (sessao, tipo, cod, nome, valor, novo)\n  select s,\n         i->>'tipo',\n         left(nullif(i->>'cod',''),40),\n         left(nullif(i->>'nome',''),120),\n         case when (i->>'valor') ~ '^[0-9]+(\\.[0-9]+)?$' then (i->>'valor')::numeric else null end,\n         coalesce((i->>'novo')::boolean, false)\n    from jsonb_array_elements(p->'itens') i\n   where i->>'tipo' in ('visita','produto','sacola','checkout','pedido')\n  on conflict do nothing;\nend $$;\nrevoke all on function public.registrar_eventos(jsonb) from public;\ngrant execute on function public.registrar_eventos(jsonb) to anon, authenticated;\n\n-- o resumo que a aba Desempenho lê (só a equipe logada)\ncreate or replace function public.resumo_cardapio(p_de timestamptz, p_ate timestamptz)\nreturns jsonb\nlanguage sql security definer set search_path = public as $$\nwith ev as (\n  select e.sessao, e.tipo, e.cod, e.nome, e.novo,\n         (e.criado_em at time zone 'America/Sao_Paulo') as local\n    from public.eventos_cardapio e\n   where e.criado_em >= p_de and e.criado_em < p_ate\n),\nses as (   -- uma linha por visitante: até onde ele chegou\n  select sessao,\n         min(local)               as inicio,\n         bool_or(novo)            as novo,\n         bool_or(tipo='produto')  as viu,\n         bool_or(tipo='sacola')   as poz,\n         bool_or(tipo='checkout') as chk,\n         bool_or(tipo='pedido')   as ped\n    from ev group by sessao\n)\nselect jsonb_build_object(\n  'funil', (select jsonb_build_object(\n      'visitas',  count(*),\n      'produto',  count(*) filter (where viu),\n      'sacola',   count(*) filter (where poz),\n      'checkout', count(*) filter (where chk),\n      'pedido',   count(*) filter (where ped),\n      'novos',    count(*) filter (where novo),\n      'voltaram', count(*) filter (where not novo)\n    ) from ses),\n  'porDia', coalesce((select jsonb_agg(x order by x->>'dia') from (\n      select jsonb_build_object(\n               'dia',     to_char(inicio::date,'YYYY-MM-DD'),\n               'visitas', count(*),\n               'pedidos', count(*) filter (where ped)) as x\n        from ses group by inicio::date) d), '[]'::jsonb),\n  'porHora', coalesce((select jsonb_agg(x order by (x->>'h')::int) from (\n      select jsonb_build_object(\n               'h',       extract(hour from inicio)::int,\n               'visitas', count(*)) as x\n        from ses group by extract(hour from inicio)::int) h), '[]'::jsonb),\n  'produtos', coalesce((select jsonb_agg(x order by (x->>'vistas')::int desc) from (\n      select jsonb_build_object(\n               'cod',    cod,\n               'nome',   max(nome),\n               'vistas', count(distinct sessao) filter (where tipo='produto'),\n               'sacola', count(distinct sessao) filter (where tipo='sacola')) as x\n        from ev where cod is not null group by cod) p), '[]'::jsonb)\n);\n$$;\nrevoke all on function public.resumo_cardapio(timestamptz,timestamptz) from public;\ngrant execute on function public.resumo_cardapio(timestamptz,timestamptz) to authenticated;\n\n-- conferência rápida: usada pelo botão \"Conferir medição\" da aba Desempenho\ncreate or replace function public.diagnostico_cardapio()\nreturns jsonb\nlanguage sql security definer set search_path = public as $$\n  select jsonb_build_object(\n    'total',    (select count(*) from public.eventos_cardapio),\n    'sessoes',  (select count(distinct sessao) from public.eventos_cardapio),\n    'recente',  coalesce((select jsonb_object_agg(tipo, n) from (\n                   select tipo, count(*) as n from public.eventos_cardapio\n                    where criado_em > now() - interval '2 hours' group by tipo) t), '{}'::jsonb),\n    'ultimo',   (select to_char(max(criado_em) at time zone 'America/Sao_Paulo','DD/MM HH24:MI')\n                   from public.eventos_cardapio)\n  );\n$$;\nrevoke all on function public.diagnostico_cardapio() from public;\ngrant execute on function public.diagnostico_cardapio() to authenticated;\n";
-var SQL_COMPLETO="-- ═══════════════════════════════════════════════════════════════════\n--  TudoBrow! · SQL da versão 6.1 — rode uma vez no Supabase (SQL Editor › New query › Run)\n--  Pode rodar de novo sem medo: tudo aqui é \"se não existir, cria\".\n-- ═══════════════════════════════════════════════════════════════════\n\n-- 1. FOTOS E BANNERS (bucket público \"cardapio\")\ninsert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)\nvalues ('cardapio','cardapio', true, 5242880, array['image/jpeg','image/png','image/webp'])\non conflict (id) do update set public = true;\ndrop policy if exists \"cardapio envio\"  on storage.objects;\ndrop policy if exists \"cardapio troca\"  on storage.objects;\ndrop policy if exists \"cardapio remove\" on storage.objects;\ncreate policy \"cardapio envio\"  on storage.objects for insert to authenticated with check (bucket_id = 'cardapio');\ncreate policy \"cardapio troca\"  on storage.objects for update to authenticated using (bucket_id = 'cardapio');\ncreate policy \"cardapio remove\" on storage.objects for delete to authenticated using (bucket_id = 'cardapio');\n\n-- 2. PEDIDOS DO CARDÁPIO (nenhum pedido se perde, cada um ganha número)\ncreate sequence if not exists public.pedidos_online_num start 1001;\ncreate table if not exists public.pedidos_online (\n  id            uuid primary key default gen_random_uuid(),\n  numero        bigint not null unique default nextval('public.pedidos_online_num'),\n  criado_em     timestamptz not null default now(),\n  atualizado_em timestamptz not null default now(),\n  status        text not null default 'novo' check (status in ('novo','aceito','recusado','cancelado')),\n  cliente_nome  text,\n  cliente_tel   text,\n  modo          text,\n  total         numeric(10,2),\n  encomenda_id  text,\n  dados         jsonb not null\n);\ncreate index if not exists pedidos_online_criado on public.pedidos_online (criado_em desc);\ncreate index if not exists pedidos_online_envio  on public.pedidos_online ((dados->>'envio'));\nalter table public.pedidos_online enable row level security;\n-- a equipe logada vê e atualiza; o público NÃO lê a tabela (dados de cliente)\ndrop policy if exists \"pedidos: equipe\" on public.pedidos_online;\ncreate policy \"pedidos: equipe\" on public.pedidos_online for all to authenticated using (true) with check (true);\n\n-- o cardápio (sem login) só consegue CRIAR pedido, por esta função\ncreate or replace function public.registrar_pedido(p jsonb)\nreturns table(pedido_id uuid, numero_pedido bigint)\nlanguage plpgsql security definer set search_path = public as $$\ndeclare r record;\nbegin\n  if p is null or jsonb_typeof(p->'itens') is distinct from 'array' or jsonb_array_length(p->'itens') = 0 then\n    raise exception 'pedido vazio';\n  end if;\n  if length(p::text) > 30000 then raise exception 'pedido grande demais'; end if;\n  -- o mesmo envio (reenvio automático) nunca vira dois pedidos\n  if coalesce(p->>'envio','') <> '' then\n    select po.id, po.numero into r from public.pedidos_online po where po.dados->>'envio' = p->>'envio' limit 1;\n    if found then pedido_id := r.id; numero_pedido := r.numero; return next; return; end if;\n  end if;\n  insert into public.pedidos_online (cliente_nome, cliente_tel, modo, total, dados)\n  values (left(p->'cliente'->>'nome',120), left(p->'cliente'->>'tel',40), left(p->>'modo',20),\n          case when (p->>'total') ~ '^[0-9]+(\\.[0-9]+)?$' then (p->>'total')::numeric else null end, p)\n  returning id, numero into r;\n  pedido_id := r.id; numero_pedido := r.numero; return next;\nend $$;\nrevoke all on function public.registrar_pedido(jsonb) from public;\ngrant execute on function public.registrar_pedido(jsonb) to anon, authenticated;\n\n-- pedido novo chega na hora no ERP (tempo real)\ndo $$ begin\n  alter publication supabase_realtime add table public.pedidos_online;\nexception when others then null; end $$;\n\n-- 3. EQUIPE E ACESSOS (quem é gerente e quem é vendedor)\ncreate table if not exists public.equipe (\n  user_id   uuid primary key references auth.users(id) on delete cascade,\n  email     text,\n  nome      text,\n  papel     text not null default 'vendedor' check (papel in ('gerente','vendedor')),\n  ativo     boolean not null default true,\n  criado_em timestamptz not null default now()\n);\nalter table public.equipe enable row level security;\ndrop policy if exists \"equipe: cada um lê o seu\" on public.equipe;\ncreate policy \"equipe: cada um lê o seu\" on public.equipe for select to authenticated using (user_id = auth.uid());\n"+SQL_MEDICAO;
+var SQL_MEDICAO="\n-- 4. MEDIÇÃO DO CARDÁPIO — a aba \"Desempenho\" do ERP (versão 6.5)\n--    Guarda só o caminho anônimo do visitante: entrou, abriu um produto, pôs\n--    na sacola, foi ao checkout, mandou o pedido. Nenhum nome, telefone ou\n--    endereço entra aqui.\ncreate table if not exists public.eventos_cardapio (\n  id        bigserial primary key,\n  criado_em timestamptz not null default now(),\n  sessao    text not null,\n  tipo      text not null check (tipo in ('visita','produto','sacola','checkout','pedido')),\n  cod       text,\n  nome      text,\n  valor     numeric(10,2),\n  novo      boolean not null default false\n);\ncreate index if not exists eventos_cardapio_data on public.eventos_cardapio (criado_em desc);\n\n-- Se a tabela já existia de uma versão anterior, garante que todas as colunas\n-- usadas pelas funções abaixo estão lá (não mexe nas que já existem).\nalter table public.eventos_cardapio add column if not exists criado_em timestamptz not null default now();\nalter table public.eventos_cardapio add column if not exists sessao    text;\nalter table public.eventos_cardapio add column if not exists tipo      text;\nalter table public.eventos_cardapio add column if not exists cod       text;\nalter table public.eventos_cardapio add column if not exists nome      text;\nalter table public.eventos_cardapio add column if not exists valor     numeric(10,2);\nalter table public.eventos_cardapio add column if not exists novo      boolean not null default false;\n\n-- Cada etapa conta UMA vez por sessão (e cada produto uma vez por sessão).\n-- Isso impede que recarregar a página infle os números e segura o tamanho da\n-- tabela. É o mesmo combinado que o cardápio já faz do lado do navegador.\n--\n-- ATENÇÃO: a versão anterior desta tabela não tinha essa trava, então quem já\n-- media tem linhas repetidas (cada recarga de página gravou outra \"visita\").\n-- Antes de criar o índice, apagamos as repetições guardando SEMPRE a primeira\n-- ocorrência de cada etapa — que é justamente a que interessa. Nada de valor\n-- se perde: o funil sempre contou visitante, não linha.\ndelete from public.eventos_cardapio\n where id in (\n   select id from (\n     select id, row_number() over (\n              partition by sessao, tipo, coalesce(cod,'')\n              order by criado_em, id) as n\n       from public.eventos_cardapio) t\n   where t.n > 1);\n\ncreate unique index if not exists eventos_cardapio_unico\n  on public.eventos_cardapio (sessao, tipo, coalesce(cod,''));\nalter table public.eventos_cardapio enable row level security;\n-- sem policy de leitura: ninguém lê a tabela direto, só pelas funções abaixo\n\n-- Versões antigas destas funções podem ter outra assinatura ou outro tipo de\n-- retorno — nesse caso \"create or replace\" falharia. Derruba o que existir.\ndo $guarda$\ndeclare r record;\nbegin\n  for r in select p.oid::regprocedure as f\n             from pg_proc p join pg_namespace n on n.oid = p.pronamespace\n            where n.nspname = 'public'\n              and p.proname in ('registrar_eventos','resumo_cardapio','diagnostico_cardapio')\n  loop\n    execute 'drop function if exists ' || r.f || ' cascade';\n  end loop;\nend $guarda$;\n\n-- o cardápio (sem login) só consegue GRAVAR evento, por esta função\ncreate or replace function public.registrar_eventos(p jsonb)\nreturns void\nlanguage plpgsql security definer set search_path = public as $$\ndeclare s text;\nbegin\n  s := left(coalesce(p->>'sessao',''), 64);\n  if s = '' then return; end if;\n  if jsonb_typeof(p->'itens') is distinct from 'array' then return; end if;\n  if jsonb_array_length(p->'itens') > 40 then return; end if;\n  insert into public.eventos_cardapio (criado_em, sessao, tipo, cod, nome, valor, novo)\n  select -- V6.5: evento que ficou guardado no aparelho e subiu depois mantém a hora\n         -- em que aconteceu (só vale se for dos últimos 3 dias e não do futuro)\n         case when (i->>'em') ~ '^\\d{4}-\\d{2}-\\d{2}T'\n               and (i->>'em')::timestamptz between now() - interval '3 days' and now() + interval '5 minutes'\n              then (i->>'em')::timestamptz else now() end,\n         s,\n         i->>'tipo',\n         left(nullif(i->>'cod',''),40),\n         left(nullif(i->>'nome',''),120),\n         case when (i->>'valor') ~ '^[0-9]+(\\.[0-9]+)?$' then (i->>'valor')::numeric else null end,\n         coalesce((i->>'novo')::boolean, false)\n    from jsonb_array_elements(p->'itens') i\n   where i->>'tipo' in ('visita','produto','sacola','checkout','pedido')\n  on conflict do nothing;\nend $$;\nrevoke all on function public.registrar_eventos(jsonb) from public;\ngrant execute on function public.registrar_eventos(jsonb) to anon, authenticated;\n\n-- o resumo que a aba Desempenho lê (só a equipe logada)\ncreate or replace function public.resumo_cardapio(p_de timestamptz, p_ate timestamptz)\nreturns jsonb\nlanguage sql security definer set search_path = public as $$\nwith ev as (\n  select e.sessao, e.tipo, e.cod, e.nome, e.novo,\n         (e.criado_em at time zone 'America/Sao_Paulo') as local\n    from public.eventos_cardapio e\n   where e.criado_em >= p_de and e.criado_em < p_ate\n),\nses as (   -- uma linha por visitante: até onde ele chegou\n  select sessao,\n         min(local)               as inicio,\n         bool_or(novo)            as novo,\n         bool_or(tipo='produto')  as viu,\n         bool_or(tipo='sacola')   as poz,\n         bool_or(tipo='checkout') as chk,\n         bool_or(tipo='pedido')   as ped\n    from ev group by sessao\n)\nselect jsonb_build_object(\n  'funil', (select jsonb_build_object(\n      'visitas',  count(*),\n      'produto',  count(*) filter (where viu),\n      'sacola',   count(*) filter (where poz),\n      'checkout', count(*) filter (where chk),\n      'pedido',   count(*) filter (where ped),\n      'novos',    count(*) filter (where novo),\n      'voltaram', count(*) filter (where not novo)\n    ) from ses),\n  'porDia', coalesce((select jsonb_agg(x order by x->>'dia') from (\n      select jsonb_build_object(\n               'dia',     to_char(inicio::date,'YYYY-MM-DD'),\n               'visitas', count(*),\n               'pedidos', count(*) filter (where ped)) as x\n        from ses group by inicio::date) d), '[]'::jsonb),\n  'porHora', coalesce((select jsonb_agg(x order by (x->>'h')::int) from (\n      select jsonb_build_object(\n               'h',       extract(hour from inicio)::int,\n               'visitas', count(*)) as x\n        from ses group by extract(hour from inicio)::int) h), '[]'::jsonb),\n  -- V6.5: quem pôs na sacola e não mandou o pedido, quanto valia e o quê\n  'abandono', (select jsonb_build_object(\n      'sessoes', (select count(*) from ses where poz and not ped),\n      'valor',   coalesce((select sum(e.valor) from public.eventos_cardapio e\n                            join ses on ses.sessao = e.sessao and ses.poz and not ses.ped\n                           where e.tipo = 'sacola' and e.cod is not null\n                             and e.criado_em >= p_de and e.criado_em < p_ate), 0),\n      'produtos', coalesce((select jsonb_agg(x order by (x->>'n')::int desc) from (\n          select jsonb_build_object('cod', e.cod, 'nome', max(e.nome), 'n', count(distinct e.sessao),\n                                    'valor', coalesce(sum(e.valor),0)) as x\n            from public.eventos_cardapio e\n            join ses on ses.sessao = e.sessao and ses.poz and not ses.ped\n           where e.tipo = 'sacola' and e.cod is not null\n             and e.criado_em >= p_de and e.criado_em < p_ate\n           group by e.cod order by count(distinct e.sessao) desc limit 8) a), '[]'::jsonb))),\n  'produtos', coalesce((select jsonb_agg(x order by (x->>'vistas')::int desc) from (\n      select jsonb_build_object(\n               'cod',    cod,\n               'nome',   max(nome),\n               'vistas', count(distinct sessao) filter (where tipo='produto'),\n               'sacola', count(distinct sessao) filter (where tipo='sacola')) as x\n        from ev where cod is not null group by cod) p), '[]'::jsonb)\n);\n$$;\nrevoke all on function public.resumo_cardapio(timestamptz,timestamptz) from public;\ngrant execute on function public.resumo_cardapio(timestamptz,timestamptz) to authenticated;\n\n-- conferência rápida: usada pelo botão \"Conferir medição\" da aba Desempenho\ncreate or replace function public.diagnostico_cardapio()\nreturns jsonb\nlanguage sql security definer set search_path = public as $$\n  select jsonb_build_object(\n    'total',    (select count(*) from public.eventos_cardapio),\n    'sessoes',  (select count(distinct sessao) from public.eventos_cardapio),\n    'recente',  coalesce((select jsonb_object_agg(tipo, n) from (\n                   select tipo, count(*) as n from public.eventos_cardapio\n                    where criado_em > now() - interval '2 hours' group by tipo) t), '{}'::jsonb),\n    'ultimo',   (select to_char(max(criado_em) at time zone 'America/Sao_Paulo','DD/MM HH24:MI')\n                   from public.eventos_cardapio)\n  );\n$$;\nrevoke all on function public.diagnostico_cardapio() from public;\ngrant execute on function public.diagnostico_cardapio() to authenticated;\n";
+var SQL_COMPLETO="-- ═══════════════════════════════════════════════════════════════════\n--  TudoBrow! · SQL da versão 6.5 — rode uma vez no Supabase (SQL Editor › New query › Run)\n--  Pode rodar de novo sem medo: tudo aqui é \"se não existir, cria\".\n-- ═══════════════════════════════════════════════════════════════════\n\n-- 1. FOTOS E BANNERS (bucket público \"cardapio\")\ninsert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)\nvalues ('cardapio','cardapio', true, 5242880, array['image/jpeg','image/png','image/webp'])\non conflict (id) do update set public = true;\ndrop policy if exists \"cardapio envio\"  on storage.objects;\ndrop policy if exists \"cardapio troca\"  on storage.objects;\ndrop policy if exists \"cardapio remove\" on storage.objects;\ncreate policy \"cardapio envio\"  on storage.objects for insert to authenticated with check (bucket_id = 'cardapio');\ncreate policy \"cardapio troca\"  on storage.objects for update to authenticated using (bucket_id = 'cardapio');\ncreate policy \"cardapio remove\" on storage.objects for delete to authenticated using (bucket_id = 'cardapio');\n\n-- 2. PEDIDOS DO CARDÁPIO (nenhum pedido se perde, cada um ganha número)\ncreate sequence if not exists public.pedidos_online_num start 1001;\ncreate table if not exists public.pedidos_online (\n  id            uuid primary key default gen_random_uuid(),\n  numero        bigint not null unique default nextval('public.pedidos_online_num'),\n  criado_em     timestamptz not null default now(),\n  atualizado_em timestamptz not null default now(),\n  status        text not null default 'novo' check (status in ('novo','aceito','recusado','cancelado')),\n  cliente_nome  text,\n  cliente_tel   text,\n  modo          text,\n  total         numeric(10,2),\n  encomenda_id  text,\n  dados         jsonb not null\n);\ncreate index if not exists pedidos_online_criado on public.pedidos_online (criado_em desc);\ncreate index if not exists pedidos_online_envio  on public.pedidos_online ((dados->>'envio'));\nalter table public.pedidos_online enable row level security;\n-- a equipe logada vê e atualiza; o público NÃO lê a tabela (dados de cliente)\ndrop policy if exists \"pedidos: equipe\" on public.pedidos_online;\ncreate policy \"pedidos: equipe\" on public.pedidos_online for all to authenticated using (true) with check (true);\n\n-- o cardápio (sem login) só consegue CRIAR pedido, por esta função\ncreate or replace function public.registrar_pedido(p jsonb)\nreturns table(pedido_id uuid, numero_pedido bigint)\nlanguage plpgsql security definer set search_path = public as $$\ndeclare r record;\nbegin\n  if p is null or jsonb_typeof(p->'itens') is distinct from 'array' or jsonb_array_length(p->'itens') = 0 then\n    raise exception 'pedido vazio';\n  end if;\n  if length(p::text) > 30000 then raise exception 'pedido grande demais'; end if;\n  -- o mesmo envio (reenvio automático) nunca vira dois pedidos\n  if coalesce(p->>'envio','') <> '' then\n    select po.id, po.numero into r from public.pedidos_online po where po.dados->>'envio' = p->>'envio' limit 1;\n    if found then pedido_id := r.id; numero_pedido := r.numero; return next; return; end if;\n  end if;\n  insert into public.pedidos_online (cliente_nome, cliente_tel, modo, total, dados)\n  -- V6.5: telefone guardado sempre só com dígitos (DDD + número), pra o mesmo\n  -- cliente nunca virar dois por causa de parênteses, espaço ou +55\n  values (left(p->'cliente'->>'nome',120),\n          nullif(right(regexp_replace(coalesce(nullif(p->'cliente'->>'telDigitos',''), p->'cliente'->>'tel',''),'\\D','','g'),11),''),\n          left(p->>'modo',20),\n          case when (p->>'total') ~ '^[0-9]+(\\.[0-9]+)?$' then (p->>'total')::numeric else null end, p)\n  returning id, numero into r;\n  pedido_id := r.id; numero_pedido := r.numero; return next;\nend $$;\nrevoke all on function public.registrar_pedido(jsonb) from public;\ngrant execute on function public.registrar_pedido(jsonb) to anon, authenticated;\n\n-- V6.5: padroniza os telefones dos pedidos que já estavam gravados\nupdate public.pedidos_online\n   set cliente_tel = nullif(right(regexp_replace(cliente_tel,'\\D','','g'),11),'')\n where cliente_tel ~ '\\D';\n\n-- pedido novo chega na hora no ERP (tempo real)\ndo $$ begin\n  alter publication supabase_realtime add table public.pedidos_online;\nexception when others then null; end $$;\n\n-- 3. EQUIPE E ACESSOS (quem é gerente e quem é vendedor)\ncreate table if not exists public.equipe (\n  user_id   uuid primary key references auth.users(id) on delete cascade,\n  email     text,\n  nome      text,\n  papel     text not null default 'vendedor' check (papel in ('gerente','vendedor')),\n  ativo     boolean not null default true,\n  criado_em timestamptz not null default now()\n);\nalter table public.equipe enable row level security;\ndrop policy if exists \"equipe: cada um lê o seu\" on public.equipe;\ncreate policy \"equipe: cada um lê o seu\" on public.equipe for select to authenticated using (user_id = auth.uid());\n"+SQL_MEDICAO;
 /* um lugar só para o SQL: fotos, pedidos e equipe */
 function modalSqlCompleto(){
-  abrir('<h2>SQL da versão 5.9</h2>'+
+  abrir('<h2>SQL da versão 6.5</h2>'+
     '<p class="dica">Rode uma vez no Supabase: <b>SQL Editor › New query</b>, cole o texto e toque em <b>Run</b>. '+
     'Pode rodar de novo sem medo: tudo aqui é “se não existir, cria”. Ativa fotos e banners, o registro dos pedidos do cardápio e a equipe.</p>'+
     '<pre class="sqlCaixa">'+esc(SQL_COMPLETO)+'</pre>'+
@@ -3612,12 +3679,16 @@ function carregarAnalytics(){
     supabaseClient.rpc('resumo_cardapio',{p_de:b[0], p_ate:b[1]})
   ]).then(function(r){
     if(r[0].error) throw r[0].error;
-    ANL.dados=r[0].data||null; ANL.comp=(r[1]&&!r[1].error&&r[1].data)||null;
+    ANL.dados=r[0].data||null; ANL.comp=(r[1]&&!r[1].error&&r[1].data)||null; ANL.em=Date.now();
   }).catch(function(e){
     var m=String((e&&e.message)||e);
     ANL.erro=/does not exist|schema cache|PGRST202|42883/i.test(m) ? 'tabela' : m;
   }).then(function(){ ANL.estado='pronto'; if(TELA==='analytics') redesenharMantendo(); });
 }
+/* V6.5: com a aba aberta, atualiza sozinha a cada minuto */
+setInterval(function(){
+  if(TELA==='analytics' && document.visibilityState==='visible' && ANL.estado!=='carregando' && !ANL.erro) carregarAnalytics();
+},60000);
 function variacao(agora,antes){
   if(antes==null || !isFinite(antes) || antes===0) return '';
   var d=(agora-antes)/antes;
@@ -3667,6 +3738,19 @@ T.analytics=function(){
     degrau('Foram ao checkout','começaram a preencher o pedido',pnum(f.checkout),v,fc.checkout)+
     degrau('Enviaram o pedido','chegou no seu WhatsApp',pnum(f.pedido),v,fc.pedido)+
     '<p class="dica" style="margin:12px 0 0">'+esc(dicaFunil(f))+'</p></div>';
+  /* V6.5 · sacolas abandonadas */
+  var ab=d.abandono||null, abN=ab?pnum(ab.sessoes):0;
+  var abandono = ab ? '<h3>Sacolas abandonadas</h3><div class="card">'+
+      '<div class="kpis" style="margin:0 0 10px"><div class="kpi"><div class="rot">Puseram e não pediram</div>'+
+        '<div class="val">'+num(abN,0)+'</div></div>'+
+      '<div class="kpi"><div class="rot">Valor que ficou na sacola</div><div class="val">'+money(pnum(ab.valor))+'</div></div></div>'+
+      ((ab.produtos||[]).length ? '<div class="lista">'+ab.produtos.map(function(x){
+          return '<div><div class="cresce peq corta">'+esc(x.nome||x.cod)+'</div>'+
+            '<div class="mini fraco" style="text-align:right">'+num(pnum(x.n),0)+(pnum(x.n)===1?' sacola':' sacolas')+
+            (pnum(x.valor)?' · '+money(pnum(x.valor)):'')+'</div></div>'; }).join('')+'</div>'
+        : '<p class="dica" style="margin:0">'+(abN?'O valor aparece para as sacolas montadas depois da versão 6.5.':'Ninguém deixou a sacola pra trás neste período 🎉')+'</p>')+
+      (abN?'<p class="dica" style="margin:10px 0 0">Conta cada visitante uma vez. Quem volta e compra depois, em outra visita, conta aqui e também em pedidos.</p>':'')+
+    '</div>' : '';
   /* dia a dia */
   var pd=(d.porDia||[]), maxd=Math.max.apply(null,[1].concat(pd.map(function(x){ return pnum(x.visitas); })));
   var passo=Math.ceil(pd.length/8);           /* com muitos dias, rotula de X em X pra não embolar */
@@ -3697,7 +3781,9 @@ T.analytics=function(){
           '<td class="n '+(c>=0.4?'verde b':c<0.15?'vermelho':'')+'">'+pct(c)+'</td></tr>'; }).join('')+
       '</tbody></table></div><p class="dica" style="margin:10px 0 0">Muita gente abre e pouca põe na sacola? '+
       'Em geral é preço, foto ou descrição. Ajuste em Produtos.</p></div>' : '';
-  return '<h3>Desempenho do cardápio</h3>'+chips+topo+funil+dias+horas+prod+
+  var atual = ANL.em ? '<p class="mini fraco" style="margin:-4px 0 10px">Atualizado às '+
+      new Date(ANL.em).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+' · atualiza sozinho a cada minuto</p>' : '';
+  return '<h3>Desempenho do cardápio</h3>'+chips+atual+topo+funil+abandono+dias+horas+prod+
     '<p class="mini fraco" style="text-align:center;margin:14px 8px 0">Medição anônima: guardamos só o caminho do visitante, '+
     'sem nome, telefone ou endereço.</p>';
 };
@@ -7315,7 +7401,14 @@ function lojaBlocoDivulgacao(){
         dica:'Bom para alergênicos, prazo de encomendas ou regras de retirada. Vazio = não aparece.'})+
     '</div>'+
     '<h3>Link e QR Code do cardápio</h3><div class="card">'+
-      campoCard('linkCardapio','Endereço do seu cardápio',{im:'url',ph:'https://tudobrow.netlify.app',dica:'Cole aqui o link do Netlify. O QR Code sai dele.'})+
+      campoCard('linkCardapio','Endereço do seu cardápio',{im:'url',ph:'https://tudobrow-erp-cardapio.pages.dev',dica:'O link público do cardápio (Cloudflare Pages). O QR Code sai dele.'})+
+      /* V6.5 · mudança de hospedagem: link velho aqui = QR Code levando pro site antigo */
+      (/netlify\.app/i.test(link)
+        ? '<div class="aviso laranja" style="margin:8px 0 10px"><span class="ico">⚠️</span><div>Este link ainda é do <b>Netlify</b>. '+
+          'O QR Code e o link compartilhado levam o cliente para o site antigo.'+
+          (linkCardapioSugerido()?' O cardápio agora está em <b>'+esc(linkCardapioSugerido())+'</b>.':'')+'</div></div>'+
+          (linkCardapioSugerido()?'<button class="btn p" data-link-novo="1" style="margin-bottom:10px">Trocar para o endereço novo</button>':'')
+        : '')+
       (/^https?:\/\//i.test(link)
         ? '<div class="qrBloco"><div class="qrCaixa" id="qrCardapio">'+(qrSvgErp(link)||'<span class="mini">Carregando QR…</span>')+'</div>'+
           '<div class="qrAcoes"><button class="btn suave p" data-qr="copiar">📋 Copiar link</button>'+
@@ -7562,11 +7655,60 @@ function textoReciboEncomenda(e){
   L.push('');
   return L.join('\n');
 }
+/* V6.5 · COMANDA DO PEDIDO DO CARDÁPIO
+   Sai direto da fila (antes ou depois de aceitar): serve de ficha de produção
+   para a cozinha e de etiqueta para grampear na sacola. Mesmo papel térmico
+   do recibo, com tudo o que a produção e o entregador precisam ler. */
+function textoComandaPedido(p){
+  var d=p.dados||{}, cli=d.cliente||{}, en=d.entrega||{}, L=[];
+  function linha(txt){ L.push.apply(L, envolveCupom(txt, larguraCupom())); }
+  function vl(n){ return money(pnum(n)).replace('R$\u00a0',''); }
+  /* sub-linha recuada: o recuo se mantém mesmo quando o texto desce de linha */
+  function recuo(pre,txt){ envolveCupom(txt, larguraCupom()-pre.length).forEach(function(x,i){
+    L.push((i?new Array(pre.length+1).join(' '):pre)+x); }); }
+  L.push(centro((D.cfg.par.negocio||'TudoBrow!').toUpperCase()));
+  L.push(centro('PEDIDO #'+p.numero));
+  L.push(regua('='));
+  var dt=new Date(p.criado_em||Date.now());
+  L.push(doisLados(dt.toLocaleDateString('pt-BR')+' '+dt.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}),
+    d.modo==='delivery'?'DELIVERY':'RETIRADA'));
+  linha('Cliente: '+(cli.nome||p.cliente_nome||''));
+  if(so9(cli.tel||p.cliente_tel)) linha('Contato: '+(cli.tel||p.cliente_tel));
+  if(d.modo==='delivery'){
+    if(en.endereco) linha('End.: '+en.endereco);
+    if(en.bairro) linha('Bairro: '+en.bairro);
+    if(en.logistica) linha('Entrega: '+en.logistica+(en.distanciaKm!=null?' ('+num(en.distanciaKm,1)+' km)':''));
+  }
+  L.push(regua('-'));
+  (d.itens||[]).forEach(function(i){
+    var ex=(i.extras||[]).reduce(function(s,e){ return s+pnum(e.preco); },0);
+    L.push.apply(L, itemCupom(pnum(i.qtd)+'x '+(i.nome||i.cod), vl((pnum(i.preco)+ex)*pnum(i.qtd))));
+    (i.montagem||[]).forEach(function(m){ recuo('  - ', m.qtd+'x '+m.nome); });
+    (i.extras||[]).forEach(function(e){ recuo('  + ', e.nome); });
+  });
+  L.push(regua('-'));
+  if(pnum(d.subtotal)) L.push(doisLados('Subtotal', vl(d.subtotal)));
+  if(pnum(d.desconto)) L.push(doisLados('Desconto'+(d.cupom?' '+d.cupom:''), '-'+vl(d.desconto)));
+  if(d.modo==='delivery') L.push(doisLados('Entrega', pnum(d.frete)>0 ? vl(d.frete)
+    : String(en.freteRotulo||'Gratis').replace(/^R\$\s?/,'').slice(0,18)));
+  L.push(regua('='));
+  L.push(doisLados('TOTAL', d.totalTxt ? String(d.totalTxt).replace('R$\u00a0','').replace('R$ ','') : vl(p.total)));
+  L.push(doisLados('Pagamento', d.pagamentoNome||d.pagamento||''));
+  L.push(regua('='));
+  if(d.obs) linha('OBS: '+d.obs);
+  L.push('');
+  L.push(centro('Obrigada pela preferencia!'));
+  L.push('');
+  return L.join('\n');
+}
 function modalRecibo(id,tipo){
   var alvo, texto, tel='', nome='';
   if(tipo==='enc'){
     alvo=encDe(id); if(!alvo) return;
     texto=textoReciboEncomenda(alvo); tel=alvo.tel; nome=alvo.cliente;
+  } else if(tipo==='ped'){
+    alvo=pedidoDe(id); if(!alvo) return;
+    texto=textoComandaPedido(alvo); tel=((alvo.dados||{}).cliente||{}).tel||alvo.cliente_tel; nome=alvo.cliente_nome;
   } else {
     var L=livro();
     alvo=L.vendas.filter(function(x){return x.id===id;})[0];
@@ -7574,7 +7716,7 @@ function modalRecibo(id,tipo){
     texto=textoRecibo(alvo); nome=alvo.cliente;
     var c=acharCliente(alvo.cliente); if(c) tel=c.tel;
   }
-  abrir('<h2>🧾 Recibo</h2>'+
+  abrir('<h2>'+(tipo==='ped'?'🖨️ Comanda do pedido':'🧾 Recibo')+'</h2>'+
     '<p class="dica">Manda no WhatsApp ou imprime na térmica. Papel em '+
       pnum(D.cfg.par.larguraRecibo)+' mm — muda nos Ajustes.</p>'+
     '<div style="background:var(--creme2);border-radius:var(--r-p);padding:12px;overflow-x:auto">'+
@@ -7894,6 +8036,13 @@ function restaurarBackup(arq){
 }
 
 /*───────────────────────── EVENTOS ─────────────────────────*/
+/* V6.5 · troca o link do cardápio (QR Code) do Netlify pelo endereço atual */
+document.addEventListener('click',function(ev){
+  var b=ev.target.closest && ev.target.closest('[data-link-novo]'); if(!b) return;
+  var novo=linkCardapioSugerido(); if(!novo) return;
+  cfgCard().linkCardapio=novo; redesenharMantendo();
+  gravarCfgLoja('Link do cardápio atualizado ✅ O QR Code novo já aponta pro Cloudflare');
+});
 document.addEventListener('click',function(ev){
   var t=ev.target.closest('[data-tira-linha],[data-recibo],[data-niver],[data-cli-novo],'+
     '[data-cli-edit],[data-pin],[data-larg],[data-arquivar],[data-rec-enc],[data-nuvem],[data-emerg],'+
@@ -8272,10 +8421,13 @@ if(!supabaseClient){
   else mostrarLogin('Não consegui carregar o Supabase e não há dados guardados neste aparelho. '+
     'Conecte à internet e recarregue a página.');
 }else{
-  supabaseClient.auth.getSession().then(function(r){
+  /* V6.5 · link de "esqueci minha senha": o Supabase devolve a pessoa pra cá com
+     os tokens no fim do endereço (#access_token=…&type=recovery). Antes isso era
+     ignorado (detectSessionInUrl desligado) e o link não servia pra nada. */
+  lerRetornoDeSenha().then(function(){ return supabaseClient.auth.getSession(); }).then(function(r){
     var sess = r && r.data && r.data.session;
-    if(sess){ SESSAO=sess; ligarERP(); }
-    else mostrarLogin('');
+    if(sess){ SESSAO=sess; ligarERP(); if(TROCA_SENHA) setTimeout(modalNovaSenha,400); }
+    else mostrarLogin(ERRO_RETORNO_SENHA||'');
   }).catch(function(){
     mostrarLogin('Não consegui verificar sua sessão. Entre de novo.');
   });

@@ -521,7 +521,22 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--laranja);ba
 .capa.comBanner::after,.capa.comBanner .marcaAgua{display:none}
 @media(prefers-reduced-motion:reduce){ .capa .banners img{transition:none} }
 /* peça também */
-.upTrilho{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(128px,1fr);gap:9px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.upTrilho{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(128px,1fr);gap:9px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none;
+  scroll-snap-type:x mandatory;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+.upTrilho .upCard{scroll-snap-align:start}
+.upTrilho.arrastando{scroll-snap-type:none;cursor:grabbing}
+.upTrilho.arrastando .upCard{pointer-events:none}
+/* V6.5 · setas do "Peça também" + esfumado indicando que tem mais */
+.upMoldura{position:relative}
+.upMoldura::after,.upMoldura::before{content:"";position:absolute;top:0;bottom:4px;width:26px;pointer-events:none;opacity:0;transition:opacity .2s;z-index:1}
+.upMoldura::after{right:0;background:linear-gradient(90deg,rgba(255,250,242,0),var(--creme))}
+.upMoldura::before{left:0;background:linear-gradient(270deg,rgba(255,250,242,0),var(--creme))}
+.upMoldura.temMais::after,.upMoldura.temAntes::before{opacity:1}
+.upSeta{position:absolute;top:31px;z-index:2;width:32px;height:32px;border-radius:50%;border:0;cursor:pointer;
+  background:var(--creme);color:var(--marrom);box-shadow:var(--sombra-m);font-size:22px;line-height:30px;font-weight:700;padding:0}
+.upSeta.esq{left:-4px}.upSeta.dir{right:-4px}
+.upSeta[hidden]{display:none}
+@media(hover:hover){ .upSeta:hover{background:var(--laranja);color:#fff} .upTrilho{cursor:grab} }
 .upTrilho::-webkit-scrollbar{display:none}
 .upCard{background:var(--creme2);border:0;border-radius:var(--r-p);padding:8px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:5px;color:var(--marrom)}
 .upCard .foto{width:100%;height:78px;border-radius:10px}
@@ -1661,7 +1676,7 @@ function addSacolaBox(){
   if(achou) achou.qtd+=1;
   else SACOLA.push({id:uid(), cod:p.cod, nome:p.nome, preco:precoBox(selBox.esc),
                     qtd:1, extras:[], montagem:mont, chaveBox:chave});
-  medir('sacola'); medir('sacola',{cod:p.cod, nome:p.nome});
+  medir('sacola'); medir('sacola',{cod:p.cod, nome:p.nome, valor:precoBox(selBox.esc)});
   if(VOLTAR_SACOLA){ VOLTAR_SACOLA=false; pintarSacola(); return abrirSacola(); }
   fecharFolha(); pintarSacola();
 }
@@ -1742,12 +1757,72 @@ function htmlUpsell(){
   var cand=PRODUTOS.filter(function(p){ return na.indexOf(p.cod)<0 && disponivel(p.cod) && p.preco>0; });
   cand=cand.filter(function(p){ return p.destaque; }).concat(cand.filter(function(p){ return !p.destaque; })).slice(0,4);
   if(!cand.length) return '';
-  return '<div class="upsell"><div class="secao" style="margin:16px 0 8px">Peça também</div><div class="upTrilho">'+
+  /* V6.5: no computador o trilho não arrastava (a barra de rolagem é escondida
+     e mouse não "desliza"). Agora tem setas, arrastar com o mouse, rodinha do
+     mouse e encaixe card a card. No celular continua deslizando com o dedo. */
+  setTimeout(atualizarSetasUp,0);
+  return '<div class="upsell"><div class="secao" style="margin:16px 0 8px">Peça também</div>'+
+    '<div class="upMoldura"><button class="upSeta esq" type="button" data-up="-1" aria-label="Ver anteriores" hidden>‹</button>'+
+    '<div class="upTrilho">'+
     cand.map(function(p){
       return '<button class="upCard" data-prod="'+esc(p.cod)+'">'+foto(p)+
         '<span class="nm">'+esc(p.nome)+'</span><span class="pr">'+money(p.preco)+'</span></button>';
-    }).join('')+'</div></div>';
+    }).join('')+'</div>'+
+    '<button class="upSeta dir" type="button" data-up="1" aria-label="Ver mais sugestões" hidden>›</button></div></div>';
 }
+function atualizarSetasUp(){
+  document.querySelectorAll('.upMoldura').forEach(function(m){
+    var t=m.querySelector('.upTrilho'); if(!t) return;
+    var sobra=t.scrollWidth-t.clientWidth;
+    var e=m.querySelector('.upSeta.esq'), d=m.querySelector('.upSeta.dir');
+    if(e) e.hidden = !(sobra>4 && t.scrollLeft>4);
+    if(d) d.hidden = !(sobra>4 && t.scrollLeft<sobra-4);
+    m.classList.toggle('temMais', sobra>4 && t.scrollLeft<sobra-4);
+    m.classList.toggle('temAntes', sobra>4 && t.scrollLeft>4);
+  });
+}
+function rolarUp(btn,dir){
+  var t=btn.parentNode.querySelector('.upTrilho'); if(!t) return;
+  var card=t.querySelector('.upCard'), passo=card ? card.getBoundingClientRect().width+9 : 130;
+  if(t.scrollBy) t.scrollBy({left:dir*passo, behavior:'smooth'}); else t.scrollLeft+=dir*passo;
+  setTimeout(atualizarSetasUp,350);
+}
+/* arrastar com o mouse (o dedo o navegador já resolve) */
+(function(){
+  var arr=null;
+  document.addEventListener('pointerdown',function(ev){
+    if(ev.pointerType!=='mouse' || ev.button!==0) return;
+    var t=ev.target.closest && ev.target.closest('.upTrilho'); if(!t) return;
+    arr={t:t, x:ev.clientX, ini:t.scrollLeft, moveu:false};
+  });
+  document.addEventListener('pointermove',function(ev){
+    if(!arr) return;
+    var dx=ev.clientX-arr.x;
+    if(Math.abs(dx)>5){ arr.moveu=true; arr.t.classList.add('arrastando'); }
+    if(arr.moveu) arr.t.scrollLeft=arr.ini-dx;
+  });
+  document.addEventListener('pointerup',function(){
+    if(!arr) return;
+    var a=arr; arr=null; a.t.classList.remove('arrastando');
+    if(a.moveu){  /* soltar depois de arrastar não pode abrir o produto */
+      var bloq=function(e){ e.stopPropagation(); e.preventDefault(); document.removeEventListener('click',bloq,true); };
+      document.addEventListener('click',bloq,true);
+      setTimeout(function(){ document.removeEventListener('click',bloq,true); },50);
+    }
+  });
+  /* rodinha vertical do mouse vira rolagem lateral dentro do trilho */
+  document.addEventListener('wheel',function(ev){
+    var t=ev.target.closest && ev.target.closest('.upTrilho'); if(!t) return;
+    if(Math.abs(ev.deltaY)<=Math.abs(ev.deltaX) || t.scrollWidth<=t.clientWidth) return;
+    var sobra=t.scrollWidth-t.clientWidth;
+    if((ev.deltaY>0 && t.scrollLeft>=sobra-1) || (ev.deltaY<0 && t.scrollLeft<=0)) return;
+    ev.preventDefault(); t.scrollLeft+=ev.deltaY;
+  },{passive:false});
+  document.addEventListener('scroll',function(ev){
+    if(ev.target && ev.target.classList && ev.target.classList.contains('upTrilho')) atualizarSetasUp();
+  },true);
+  window.addEventListener('resize',atualizarSetasUp);
+})();
 function pintarPainelSacola(){
   var el=$('#painelSacola'); if(!el) return;
   var cep = modoPermitido('delivery') ? '<button class="cepBtn" data-acao="cep" type="button"></button>' : '';
@@ -1804,7 +1879,7 @@ function addSacola(){
   });
   if(achou) achou.qtd+=sel.qtd;
   else SACOLA.push({id:uid(),cod:p.cod,nome:p.nome,preco:p.preco,qtd:sel.qtd,extras:extras});
-  medir('sacola'); medir('sacola',{cod:p.cod, nome:p.nome});
+  medir('sacola'); medir('sacola',{cod:p.cod, nome:p.nome, valor:unitarioSel()*sel.qtd});
   if(VOLTAR_SACOLA){ VOLTAR_SACOLA=false; pintarSacola(); return abrirSacola(); }
   fecharFolha(); pintarSacola();
 }
@@ -1955,14 +2030,15 @@ function passoEntrega(){
         '<input id="cRef" placeholder="portão verde, ao lado da padaria" value="'+esc(pedido.referencia)+'"></label>'
       : '')+
     '<div class="secao">Seus dados</div>'+
-    '<label class="f"><span>Nome</span><input id="cNome" value="'+esc(pedido.nome)+
+    '<label class="f"><span>Nome</span><input id="cNome" maxlength="60" value="'+esc(pedido.nome)+
       '" placeholder="Como te chamamos?" autocomplete="name"></label>'+
     '<div class="recado ruim" id="errNome">Escreve seu nome pra gente saber de quem é 🙂</div>'+
-    /* sem maxlength de propósito: colar "+55 21 99998-2929" precisa chegar
-       inteiro aqui pra máscara limpar o país. Quem limita é ela, em 11 dígitos. */
-    '<label class="f"><span>WhatsApp <i>(opcional)</i></span><input id="cTel" inputmode="numeric" '+
-      'autocomplete="tel-national" value="'+esc(pedido.tel)+
-      '" placeholder="(21) 99998-2929"></label>'+
+    /* V6.5 · campo blindado: só aceita dígitos (letra nem aparece), formata
+       enquanto digita e para em 11 números. O maxlength de 20 deixa colar
+       "+55 21 99998-2929" inteiro — a máscara tira o +55 e corta o excesso. */
+    '<label class="f"><span>WhatsApp <i>(opcional)</i></span><input id="cTel" type="tel" inputmode="numeric" '+
+      'maxlength="20" pattern="\\(\\d{2}\\) \\d{4,5}-\\d{4}" autocomplete="tel-national" value="'+esc(pedido.tel)+
+      '" placeholder="(21) 99998-2929" aria-describedby="errTel"></label>'+
     '<div class="recado ruim" id="errTel"></div>',
     rodape:'<button class="btn" data-acao="passo2"'+(ehDel&&avaliarEntrega().status==='fora'?' disabled':'')+
       '>Continuar para o pagamento</button>'});
@@ -2850,7 +2926,9 @@ function pedidoParaEdge(){
     }),
     total: totalFinal(),
     subtotal: subtotal(), frete: frete(), desconto: desconto(),
-    cliente: {nome:pedido.nome, tel:pedido.tel},
+    /* V6.5: telDigitos é a forma padrão que vai pro banco (DDD + número, 10 ou
+       11 dígitos). É por ela que o ERP reconhece o mesmo cliente depois. */
+    cliente: {nome:pedido.nome, tel:pedido.tel, telDigitos:(telValido(pedido.tel)&&soDigitosTel(pedido.tel))||''},
     entrega: {modo:pedido.modo, endereco:pedido.endereco,
               rua:pedido.rua, numero:pedido.numero, complemento:pedido.complemento, referencia:pedido.referencia,
               bairro:pedido.zona?pedido.zona.bairro:null,
@@ -2945,50 +3023,120 @@ function confirmar(){
     return seguirConfirmacao();
   });
 }
-/*──────── V6.0 · MEDIÇÃO DO CARDÁPIO (anônima) ────────
+/*──────── V6.5 · MEDIÇÃO DO CARDÁPIO (anônima) ────────
   Conta o caminho do visitante: entrou → abriu um produto → pôs na sacola →
   foi ao checkout → mandou o pedido. Não guarda nome, telefone nem endereço:
-  só um número de sessão sorteado no aparelho, que expira em 5 horas (a mesma
-  janela que os grandes cardápios usam para contar "um visitante").
-  Os eventos vão em bloco, no máximo um envio a cada 4 s, e nunca travam a tela. */
-var MED={sessao:'', novo:false, fila:[], ja:{}, timer:null, ligado:true};
+  só um número de sessão sorteado no aparelho.
+
+  O que mudou na auditoria (por que "pus na sacola e não apareceu"):
+   1. A fila de eventos morava só na memória da aba. Quem punha na sacola e
+      fechava a aba (ou trocava de app) antes do envio perdia o evento — o
+      sendBeacon antigo mandava JSON, que o Chrome recusa, e o Supabase não
+      aceita a chave pela URL em todo projeto. Agora a fila fica guardada no
+      aparelho e só sai de lá quando o banco confirma; o que não subiu vai na
+      próxima visita (o banco ignora repetidos).
+   2. Uma falha de rede não desliga mais a medição pelo resto da visita.
+   3. A sessão durava 5 horas desde a PRIMEIRA abertura e renovava a cada
+      recarga: quem testava várias vezes no mesmo dia nunca gerava uma sessão
+      nova, então "pôr na sacola" já estava contado e não somava. Agora a
+      sessão é a do mercado (Google Analytics): acaba após 30 minutos parado,
+      e começar uma sacola nova depois de um pedido abre outra jornada.
+   4. O evento "sacola" agora leva o valor, para o ERP mostrar quanto ficou
+      parado em sacolas abandonadas.                                         */
+var MED={sessao:'', novo:false, fila:[], ja:{}, timer:null, desde:0, enviando:false};
+var CHAVE_MED='tb.med', CHAVE_MED_FILA='tb.med.fila', MED_INATIVO=30*60*1000;
+function idSessao(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,10); }
+function lerSessaoMed(){ try{ return JSON.parse(localStorage.getItem(CHAVE_MED)||'null'); }catch(e){ return null; } }
+function gravarSessaoMed(s){ try{ localStorage.setItem(CHAVE_MED, JSON.stringify(s)); }catch(e){} }
+function lerFilaMed(){ try{ var l=JSON.parse(localStorage.getItem(CHAVE_MED_FILA)||'[]'); return Array.isArray(l)?l:[]; }catch(e){ return []; } }
+function gravarFilaMed(){ try{ localStorage.setItem(CHAVE_MED_FILA, JSON.stringify(MED.fila.slice(-200))); }catch(e){} }
 function iniciarMedicao(){
-  var agora=Date.now(), s=null;
-  try{ s=JSON.parse(localStorage.getItem('tb.med')||'null'); }catch(e){}
-  MED.novo = !s;
-  if(!s || !s.id || agora-(s.em||0) > 5*3600*1000) s={id:(Date.now().toString(36)+Math.random().toString(36).slice(2,10)), em:agora, visto:!!s};
-  MED.sessao=s.id; MED.novo=!s.visto;
-  s.em=agora; s.visto=true;
-  try{ localStorage.setItem('tb.med', JSON.stringify(s)); }catch(e){ MED.ligado=false; }
+  var agora=Date.now(), s=lerSessaoMed();
+  var jaVeio=!!(s && (s.visto || s.id));
+  if(!s || !s.id || agora-(s.em||0) > MED_INATIVO){
+    s={id:idSessao(), em:agora, visto:jaVeio, ja:{}};
+  }
+  MED.sessao=s.id; MED.novo=!s.visto; MED.ja=s.ja||{};
+  s.em=agora; s.visto=true; gravarSessaoMed(s);
+  MED.fila=lerFilaMed();                   /* o que ficou da visita anterior */
   medir('visita');
+  if(MED.fila.length) agendarMedicao(1500);
   document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='hidden') enviarMedicao(true); });
   window.addEventListener('pagehide',function(){ enviarMedicao(true); });
+  window.addEventListener('online',function(){ agendarMedicao(500); });
+}
+/* começa outra jornada (depois de um pedido, quando a pessoa monta sacola nova) */
+function novaJornadaMedicao(){
+  var s={id:idSessao(), em:Date.now(), visto:true, ja:{}};
+  MED.sessao=s.id; MED.novo=false; MED.ja=s.ja; gravarSessaoMed(s);
 }
 /* cada etapa conta uma vez por sessão; produto conta uma vez por produto */
 function medir(tipo,item){
-  if(!MED.ligado || !MED.sessao) return;
+  if(!MED.sessao) return;
+  var agora=Date.now(), s=lerSessaoMed()||{};
+  if(s.id===MED.sessao && agora-(s.em||0) > MED_INATIVO && tipo!=='visita'){
+    novaJornadaMedicao(); s=lerSessaoMed()||{};          /* ficou 30 min parado */
+  }
   var chave=tipo+':'+((item&&item.cod)||'');
-  if(MED.ja[chave]) return;
+  s.em=agora;
+  if(MED.ja[chave]){ if(s.id===MED.sessao) gravarSessaoMed(s); return; }
   MED.ja[chave]=1;
-  MED.fila.push({tipo:tipo, cod:(item&&item.cod)||null, nome:(item&&item.nome)||null,
-                 valor:(item&&item.valor!=null)?item.valor:null, novo:MED.novo});
-  clearTimeout(MED.timer);
-  MED.timer=setTimeout(enviarMedicao, tipo==='pedido'?0:4000);
+  if(s.id===MED.sessao){ s.ja=MED.ja; gravarSessaoMed(s); }
+  MED.fila.push({s:MED.sessao, tipo:tipo, cod:(item&&item.cod)||null, nome:(item&&item.nome)||null,
+                 valor:(item&&item.valor!=null)?Math.round(item.valor*100)/100:null, novo:MED.novo,
+                 em:new Date(agora).toISOString()});
+  gravarFilaMed();
+  if(!MED.desde) MED.desde=agora;
+  /* junta os eventos em bloco, mas nunca segura mais de 8 s; pedido sai na hora */
+  agendarMedicao(tipo==='pedido' ? 0 : Math.max(0, Math.min(2500, 8000-(agora-MED.desde))));
+}
+function agendarMedicao(ms){ clearTimeout(MED.timer); MED.timer=setTimeout(function(){ enviarMedicao(false); }, ms); }
+function blocosMedicao(lista){
+  var por={};
+  lista.forEach(function(e){ (por[e.s]=por[e.s]||[]).push(e); });
+  return Object.keys(por).map(function(k){
+    return {sessao:k, itens:por[k].slice(0,40).map(function(e){
+      return {tipo:e.tipo, cod:e.cod, nome:e.nome, valor:e.valor, novo:e.novo, em:e.em}; })};
+  });
 }
 function enviarMedicao(saindo){
   clearTimeout(MED.timer);
-  if(!MED.fila.length || !MED.sessao) return;
-  var corpo={sessao:MED.sessao, itens:MED.fila.slice(0,40)};
-  MED.fila=[];
-  /* saindo da página: sendBeacon entrega mesmo com a aba fechando */
-  if(saindo && navigator.sendBeacon && SUPABASE_URL){
-    try{
-      var b=new Blob([JSON.stringify({p:corpo})],{type:'application/json'});
-      if(navigator.sendBeacon(SUPABASE_URL+'/rest/v1/rpc/registrar_eventos?apikey='+encodeURIComponent(SUPABASE_KEY), b)) return;
-    }catch(e){}
+  if(!MED.fila.length) return;
+  var lote=MED.fila.slice(0,80), blocos=blocosMedicao(lote);
+  MED.desde=0;
+  /* saindo da página: fetch com keepalive sobrevive ao fechamento da aba.
+     Não dá pra saber se chegou, então a fila guardada NÃO é apagada aqui —
+     se não chegou, sobe na próxima visita (o banco descarta repetidos). */
+  if(saindo){
+    if(window.fetch && SUPABASE_URL){
+      blocos.forEach(function(b){
+        try{ fetch(SUPABASE_URL+'/rest/v1/rpc/registrar_eventos',{method:'POST', keepalive:true,
+          headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY},
+          body:JSON.stringify({p:b})}).then(function(r){ if(r && r.ok) tirarDaFilaMed(b); },function(){}); }catch(e){}
+      });
+    }
+    return;
   }
-  if(!sb || !sb.rpc) return;
-  try{ sb.rpc('registrar_eventos',{p:corpo}).then(function(){},function(){ MED.ligado=false; }); }catch(e){}
+  if(!sb || !sb.rpc || MED.enviando) return;
+  MED.enviando=true;
+  Promise.all(blocos.map(function(b){
+    return Promise.resolve(sb.rpc('registrar_eventos',{p:b})).then(function(r){
+      if(r && r.error) throw r.error;
+      tirarDaFilaMed(b);
+    });
+  })).then(function(){
+    MED.enviando=false;
+    if(MED.fila.length) agendarMedicao(300);            /* sobrou coisa: manda o resto */
+  },function(){
+    MED.enviando=false;
+    agendarMedicao(15000);                               /* rede ruim: tenta de novo em 15 s */
+  });
+}
+/* tira da fila exatamente os eventos que o banco confirmou */
+function tirarDaFilaMed(b){
+  var ok={}; b.itens.forEach(function(i){ ok[b.sessao+'|'+i.tipo+'|'+(i.cod||'')+'|'+i.em]=1; });
+  MED.fila=MED.fila.filter(function(e){ return !ok[e.s+'|'+e.tipo+'|'+(e.cod||'')+'|'+e.em]; });
+  gravarFilaMed();
 }
 
 /*──────── 11c. V5.9 · REGISTRO DO PEDIDO ────────
@@ -3186,21 +3334,42 @@ function higienizar(txt){
   cliente está num computador, cada emoji fora do BMP vira um equivalente do
   BMP (esses o WhatsApp Web aceita) ou some junto com o espaço que sobraria.
   No celular a mensagem continua exatamente como sempre foi.               */
-var EMOJI_ZAP='auto';      /* 'auto' = troca só no computador (recomendado)
-                              'sempre' = nunca troca (deixa o emoji original)
+/*═══════ V6.5 · A CAUSA DE VERDADE ═══════
+  O "encurtador" wa.me não abre a conversa direto: no computador ele redireciona
+  para api.whatsapp.com e depois para web.whatsapp.com, e nesse vaivém o texto é
+  re-codificado. Os emojis modernos (4 bytes, fora do BMP) são partidos no meio
+  e cada metade vira "�". No celular o app abre o link direto, por isso lá
+  chega certo. A correção é pular o encurtador: o link agora vai direto para
+  api.whatsapp.com/send, que é o destino final do próprio wa.me.
+
+  Rede de segurança: enquanto você não confirmar no seu computador que os emojis
+  chegam inteiros pelo endereço novo, o computador continua trocando cada emoji
+  por um "primo" do BMP (esses nunca quebram). Para testar sem mexer em nada,
+  abra o cardápio no computador com  ?emoji=original  no fim do link e faça um
+  pedido de teste. Chegou 🍫 inteiro? Troque EMOJI_ZAP abaixo para 'sempre'.   */
+var EMOJI_ZAP='auto';      /* 'auto'   = troca só no computador (seguro)
+                              'sempre' = nunca troca (emoji original em todo aparelho)
                               'nunca'  = troca em todo aparelho              */
-/* Emoji fora do BMP  →  equivalente que mora no BMP e chega inteiro.
-   O U+FE0F no destino é o "seletor de cor": mantém o desenho colorido em vez
-   do símbolo preto. Ele também é do BMP, então passa sem problema.
-   Emoji fora do BMP que NÃO estiver nesta lista simplesmente some — junto
-   com o espaço que sobraria antes dele. */
+try{ if(/[?&]emoji=original\b/.test(location.search)) EMOJI_ZAP='sempre'; }catch(e){}
+/* Emoji fora do BMP → "primo" que mora no BMP e chega inteiro em qualquer
+   WhatsApp. O U+FE0F é o seletor que mantém o desenho colorido. Emoji que não
+   estiver aqui some junto com o espaço da frente (nunca vira "�"). */
 var EMOJI_SEGURO={
-  '\uD83C\uDF6B':'\u2764\uFE0F',   /* 🍫 → ❤️  título do pedido      */
+  '\uD83C\uDF6B':'\u2728',         /* 🍫 → ✨  título do pedido      */
   '\uD83E\uDDE1':'\u2764\uFE0F',   /* 🧡 → ❤️  coração da marca      */
   '\uD83D\uDC4D':'\u2714\uFE0F',   /* 👍 → ✔️                       */
   '\uD83C\uDF89':'\u2728',         /* 🎉 → ✨                        */
   '\uD83E\uDDFE':'\u2709\uFE0F',   /* 🧾 → ✉️  comprovante          */
-  '\uD83D\uDCCD':'\u27A4'          /* 📍 → ➤   endereço              */
+  '\uD83D\uDCCD':'\u27A1\uFE0F',   /* 📍 → ➡️  endereço              */
+  '\uD83D\uDEF5':'\u26A1',         /* 🛵 → ⚡  delivery              */
+  '\uD83C\uDFE0':'\u2705',         /* 🏠 → ✅  retirada no local     */
+  '\uD83D\uDCB3':'\u2611\uFE0F',   /* 💳 → ☑️  cartão                */
+  '\uD83D\uDCB5':'\u2611\uFE0F',   /* 💵 → ☑️  dinheiro              */
+  '\uD83D\uDCDD':'\u270F\uFE0F',   /* 📝 → ✏️  observação            */
+  '\uD83D\uDE0A':'\u263A\uFE0F',   /* 😊 → ☺️                       */
+  '\uD83D\uDE42':'\u263A\uFE0F',   /* 🙂 → ☺️                       */
+  '\uD83D\uDE14':'',               /* 😔 → some                      */
+  '\uD83D\uDE15':''                /* 😕 → some                      */
 };
 var RE_FORA_BMP=/[ ]?(?:[\uD800-\uDBFF][\uDC00-\uDFFF][\uFE0F\u200D]*)+/g;
 function trocarEmoji(txt){
@@ -3213,8 +3382,8 @@ function trocarEmoji(txt){
     return sub ? (tinhaEspaco?' ':'')+sub : '';
   });
 }
-/* Celular = emoji passa. Na dúvida assume computador: melhor sem emoji do que
-   com "�" na mensagem que chega pra loja. */
+/* Celular = emoji passa. Na dúvida assume computador: melhor um emoji "primo"
+   do que "�" na mensagem que chega pra loja. */
 function ehComputador(){
   try{
     if(navigator.userAgentData && typeof navigator.userAgentData.mobile==='boolean')
@@ -3232,8 +3401,9 @@ function paraZap(texto){
   if(trocaEmojiLigada()) t=trocarEmoji(t);
   return t.replace(/[ \t]+(?=\n|$)/g,'');
 }
+/* V6.5: direto no api.whatsapp.com (sem o redirecionamento do wa.me) */
 function linkZap(texto){
-  return 'https://wa.me/'+WHATSAPP+'?text='+encodeURIComponent(paraZap(texto));
+  return 'https://api.whatsapp.com/send?phone='+WHATSAPP+'&text='+encodeURIComponent(paraZap(texto));
 }
 function textoPedido(){
   var L=[], d=desconto(), f=frete();
@@ -3538,6 +3708,8 @@ function montarImpressao(){
 
 /*──────── EVENTOS ────────*/
 document.addEventListener('click',function(ev){
+  var seta=ev.target.closest && ev.target.closest('[data-up]');
+  if(seta){ ev.preventDefault(); return rolarUp(seta, parseInt(seta.getAttribute('data-up'),10)); }
   var alvo=ev.target.closest('[data-cat],[data-prod],[data-extra],[data-qtd],[data-acao],'+
     '[data-tira],[data-modo],[data-pag],[data-bv],[data-sq]');
   if(!alvo) return;
@@ -3596,9 +3768,20 @@ document.addEventListener('click',function(ev){
     case 'copiarChave': return copiarTexto(CARD.pagamentos.pix.chave, alvo, '✅ Chave copiada!','Copiar chave');
     case 'addBox':     return addSacolaBox();
     case 'novoPedido': SACOLA=[]; pedido.cupom=null; pedido.pagamento=''; PASSO=1; PEDIDO_NUM=''; ULTIMO_LINK=''; ZAP_ABRIU=false;
+                       novaJornadaMedicao();          /* V6.5: a próxima sacola é outra jornada no funil */
                        pintarSacola(); fecharFolha(); return avisoRapido('Sacola nova, pronta pro próximo pedido 🍫');
     case 'politica':   return abrirFolha(htmlPolitica());
     case 'pdf':        return baixarPdf();
+  }
+});
+/* V6.5 · telefone: barra letra e símbolo ANTES de entrar no campo (sem o
+   "pisca" de a letra aparecer e sumir). Colar passa, e a máscara limpa. */
+document.addEventListener('beforeinput',function(ev){
+  var t=ev.target; if(!t || t.id!=='cTel') return;
+  if(ev.inputType==='insertText' && ev.data && /[^\d]/.test(ev.data)){
+    ev.preventDefault();
+    var et=$('#errTel');
+    if(et && /[a-zA-ZÀ-ÿ]/.test(ev.data)){ et.textContent='Aqui vão só os números, com o DDD.'; et.classList.add('on'); et.dataset.letra='1'; }
   }
 });
 /* o campo de CEP nasce e morre junto com o passo 1, então o ouvinte é delegado */
@@ -3611,6 +3794,7 @@ document.addEventListener('input',function(ev){
     if(fmt!==ev.target.value) ev.target.value=fmt;
     pedido.tel=fmt;
     var et=$('#errTel');
+    if(et && et.dataset.letra){ et.classList.remove('on'); delete et.dataset.letra; }
     if(et && et.classList.contains('on') && !erroTel(fmt)) et.classList.remove('on');
     return;
   }
