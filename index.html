@@ -441,6 +441,22 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--laranja);ba
 }
 #avisoRapido.on{opacity:1;transform:translate(-50%,0)}
 #avisoRapido.on.comBotao{pointer-events:auto}
+/* V6.9 · agendamento */
+.agFechado{font-size:13.5px;background:#fff4ea;border-radius:12px;padding:10px 13px;margin:4px 0 10px}
+.agNota{font-size:13px;margin:10px 0 0;opacity:.85}
+.agDias{display:flex;gap:8px;overflow-x:auto;padding:12px 2px 6px;scrollbar-width:none;scroll-snap-type:x proximity}
+.agDias::-webkit-scrollbar{display:none}
+.agDia{flex:0 0 auto;min-width:74px;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 10px;
+  border-radius:14px;border:2px solid rgba(89,45,23,.12);background:#fff;color:var(--marrom);font:inherit;cursor:pointer}
+.agDia b{font-family:var(--titulo);font-size:14.5px}
+.agDia span{font-size:12px;opacity:.7}
+.agDia.on{border-color:var(--laranja);background:#fff8f1}
+.agHoras{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:7px;margin-top:8px}
+.agHora{padding:10px 0;border-radius:12px;border:1.5px solid rgba(89,45,23,.14);background:#fff;color:var(--marrom);
+  font:inherit;font-family:var(--titulo);font-weight:600;font-size:14.5px;cursor:pointer}
+.agHora.on{background:var(--laranja);border-color:var(--laranja);color:#fff}
+@media(hover:hover){ .agDia:hover,.agHora:not(.on):hover{border-color:var(--laranja)} }
+.previsao.agendada{background:#fff4ea}
 /* V6.7 · acompanhar o pedido */
 #acomp{position:fixed;inset:0;z-index:120;background:var(--creme);overflow-y:auto;display:none;-webkit-overflow-scrolling:touch}
 #acomp.on{display:block}
@@ -715,6 +731,28 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--laranja);ba
 .pdfExtras .lista span{background:#fff;border:1px solid #f0e3cf;border-radius:999px;padding:6px 12px;
   font-size:12px;color:#592d17}
 .pdfExtras .lista b{color:#f9451b;font-weight:700;margin-left:4px}
+.pdfCapa .cresce{flex:1;min-width:0;position:relative}
+.pdfQr{position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;background:#fff;border-radius:14px;padding:8px 8px 6px}
+.pdfQr svg,.pdfQr .qr{width:92px!important;height:92px!important;max-width:none!important;margin:0!important;display:block}
+.pdfQr span{font-size:9.5px;font-weight:700;color:#592d17;text-align:center;line-height:1.2}
+.pdfTabela{border:1px solid #f0e3cf;border-radius:16px;overflow:hidden;background:#fffaf1;margin-bottom:10px}
+.pdfTabCab,.pdfTabLinha{display:flex;align-items:center}
+.pdfTabCab{background:#fdf1e2;border-bottom:1px solid #f0e3cf;padding:8px 12px}
+.pdfTabLinha{padding:7px 12px;border-top:1px solid #f5ebdc}
+.pdfTabLinha.par{background:#fff}
+.pdfTabSab{flex:1.4;min-width:0;font-family:var(--titulo);font-weight:600;font-size:14.5px;color:#592d17}
+.pdfTabCab .pdfTabSab{font-family:var(--corpo);font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#8a6b52}
+.pdfTabCol{flex:1;min-width:0;display:flex;align-items:center;gap:8px;justify-content:center;text-align:left}
+.pdfTabCol .pdfFoto{width:44px;height:44px;border-radius:10px}
+.pdfTabCol .pdfFoto svg{width:36px;height:36px}
+.pdfTabCol b{display:block;font-family:var(--titulo);font-size:12.5px;line-height:1.2;color:#592d17}
+.pdfTabCol span{display:block;font-family:var(--titulo);font-weight:700;font-size:17px;color:#f9451b;margin-top:2px}
+.pdfTabCel{flex:1;text-align:center;font-family:var(--titulo);font-weight:700;font-size:14px;color:#f9451b}
+.pdfTabCel .ok{display:inline-block;width:22px;height:22px;line-height:22px;border-radius:50%;background:#fde3d6;color:#f9451b;font-size:13px}
+.pdfTabCel .nao{color:#c9b8a5;font-weight:500}
+.pdfItem.box{background:#fff4ea;border-color:#f7c9ad}
+.pdfPreco small{font-family:var(--corpo);font-size:11px;font-weight:600;color:#8a6b52}
+.pdfNotaEnc{margin-top:12px;font-size:12px;color:#592d17;background:#fdf6ea;border-radius:12px;padding:10px 14px}
 .pdfRodape{margin-top:14px;background:#3d1e0f;color:#f4e7d2;border-radius:18px;padding:14px 22px;
   display:flex;align-items:center;justify-content:space-between;gap:18px}
 .pdfRodape .zap{font-family:var(--titulo);font-weight:700;font-size:18px;color:#fff;white-space:nowrap}
@@ -866,8 +904,12 @@ footer a:focus-visible,footer button:focus-visible{outline:2px solid #ff7a4d;out
   @page{size:A4;margin:14mm 15mm}
   html,body{background:#fff!important;color:#000!important;padding:0!important;margin:0!important}
   .hero,.chips,main,#sacola,.fundo,.folha,footer,.btnPdf,.colSacola,
-  .destaques,#boasVindas,#palcoPdf{display:none!important}
-  #folhaImpressa{display:block!important}
+  .destaques,#boasVindas,#folhaImpressa,#acomp,#meuPedido{display:none!important}
+  /* V6.9: a impressão usa o MESMO desenho do PDF (antes era um layout antigo) */
+  #palcoPdf{display:block!important;position:static!important;left:auto!important;width:auto!important}
+  #templatePdf{width:auto!important;padding:0!important}
+  #templatePdf,#templatePdf *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .pdfLinha,.pdfTabLinha,.pdfBloco{break-inside:avoid}
   #folhaImpressa .cabeca{text-align:center;border-bottom:2px solid #592d17;padding-bottom:10px;margin-bottom:16px}
   #folhaImpressa .cabeca h1{font-family:var(--titulo);font-size:27pt;color:#592d17;letter-spacing:-.5px}
   #folhaImpressa .cabeca p{margin:3px 0 0;font-size:10pt;color:#6b5445;letter-spacing:2px;text-transform:uppercase}
@@ -1080,7 +1122,8 @@ var sel={cod:null,qtd:1,extras:{}};
 var PASSO=1;
 /*  `endereco` segue sendo a string final que vai pro WhatsApp — o resto da
     lógica não muda. `cep`, `rua` e `numero` só alimentam a montagem dela.      */
-var pedido={ nome:'', tel:'', modo:'retirada', endereco:'', zona:null,
+var pedido={ quando:'agora', agDia:'', agHora:'',                   /* V6.9: agendamento */
+             nome:'', tel:'', modo:'retirada', endereco:'', zona:null,
              pagamento:'', obs:'', cupom:null, cep:'', rua:'', numero:'', complemento:'', referencia:'',
              distanciaKm:null, distCep:'', distStatus:'', distConf:'',   /* V5.4/5.8: distância e confiança */
              bairroCep:'', cepStatus:'' };                       /* V5.6: bairro vindo do CEP */
@@ -1241,6 +1284,8 @@ function modoPermitido(modo){ return modosAtivos().indexOf(modo)>-1; }
 /* aceita pedido de verdade: aberta E com pelo menos uma forma de receber */
 function aceitandoPedidos(agora){ return estaAberto(agora) && modosAtivos().length>0; }
 /* por que não dá pra pedir agora — vira o texto do card vermelho */
+/* V6.9: fechada pelo horário, mas aceitando agendamento */
+function fechadaMasAgenda(){ return !aceitandoPedidos() && agendaLigada() && cfgAgenda().comLojaFechada!==false && diasAgenda().length>0; }
 function motivoFechado(){
   if(LOJA.aceitaPedidos===false)
     return 'A cozinha pausou os pedidos por um tempinho. Sua sacola continua aqui: é só tentar de novo daqui a pouco.';
@@ -1344,7 +1389,9 @@ function pintarStatus(){
   ABERTO=aceitandoPedidos();
   var b=$('#badgeAberto');
   b.className='badge '+(ABERTO?'aberto':'fechado');
-  b.innerHTML='<span class="bolinha"></span>'+(ABERTO?'Aberto agora':'Fechado');
+  var agendaFechada=!ABERTO && fechadaMasAgenda();                 /* V6.9 */
+  if(agendaFechada) b.className='badge fechado agenda';
+  b.innerHTML='<span class="bolinha"></span>'+(ABERTO?'Aberto agora':agendaFechada?'Fechado · aceitamos agendamento':'Fechado');
   var m=modosAtivos();
   var formas = m.length===2 ? '🛵 Entrega e retirada'
              : m[0]==='delivery' ? '🛵 Só entrega' : m[0]==='retirada' ? '🏠 Só retirada'
@@ -1358,7 +1405,7 @@ function pintarStatus(){
     Se a disponibilidade mudou com o passo 1 aberto, redesenha na hora
     (lerEntrega antes, pra não perder o que o cliente digitou).             */
 function assinaturaLoja(){
-  return [aceitandoPedidos(), modosAtivos().join(','), textoHorario(), textoDias()].join('|');
+  return [aceitandoPedidos(), modosAtivos().join(','), textoHorario(), textoDias(), JSON.stringify(cfgAgenda())].join('|');
 }
 function atualizarConfigAoVivo(){
   return buscarConfig().then(aplicarConfigNova).catch(function(){});
@@ -1372,7 +1419,7 @@ function aplicarConfigNova(cfg){
     if($('#folha').classList.contains('on') && $('.ckTopo')){
       lerEntrega(); lerPagamento();
       /* a loja fechou (ou parou de receber) com o cliente no meio do checkout: volta ao passo 1, que explica */
-      if(PASSO>0 && !aceitandoPedidos()) PASSO=1;
+      if(PASSO>0 && !aceitandoPedidos() && !(agendado() && agendamentoValido())) PASSO=1;   /* V6.9: agendado segue */
       pintarPasso();
     }
   }
@@ -1386,8 +1433,9 @@ function validarLojaAoVivo(){
   return Promise.race([buscarConfig(), limite]).then(function(cfg){
     if(!cfg || cfg==='__tempo__') return {ok:true, semResposta:true};
     aplicarConfig(cfg); pintarStatus();
-    if(!aceitandoPedidos()) return {ok:false, motivo:'fechada'};
+    if(!aceitandoPedidos() && !(agendado() && agendamentoValido())) return {ok:false, motivo:'fechada'};
     if(!modoPermitido(pedido.modo)) return {ok:false, motivo:'modo'};
+    if(agendado() && !agendamentoValido()) return {ok:false, motivo:'horario'};
     return {ok:true};
   }).catch(function(){ return {ok:true, semResposta:true}; });
 }
@@ -2148,6 +2196,112 @@ function pintarPasso(){
 /* os cards de opção são role=radio: Enter e espaço marcam, como num radio de verdade */
 function attrRadio(on){ return ' role="radio" tabindex="0" aria-checked="'+(on?'true':'false')+'"'; }
 /*── Passo 1 ──*/
+/*═══════ V6.9 · AGENDAR PEDIDO ═══════
+  O cliente escolhe o dia e o horário em que quer receber ou retirar. As regras
+  vêm do ERP (Loja › Agendamento), sem programar nada:
+    · antecedência mínima da loja (ex.: 2 h) e de cada produto (ex.: kit 48 h) —
+      vale a maior entre os itens da sacola;
+    · até quantos dias à frente e de quanto em quanto tempo saem os horários;
+    · só aparecem dias e horários dentro do horário de funcionamento (incluindo
+      feriados e datas especiais);
+    · opcional: aceitar agendamento com a loja fechada ("Fechado agora · agende")
+      e loja só de agendamento (sem "o quanto antes").
+  O pedido chega no ERP já com a data e a hora; ao aceitar, a encomenda nasce
+  marcada para esse dia.                                                   */
+function cfgAgenda(){ return CARD.agenda||{}; }
+function agendaLigada(){ return !!cfgAgenda().ativo && LOJA.aceitaPedidos!==false && modosAtivos().length>0; }
+function antecedenciaMin(){
+  var h=n2(cfgAgenda().antecedenciaH);
+  SACOLA.forEach(function(l){ var p=prodDe(l.cod); if(p && n2(p.antecedencia)>h) h=n2(p.antecedencia);
+    (l.montagem||[]).forEach(function(m){ var q=prodDe(m.cod); if(q && n2(q.antecedencia)>h) h=n2(q.antecedencia); }); });
+  return h;
+}
+function hhmm(min){ return ('0'+Math.floor(min/60)).slice(-2)+':'+('0'+(min%60)).slice(-2); }
+/* horários de um dia (Date à meia-noite local), já tirando o que não dá tempo */
+function horariosDoDia(d){
+  var passo=Math.max(10,n2(cfgAgenda().intervalo)||30), limite=Math.floor((Date.now()+antecedenciaMin()*3600*1000)/60000)*60000;   /* por minuto */
+  var faixas=faixasDoDia(d);
+  if(!faixas.length && LOJA.obedecerHorario===false) faixas=[{a:'09:00',f:'20:00'}];
+  var out=[];
+  faixas.forEach(function(x){
+    var a=hmMin(x.a), f=hmMin(x.f); if(a==null||f==null) return;
+    if(f<=a) f=24*60;                                  /* vira a madrugada: agenda até meia-noite */
+    for(var t=Math.ceil(a/passo)*passo; t<=f-passo; t+=passo){
+      var quando=new Date(d.getFullYear(),d.getMonth(),d.getDate(),Math.floor(t/60),t%60).getTime();
+      if(quando>=limite && out.indexOf(hhmm(t))<0) out.push(hhmm(t));
+    }
+  });
+  return out.sort();
+}
+function diasAgenda(){
+  var hoje0=new Date(); hoje0.setHours(0,0,0,0);
+  var max=Math.max(1,Math.min(60,n2(cfgAgenda().diasMax)||7)), l=[];
+  for(var k=0;k<=max;k++){
+    var d=new Date(hoje0.getFullYear(),hoje0.getMonth(),hoje0.getDate()+k), hs=horariosDoDia(d);
+    if(hs.length) l.push({iso:diaISOLocal(d), d:d, horas:hs,
+      rot:k===0?'Hoje':k===1?'Amanhã':DIAS_CURTOS[d.getDay()], data:('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2)});
+  }
+  return l;
+}
+/* dá para pedir "o quanto antes"? (loja aberta, nenhum item pede antecedência maior, loja não é só agendamento) */
+function podeAgora(){
+  if(!aceitandoPedidos()) return false;
+  if(!agendaLigada()) return true;
+  if(cfgAgenda().obrigatorio) return false;
+  var maxProd=0; SACOLA.forEach(function(l){ var p=prodDe(l.cod); if(p) maxProd=Math.max(maxProd,n2(p.antecedencia)); });
+  return maxProd<=Math.max(1,n2(cfgAgenda().antecedenciaH));
+}
+function podeAgendar(){
+  if(!agendaLigada()) return false;
+  if(!aceitandoPedidos() && cfgAgenda().comLojaFechada===false) return false;
+  return diasAgenda().length>0;
+}
+function agendado(){ return agendaLigada() && pedido.quando==='agendar' && pedido.agDia && pedido.agHora; }
+function agendamentoValido(){
+  if(!agendado()) return false;
+  var dia=diasAgenda().filter(function(x){ return x.iso===pedido.agDia; })[0];
+  return !!(dia && dia.horas.indexOf(pedido.agHora)>-1);
+}
+var NOMES_DIA=['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
+function textoAgendado(curto){
+  if(!agendado()) return '';
+  var d=new Date(pedido.agDia+'T12:00'), dm=pedido.agDia.slice(8,10)+'/'+pedido.agDia.slice(5,7);
+  return (curto?DIAS_CURTOS[d.getDay()]:NOMES_DIA[d.getDay()])+', '+dm+' às '+pedido.agHora;
+}
+function htmlQuando(){
+  if(!agendaLigada()) return '';
+  var agora=podeAgora(), agendar=podeAgendar();
+  if(!agora && !agendar) return '';
+  if(!agora) pedido.quando='agendar';
+  var ehAg=pedido.quando==='agendar';
+  var dias=ehAg?diasAgenda():[];
+  if(ehAg && dias.length && !dias.some(function(x){ return x.iso===pedido.agDia; })){ pedido.agDia=dias[0].iso; pedido.agHora=''; }
+  var dia=dias.filter(function(x){ return x.iso===pedido.agDia; })[0];
+  if(dia && pedido.agHora && dia.horas.indexOf(pedido.agHora)<0) pedido.agHora='';
+  var prev=previsaoBruta();
+  var h='<div class="secao">Quando?</div>';
+  if(!aceitandoPedidos()) h+='<p class="agFechado">🌙 Estamos fechados agora, mas você já pode <b>agendar</b> o seu pedido.</p>';
+  if(agora) h+='<div class="escolhas" role="radiogroup" aria-label="Quando receber">'+
+    '<div class="escolha'+(ehAg?'':' on')+'" data-quando="agora"'+attrRadio(!ehAg)+'><span class="ic">⚡</span>'+
+      '<span class="txt"><b>O quanto antes</b><small>'+(prev?(pedido.modo==='delivery'?'Chega por volta de ':'Pronto por volta de ')+esc(prev):'Preparamos na hora')+'</small></span><span class="marca">✓</span></div>'+
+    '<div class="escolha'+(ehAg?' on':'')+'" data-quando="agendar"'+attrRadio(ehAg)+'><span class="ic">📅</span>'+
+      '<span class="txt"><b>Agendar</b><small>Escolha o dia e o horário</small></span><span class="marca">✓</span></div></div>';
+  if(ehAg){
+    var ant=antecedenciaMin();
+    h+=(ant>=24?'<p class="agNota">⏳ Algum item da sacola pede <b>'+(ant%24?ant+' h':(ant/24)+(ant/24===1?' dia':' dias'))+'</b> de antecedência.</p>':'')+
+      (cfgAgenda().aviso?'<p class="agNota">'+esc(cfgAgenda().aviso)+'</p>':'');
+    if(!dias.length) h+='<p class="agNota">Não há horários disponíveis nos próximos dias. Fale com a gente no WhatsApp.</p>';
+    else h+='<div class="agDias" role="listbox" aria-label="Dia">'+dias.map(function(x){
+        return '<button type="button" class="agDia'+(x.iso===pedido.agDia?' on':'')+'" data-agdia="'+x.iso+'" aria-selected="'+(x.iso===pedido.agDia)+'">'+
+          '<b>'+esc(x.rot)+'</b><span>'+x.data+'</span></button>'; }).join('')+'</div>'+
+      (dia?'<div class="agHoras" role="listbox" aria-label="Horário">'+dia.horas.map(function(t){
+        return '<button type="button" class="agHora'+(t===pedido.agHora?' on':'')+'" data-aghora="'+t+'" aria-selected="'+(t===pedido.agHora)+'">'+t+'</button>'; }).join('')+'</div>':'')+
+      '<div class="recado ruim" id="errAgenda">Escolha o horário 🙂</div>';
+  }
+  return h;
+}
+function previsaoBruta(){ var q=pedido.quando; pedido.quando='agora'; var r=previsao(); pedido.quando=q; return r; }
+
 function passoEntrega(){
   medir('checkout');                       /* V6.0: entrou na etapa 1 do checkout */
   /* V5.3: só oferece o que o ERP deixou ligado */
@@ -2157,6 +2311,7 @@ function passoEntrega(){
     if(pedido.modo==='retirada') pedido.zona=null;
     pintarSacola();
   }
+  if(!pode && podeAgendar()) pode=true;              /* V6.9: fechada, mas aceita agendamento */
   if(!pode){
     return folhaCheckout({titulo:'Finalizar pedido', voltar:'sacola', passos:true,
       corpo:'<h2 id="tituloEntrega">Como você quer receber?</h2>'+htmlCardFechado(),
@@ -2206,6 +2361,7 @@ function passoEntrega(){
         '<label class="f"><span>Ponto de referência <i>(ajuda o entregador)</i></span>'+
         '<input id="cRef" placeholder="portão verde, ao lado da padaria" value="'+esc(pedido.referencia)+'"></label>'
       : '')+
+    htmlQuando()+
     '<div class="secao">Seus dados</div>'+
     '<label class="f"><span>Nome</span><input id="cNome" maxlength="60" value="'+esc(pedido.nome)+
       '" placeholder="Como te chamamos?" autocomplete="name"></label>'+
@@ -2246,11 +2402,16 @@ function lerEntrega(){
 }
 function validarEntrega(){
   lerEntrega();
-  if(!aceitandoPedidos() || !modoPermitido(pedido.modo)){ passoEntrega(); return false; }
+  var liberada = aceitandoPedidos() || (pedido.quando==='agendar' && podeAgendar());
+  if(!liberada || !modoPermitido(pedido.modo)){ passoEntrega(); return false; }
   var falhou=false;
   ['errNome','errEnd','errZona','errNum','errCep','errTel'].forEach(function(id){
     var el=$('#'+id); if(el) el.classList.remove('on'); });
   if(!pedido.nome){ var a=$('#errNome'); if(a) a.classList.add('on'); falhou=true; }
+  if(agendaLigada() && (pedido.quando==='agendar' || !podeAgora()) && !agendamentoValido()){
+    var ea=$('#errAgenda'); if(ea){ ea.textContent=pedido.agDia?'Escolha o horário 🙂':'Escolha o dia e o horário 🙂'; ea.classList.add('on');
+      try{ ea.scrollIntoView({block:'center',behavior:'smooth'}); }catch(e){} }
+    falhou=true; }
   /* V6.1: o WhatsApp é opcional, mas se foi preenchido precisa estar completo —
      número pela metade no banco não serve pra nada depois. */
   /* V6.7: o WhatsApp é a identidade do cliente (cupom de 1ª compra, histórico,
@@ -2350,7 +2511,9 @@ function passoConfirmacao(){
   var d=desconto(), f=frete();
   var prev=previsao();
   folhaCheckout({titulo:'Finalizar pedido', voltar:'passo2', passos:true, corpo:
-    (prev?'<div class="previsao"><small>'+(pedido.modo==='delivery'?'Previsão de entrega':'Pronto para retirar')+'</small>'+
+    (agendado()?'<div class="previsao agendada"><small>📅 '+(pedido.modo==='delivery'?'Entrega agendada':'Retirada agendada')+'</small>'+
+      '<b class="num">'+esc(textoAgendado())+'</b></div>'
+    : prev?'<div class="previsao"><small>'+(pedido.modo==='delivery'?'Previsão de entrega':'Pronto para retirar')+'</small>'+
       '<b class="num">'+prev+'</b></div>':'')+
     '<h2>Confere aí 👀</h2>'+
     '<div style="margin-top:12px">'+itens+'</div>'+
@@ -2863,7 +3026,9 @@ var CARD={ integrado:false, publicadoEm:'',
   boasVindas:{ativo:true, codigo:'BEMVINDO10'},
   /* V6.2 · box montado pelo cliente. Vem desligado: liga e ajusta no ERP,
      em Loja › Box. sabores[] = {cod, extra}; tabela[] = {qtd, preco}. */
-  box:{ativo:false, cod:'', limite:6, minimo:6, chamada:'', tabela:[], sabores:[]} };
+  box:{ativo:false, cod:'', limite:6, minimo:6, chamada:'', tabela:[], sabores:[]},
+  /* V6.9 · agendamento: tudo configurado no ERP, em Loja › Agendamento */
+  agenda:{ativo:false, comLojaFechada:true, antecedenciaH:2, diasMax:7, intervalo:30, obrigatorio:false, aviso:''} };
 function buscarCardapio(){
   if(!sb) return Promise.resolve(null);
   return sb.from('configuracoes').select('dados').eq('chave','cardapio').limit(1).then(function(r){
@@ -2890,6 +3055,7 @@ function aplicarSnapshot(s){
   if(s.textos) aplicarTextos(s.textos);
   CARD.pedidoMinimo=n2(s.pedidoMinimo);
   if(s.box) CARD.box=s.box;                 /* V6.2: regras do box montado */
+  if(s.agenda) CARD.agenda=Object.assign({ativo:false, comLojaFechada:true, antecedenciaH:2, diasMax:7, intervalo:30, obrigatorio:false, aviso:''}, s.agenda);
   if(s.pagamentos) CARD.pagamentos=s.pagamentos;
   if(s.boasVindas){ CARD.boasVindas=s.boasVindas; CUPOM_BOAS_VINDAS=s.boasVindas.codigo||CUPOM_BOAS_VINDAS;
     var bv=$('#bvCupom'); if(bv) bv.textContent=CUPOM_BOAS_VINDAS; }
@@ -2928,6 +3094,7 @@ function aplicarProdutos(s,naTela){
     var o={cod:x.cod, nome:x.nome, cat:x.cat||'Outros', preco:n2(x.preco), obs:x.obs||''};
     if(x.foto && /^https?:\/\//i.test(x.foto)) o.foto=String(x.foto);
     if(x.destaque) o.destaque=true;
+    if(n2(x.antecedencia)>0) o.antecedencia=n2(x.antecedencia);   /* V6.9: horas de antecedência do produto */
     if(n2(x.precoDe)>o.preco) o.precoDe=n2(x.precoDe);
     return o;
   });
@@ -3145,6 +3312,7 @@ function pedidoParaEdge(){
               freteRotulo: pedido.modo==='delivery' ? textoEntregaExtrato() : 'Retirada',
               distanciaKm: pedido.distStatus==='ok' ? Math.round(pedido.distanciaKm*10)/10 : null},
     pagamento: pedido.pagamento,
+    agendado: agendado() ? {dia:pedido.agDia, hora:pedido.agHora} : null,
     cupom: pedido.cupom?pedido.cupom.codigo:null
   };
 }
@@ -3218,6 +3386,10 @@ function confirmar(){
   /* V5.3 · validação de última hora no Supabase antes de qualquer envio */
   return validarLojaAoVivo().then(function(v){
     if(!v.ok){
+      if(v.motivo==='horario'){
+        PASSO=1; passoEntrega();
+        return avisoRapido('Esse horário acabou de sair da agenda. Escolha outro, por favor.',4500);
+      }
       if(v.motivo==='modo'){
         PASSO=1; passoEntrega();
         return avisoRapido(pedido.modo==='delivery'
@@ -3626,6 +3798,7 @@ function textoPedido(){
   L.push('');
   L.push('*Cliente:* '+pedido.nome+(pedido.tel?' ('+pedido.tel+')':''));
   L.push('*Entrega:* '+(pedido.modo==='delivery'?'Delivery 🛵':'Retirada no local 🏠'));
+  if(agendado()) L.push('*📅 Agendado para:* '+textoAgendado());
   if(pedido.modo==='delivery'){
     L.push('*Endereço:* '+pedido.endereco);
     L.push('*Logística:* '+rotuloLogistica()+
@@ -3660,6 +3833,7 @@ function textoPedido(){
 /* rótulos da entrega, iguais na tela e no WhatsApp */
 /* “40 a 70 min” → 13:17 – 13:47. Só aparece com a loja aberta e prazo em minutos. */
 function previsao(){
+  if(pedido.quando==='agendar' && agendaLigada()) return '';
   if(!aceitandoPedidos()) return '';
   var txt = pedido.modo==='delivery' ? ((pedido.zona&&pedido.zona.prazo)||CARD.entrega.prazo) : CARD.entrega.prazo;
   var ns=String(txt||'').match(/\d+/g); if(!ns) return '';
@@ -3722,54 +3896,126 @@ function fotoPdf(p){
   /* o html2canvas só desenha SVG com largura e altura explícitas */
   return '<div class="pdfFoto">'+ilustracao(p).replace('<svg ','<svg width="56" height="56" ')+'</div>';
 }
+/*═══════ V6.9 · PDF DO CARDÁPIO, DESENHO NOVO ═══════
+  Antes cada brownie era um cartão com o nome inteiro repetido ("Brownie 3x5
+  com cobertura — Café", "Brownie 3x5 com cobertura — Paçoca"…), o que deixava
+  o PDF longo e com cara de lista velha. Agora:
+   · produtos que são "o mesmo produto em sabores" (nome "Linha — Sabor") viram
+     uma TABELA: sabores nas linhas, tamanhos/linhas nas colunas, preço no topo;
+   · o resto continua em cartões com foto;
+   · o box aparece como "monte a sua caixa", com o preço a partir de;
+   · capa com QR Code que abre o cardápio digital (PDF impresso vira pedido);
+   · horário da semana inteira, não só o de hoje.
+  É tudo automático: renomeou, trocou preço ou pausou no ERP, o PDF acompanha.
+  O mesmo desenho serve para a impressão (Ctrl+P), que antes usava um layout
+  antigo e diferente.                                                         */
+function linhaDoNome(n){ var i=String(n||'').lastIndexOf(' — '); return i>0 ? {linha:n.slice(0,i).trim(), sabor:n.slice(i+3).trim()} : null; }
+function pdfHorarioTxt(){
+  var h=HORARIO.raw||{}, nomes=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'], ordem=[1,2,3,4,5,6,0];
+  if(h.modo!=='dia') return textoDias()+', '+textoHorario();
+  var grupos=[], visto={};
+  ordem.forEach(function(d){
+    var l=((h.porDia||{})[d]||[]).filter(faixaValida); if(!l.length) return;
+    var k=l.map(function(x){ return hTxt(x.a)+' às '+hTxt(x.f); }).join(' e ');
+    if(visto[k]!=null) grupos[visto[k]].d.push(d); else { visto[k]=grupos.length; grupos.push({d:[d], t:k}); }
+  });
+  if(!grupos.length) return 'Consulte pelo WhatsApp';
+  return grupos.map(function(g){
+    var seq=g.d.length>2 && g.d.every(function(x,i){ return !i || ordem.indexOf(x)===ordem.indexOf(g.d[i-1])+1; });
+    return (seq?nomes[g.d[0]]+' a '+nomes[g.d[g.d.length-1]]:g.d.map(function(x){ return nomes[x]; }).join(', '))+' '+g.t;
+  }).join(' · ');
+}
+function qrPdf(url,tam){
+  var svg=svgQRReal(url); if(!svg) return '';
+  return svg.replace('<svg ','<svg width="'+tam+'" height="'+tam+'" ').replace('QR Code do PIX','QR Code do cardápio');
+}
+function linkCardapioPdf(){ try{ return location.origin+location.pathname.replace(/index\.html$/,''); }catch(e){ return ''; } }
 function montarTemplatePdf(){
   var el=$('#templatePdf'); if(!el) return;
-  var grupos={}, ordem=[];
-  PRODUTOS.forEach(function(p){
-    if(!disponivel(p.cod)) return;               /* esgotado não vai pro PDF */
-    var c=p.cat||'Outros';
-    if(!grupos[c]){ grupos[c]=[]; ordem.push(c); }
-    grupos[c].push(p);
+  var vis=PRODUTOS.filter(function(p){ return disponivel(p.cod); });
+  /* 1. famílias "Linha — Sabor" */
+  var linhas={}, ordemL=[];
+  vis.forEach(function(p){
+    if(ehBox(p.cod)) return;
+    var x=linhaDoNome(p.nome); if(!x) return;
+    if(!linhas[x.linha]){ linhas[x.linha]={nome:x.linha, cat:p.cat, itens:[]}; ordemL.push(x.linha); }
+    linhas[x.linha].itens.push({p:p, sabor:x.sabor});
   });
+  ordemL=ordemL.filter(function(l){ return linhas[l].itens.length>=2; });
+  /* linhas que compartilham sabores formam UMA tabela (ex.: 3x5 e 5x5) */
+  var tabelas=[], usada={};
+  ordemL.forEach(function(l){
+    if(usada[l]) return;
+    var sab=linhas[l].itens.map(function(i){ return chaveTxt(i.sabor); });
+    var grupo=[l]; usada[l]=1;
+    ordemL.forEach(function(o){ if(usada[o]) return;
+      var comum=linhas[o].itens.filter(function(i){ return sab.indexOf(chaveTxt(i.sabor))>-1; }).length;
+      if(comum>=2){ grupo.push(o); usada[o]=1; } });
+    tabelas.push(grupo);
+  });
+  var naTabela={}; tabelas.forEach(function(g){ g.forEach(function(l){ linhas[l].itens.forEach(function(i){ naTabela[i.p.cod]=1; }); }); });
+  function preco(p){ return p.preco>0 ? (p.precoDe>p.preco?'<s>'+money(p.precoDe)+'</s>':'')+money(p.preco) : '<span class="combinar">a combinar</span>'; }
+  function htmlTabela(g){
+    g=g.slice().sort(function(a,b){ return Math.min.apply(null,linhas[a].itens.map(function(i){ return i.p.preco||1e9; }))-Math.min.apply(null,linhas[b].itens.map(function(i){ return i.p.preco||1e9; })); });
+    var sabores=[], vist={};
+    g.forEach(function(l){ linhas[l].itens.forEach(function(i){ var k=chaveTxt(i.sabor); if(!vist[k]){ vist[k]=1; sabores.push(i.sabor); } }); });
+    var cols=g.map(function(l){
+      var ps=linhas[l].itens.map(function(i){ return i.p.preco; }), mn=Math.min.apply(null,ps), mx=Math.max.apply(null,ps);
+      var ft=linhas[l].itens[0].p, igual=mn===mx && mn>0;
+      return {l:l, igual:igual, preco:igual?money(mn):'', ilu:fotoPdf(ft)}; });
+    var titulo=g.length>1 ? 'Escolha o tamanho e o sabor' : g[0];
+    return '<div class="pdfBloco"><div class="pdfCat">'+esc(titulo)+'<span class="traco"></span></div>'+
+      '<div class="pdfTabela"><div class="pdfTabCab"><div class="pdfTabSab">Sabor</div>'+cols.map(function(c){
+        return '<div class="pdfTabCol">'+c.ilu+'<div><b>'+esc(c.l)+'</b>'+(c.preco?'<span>'+c.preco+'</span>':'')+'</div></div>'; }).join('')+'</div>'+
+      sabores.map(function(sb,i){
+        return '<div class="pdfTabLinha'+(i%2?' par':'')+'"><div class="pdfTabSab">'+esc(sb)+'</div>'+cols.map(function(c){
+          var it=linhas[c.l].itens.filter(function(x){ return chaveTxt(x.sabor)===chaveTxt(sb); })[0];
+          return '<div class="pdfTabCel">'+(!it ? '<span class="nao">—</span>' : c.igual ? '<span class="ok">✓</span>' : preco(it.p))+'</div>'; }).join('')+'</div>';
+      }).join('')+
+      '</div></div>';
+  }
   function item(p){
     if(!p) return '<div class="pdfItem vazio"></div>';
-    var preco = p.preco>0
-      ? (boxSoma()&&ehBox(p.cod) ? htmlPreco(p) : (p.precoDe>p.preco?'<s>'+money(p.precoDe)+'</s>':'')+money(p.preco))
-      : '<span class="combinar">Preço a combinar</span>';
-    return '<div class="pdfItem">'+fotoPdf(p)+'<div class="pdfTxt"><div class="pdfNome">'+esc(p.nome)+'</div>'+
-      (p.obs?'<div class="pdfDesc">'+esc(p.obs)+'</div>':'')+'<div class="pdfPreco">'+preco+'</div></div></div>';
+    var box=boxSoma()&&ehBox(p.cod);
+    var pr = box ? '<small>a partir de</small> '+money(precoMinimoBox()) : preco(p);
+    var desc = box ? 'Monte a sua caixa com até '+(n2(cfgBox().limite)||6)+' brownies, do tamanho e sabor que quiser. Mesmo preço dos avulsos.' : p.obs;
+    return '<div class="pdfItem'+(box?' box':'')+'">'+fotoPdf(p)+'<div class="pdfTxt"><div class="pdfNome">'+esc(p.nome)+'</div>'+
+      (desc?'<div class="pdfDesc">'+esc(desc)+'</div>':'')+'<div class="pdfPreco">'+pr+'</div></div></div>';
   }
-  function linhas(lista){
-    var h=[];
-    for(var i=0;i<lista.length;i+=2) h.push('<div class="pdfLinha">'+item(lista[i])+item(lista[i+1])+'</div>');
-    return h;
+  function linhasCartao(lista){
+    var h=[]; for(var i=0;i<lista.length;i+=2) h.push('<div class="pdfLinha">'+item(lista[i])+item(lista[i+1])+'</div>'); return h;
   }
+  /* 2. o resto, por categoria */
+  var grupos={}, ordem=[];
+  vis.forEach(function(p){ if(naTabela[p.cod]) return; var c=p.cat||'Outros'; if(!grupos[c]){ grupos[c]=[]; ordem.push(c); } grupos[c].push(p); });
   var extras=extrasVisiveis(), modos=modosAtivos();
   var formas = modos.length===2 ? 'Entrega e retirada' : modos[0]==='delivery' ? 'Só entrega' : 'Retirada no local';
-  var ig=instagramUsuario();
+  var ig=instagramUsuario(), link=linkCardapioPdf(), qr=link?qrPdf(link,92):'';
   el.innerHTML=
     '<div class="pdfCapa">'+
       (MASCOTE?'<img class="masc" src="'+MASCOTE+'" alt="">':'')+
       (LOGO?'<img class="logo" src="'+LOGO+'" alt="">':'')+
-      '<div><h1>'+esc(LOJA.nome||'TudoBrow!')+'</h1>'+
+      '<div class="cresce"><h1>'+esc(LOJA.nome||'TudoBrow!')+'</h1>'+
       '<div class="sub">'+esc(TXT.pdfSub)+'</div>'+
-      '<div class="data">Cardápio de '+new Date().toLocaleDateString('pt-BR',{day:'2-digit',month:'long',year:'numeric'})+'</div></div>'+
+      '<div class="data">Cardápio atualizado em '+new Date().toLocaleDateString('pt-BR',{day:'2-digit',month:'long',year:'numeric'})+'</div></div>'+
+      (qr?'<div class="pdfQr">'+qr+'<span>Peça pelo<br>cardápio digital</span></div>':'')+
     '</div>'+
-    '<div class="pdfInfo"><span>🕒 '+esc(textoDias())+', '+esc(textoHorario())+'</span>'+
+    '<div class="pdfInfo"><span>🕒 '+esc(pdfHorarioTxt())+'</span>'+
       '<span>🛵 '+esc(formas)+'</span><span>💬 '+esc(telVisivel(WHATSAPP))+'</span>'+
       (ig?'<span>📸 @'+esc(ig)+'</span>':'')+'</div>'+
+    tabelas.map(htmlTabela).join('')+
     ordem.map(function(c){
-      var ls=linhas(grupos[c]);
-      /* o título da categoria viaja junto com a primeira linha: nunca fica sozinho no pé da página */
-      return '<div class="pdfBloco"><div class="pdfCat">'+esc(c)+'<span class="conta">'+grupos[c].length+'</span>'+
-        '<span class="traco"></span></div>'+ls[0]+'</div>'+ls.slice(1).join('');
+      var ls=linhasCartao(grupos[c]);
+      return '<div class="pdfBloco"><div class="pdfCat">'+esc(c)+'<span class="traco"></span></div>'+ls[0]+'</div>'+ls.slice(1).join('');
     }).join('')+
     (extras.length
-      ? '<div class="pdfExtras"><h3>Turbine seu brownie</h3><div class="lista">'+
+      ? '<div class="pdfExtras"><h3>Turbine seu pedido</h3><div class="lista">'+
         extras.map(function(e){ return '<span>'+esc(e.nome)+'<b>+ '+money(e.preco)+'</b></span>'; }).join('')+'</div></div>'
       : '')+
+    (TXT.encomendas?'<div class="pdfNotaEnc">📅 '+esc(TXT.encomendas)+'</div>':'')+
     '<div class="pdfRodape"><div><div class="zap">Peça pelo WhatsApp '+esc(telVisivel(WHATSAPP))+'</div>'+
-      '<div class="zapSub">Pagamento: '+esc(formasPagamentoTxt())+'</div></div>'+
+      '<div class="zapSub">Pagamento: '+esc(formasPagamentoTxt())+'</div>'+
+      (link?'<div class="zapSub">Cardápio digital: '+esc(link.replace(/^https?:\/\//,'').replace(/\/$/,''))+'</div>':'')+'</div>'+
       '<div class="dir">'+esc(CARD.loja.enderecoRetirada||'Rio de Janeiro, RJ')+'<br>'+
         esc(TXT.pdfNota)+'</div></div>';
 }
@@ -3880,6 +4126,7 @@ function baixarPdf(){
   if(btn.disabled) return;                       /* trava o clique repetido */
   var original=btn.innerHTML;
   function terminar(){ btn.disabled=false; btn.innerHTML=original; }
+  montarTemplatePdf();                    /* V6.9: sempre com o catálogo deste instante */
   var alvo=$('#templatePdf');
   if(typeof html2pdf==='undefined' || !alvo || !alvo.innerHTML){
     try{ window.print(); }catch(e){ avisoRapido('Não consegui gerar o PDF agora'); }
@@ -3927,7 +4174,7 @@ document.addEventListener('click',function(ev){
   var seta=ev.target.closest && ev.target.closest('[data-up]');
   if(seta){ ev.preventDefault(); return rolarUp(seta, parseInt(seta.getAttribute('data-up'),10)); }
   var alvo=ev.target.closest('[data-cat],[data-prod],[data-extra],[data-qtd],[data-acao],'+
-    '[data-tira],[data-modo],[data-pag],[data-bv],[data-sq],[data-box],[data-boxgrupo]');
+    '[data-tira],[data-modo],[data-pag],[data-bv],[data-sq],[data-box],[data-boxgrupo],[data-quando],[data-agdia],[data-aghora]');
   if(!alvo) return;
   var d=alvo.dataset;
 
@@ -3949,6 +4196,10 @@ document.addEventListener('click',function(ev){
   /* V6.2 · box: data-box="1:PRD-006" / "-1:PRD-006" */
   if(d.box!==undefined){ var pb=d.box.split(':'); return mexerBox(parseInt(pb[0],10), pb.slice(1).join(':')); }
   if(d.boxgrupo!==undefined){ selBox.grupo=d.boxgrupo; return pintarBox(); }
+  if(d.quando!==undefined){ lerEntrega(); pedido.quando=d.quando; return passoEntrega(); }
+  if(d.agdia!==undefined){ lerEntrega(); pedido.agDia=d.agdia; pedido.agHora=''; return passoEntrega(); }
+  if(d.aghora!==undefined){ lerEntrega(); pedido.agHora=d.aghora; var ea=$('#errAgenda'); if(ea) ea.classList.remove('on');
+    document.querySelectorAll('.agHora').forEach(function(b){ var on=b.getAttribute('data-aghora')===d.aghora; b.classList.toggle('on',on); b.setAttribute('aria-selected',on); }); return; }
   if(d.sq!==undefined){ var sq=d.sq.split(':'); return mudarQtdSacola(sq[0],parseInt(sq[1],10)); }
   if(d.tira!==undefined){
     tirarDaSacola(d.tira);
@@ -3989,6 +4240,7 @@ document.addEventListener('click',function(ev){
     case 'acompanhar': return abrirAcompanhamento(alvo.getAttribute('data-id')||PEDIDO_ID);
     case 'fecharAcomp': return fecharAcompanhamento();
     case 'novoPedido': SACOLA=[]; pedido.cupom=null; pedido.pagamento=''; PASSO=1; PEDIDO_NUM=''; ULTIMO_LINK=''; ZAP_ABRIU=false;
+                       pedido.quando='agora'; pedido.agDia=''; pedido.agHora='';
                        novaJornadaMedicao();          /* V6.5: a próxima sacola é outra jornada no funil */
                        PEDIDO_ID=''; pintarMeuPedido();
                        pintarSacola(); fecharFolha(); return avisoRapido('Sacola nova, pronta pro próximo pedido 🍫');
@@ -4047,7 +4299,7 @@ $('#btnCep').addEventListener('click',telaCep);
 document.addEventListener('keydown',function(e){
   if(e.key!=='Enter' && e.key!==' ') return;
   var t=e.target; if(!t || !t.getAttribute || t.getAttribute('role')!=='radio') return;
-  e.preventDefault(); var sel=t.hasAttribute('data-modo')?'data-modo':'data-pag', v=t.getAttribute(sel);
+  e.preventDefault(); var sel=t.hasAttribute('data-modo')?'data-modo':t.hasAttribute('data-quando')?'data-quando':'data-pag', v=t.getAttribute(sel);
   t.click();
   var n=document.querySelector('['+sel+'="'+v+'"]'); if(n) n.focus();
 });
@@ -4252,8 +4504,10 @@ function pintarAcompanhamento(){
       var tx=textoEtapa(x.k,d.modo), cls=i<idx?'feito':i===idx?'agora':'';
       return '<li class="'+cls+'"><span class="acBola" aria-hidden="true">'+(i<idx?'✓':i+1)+'</span><div><b>'+esc(tx.t)+'</b>'+
         (i===idx && tx.d?'<small>'+esc(tx.d)+'</small>':'')+'</div></li>'; }).join('')+'</ol>';
-    var dia = d.entrega && d.etapa!=='entregue' && d.entrega>diaISOLocal(new Date())
-      ? '<p class="acAgenda">📅 Agendado para <b>'+d.entrega.slice(8,10)+'/'+d.entrega.slice(5,7)+'</b></p>' : '';
+    var ag=d.agendado||{}, diaAg=ag.dia||(d.entrega && d.entrega>diaISOLocal(new Date())?d.entrega:''), horaAg=ag.hora||d.hora||'';
+    var dia = diaAg && !/entregue|recusado|cancelado/.test(d.etapa)
+      ? '<p class="acAgenda">📅 Agendado para <b>'+NOMES_DIA[new Date(diaAg+'T12:00').getDay()]+', '+diaAg.slice(8,10)+'/'+diaAg.slice(5,7)+
+        (horaAg?' às '+esc(horaAg):'')+'</b></p>' : '';
     var itens=(d.itens||[]).map(function(i){
       return '<div class="acItem"><span>'+n2(i.qtd)+'× '+esc(i.nome||'')+
         ((i.montagem||[]).length?'<small>'+esc(resumoBox(i.montagem))+'</small>':'')+
