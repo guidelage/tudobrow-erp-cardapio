@@ -407,6 +407,10 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--laranja);ba
 .recado.on{display:block}
 .recado.bom{color:var(--verde)}
 .recado.ruim{color:var(--vermelho)}
+/* V6.8: o recado do cupom fica embaixo da linha campo + botão, com respiro */
+#recCupom{margin:10px 0 14px;padding:9px 12px;border-radius:10px;font-size:13px}
+#recCupom.ruim{background:rgba(192,48,26,.07)}
+#recCupom.bom{background:rgba(47,143,78,.08)}
 
 /* número estreito + complemento, lado a lado */
 .linhaEnd{display:grid;grid-template-columns:96px minmax(0,1fr);gap:10px;align-items:start}
@@ -3080,8 +3084,8 @@ function aplicarCupom(){
     btn.disabled=false; btn.textContent='Aplicar';
     if(!c) return mostrarRecado(rec,'ruim','Cupom não encontrado. Confere o código?');
     if(c.bloqueado) return mostrarRecado(rec,'ruim',({
-      ja_comprou:'Esse cupom é só para a primeira compra, e esse WhatsApp já comprou com a gente 🧡',
-      ja_usou:'Esse WhatsApp já usou esse cupom.',
+      ja_comprou:'Esse cupom é só para a primeira compra, e esse cadastro já comprou com a gente 🧡',
+      ja_usou:'Esse cadastro já usou este cupom.',
       precisa_tel:'Informe seu WhatsApp na etapa anterior para usar esse cupom.',
       vencido:'Esse cupom venceu 😕', esgotado:'Esse cupom já foi todo usado.', inativo:'Esse cupom não está mais valendo.'
     })[c.bloqueado]||'Esse cupom não vale para este pedido.');
@@ -3109,7 +3113,7 @@ function reconferirCupom(){
   buscarCupom(c.codigo).then(function(r){
     if(r && !r.bloqueado){ c.tel=soDigitosTel(pedido.tel); return; }
     pedido.cupom=null; pintarSacola(); if(PASSO===2) passoPagamento();
-    avisoRapido('O cupom '+c.codigo+' saiu: ele não vale para esse WhatsApp.',4500);
+    avisoRapido('O cupom '+c.codigo+' saiu: ele não vale para este cadastro.',4500);
   });
 }
 function mostrarRecado(el,tipo,txt){
