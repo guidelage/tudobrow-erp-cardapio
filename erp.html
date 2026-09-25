@@ -911,6 +911,45 @@ nav button{position:relative}
 .pontoVis,.pontoPed{display:inline-block;width:9px;height:9px;border-radius:3px;background:var(--laranja);vertical-align:0}
 .pontoPed{background:var(--marrom)}
 .horModo{margin-bottom:10px}
+/* V6.6 · horário numa tela só */
+.horPadrao{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--creme2);border-radius:var(--r-p);padding:12px 14px}
+.horPadrao b{font-family:var(--titulo);font-weight:600;font-size:15px;display:block}
+.horPadrao small{display:block;font-size:12px;color:var(--fraco);margin-top:2px}
+.horPadrao .horFaixa{flex:0 1 260px}
+.horFaixa.semMargem{margin:0}
+.horPresets{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:12px 0 4px}
+.horPresets .chip{padding:6px 11px;font-size:12.5px}
+.horSemana{display:grid;gap:6px;margin-top:8px}
+.horLinha{display:grid;grid-template-columns:auto 86px minmax(0,1fr) auto;align-items:center;gap:10px;padding:9px 10px;border-radius:var(--r-p);border:1px solid var(--linha)}
+.horLinha.fechado{background:rgba(89,45,23,.035)}
+.horLinha.fechado .horNome{opacity:.55}
+.horLinha.editando{grid-template-columns:auto 86px minmax(0,1fr);align-items:start;border-color:var(--laranja);background:#fffaf4}
+.horLinha.editando .horSw,.horLinha.editando .horNome{margin-top:7px}
+.horNome{font-family:var(--titulo);font-weight:600;font-size:14px}
+.horTempo{font-size:14px}
+.horTempo .tag{margin-left:4px}
+.horFaixas{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;min-width:0}
+.horAcoes{display:flex;align-items:center;justify-content:flex-start;gap:6px 16px;flex-wrap:wrap}
+.horAcoes .linkzinho,.horLinha>.linkzinho{width:auto;margin:0;text-align:left;display:inline}
+.horTagDif{justify-self:start}
+.horSw{width:42px;height:24px;border-radius:12px;border:0;background:rgba(89,45,23,.2);position:relative;cursor:pointer;padding:0;flex:none;transition:background .15s}
+.horSw i{position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:left .15s}
+.horSw.on{background:var(--verde,#2f8f4e)}
+.horSw.on i{left:21px}
+.horSw:focus-visible{outline:2px solid var(--laranja);outline-offset:2px}
+.horSalvar{margin-top:13px;position:sticky;bottom:calc(72px + env(safe-area-inset-bottom,0px));background:var(--creme);padding:8px 0;z-index:2}
+.horLinha>*{min-width:0}
+.horFaixas .horFaixa input,.horPadrao .horFaixa input{min-width:0;width:100%}
+@media(max-width:460px){
+  .horLinha{grid-template-columns:auto minmax(0,1fr);row-gap:6px}
+  .horLinha .horTempo,.horLinha>.linkzinho,.horLinha .horFaixas{grid-column:2}
+  .horLinha>.linkzinho{justify-self:start;text-align:left;width:auto;display:inline;margin:0}
+  .horLinha.editando{grid-template-columns:auto minmax(0,1fr)}
+  .horFaixas .horFaixa,.horPadrao .horFaixa{gap:6px}
+  .horFaixas .horFaixa input,.horPadrao .horFaixa input{padding-left:10px;padding-right:6px;font-size:15px}
+  .horPadrao .horFaixa{flex:1 1 100%}
+}
+@media(prefers-reduced-motion:reduce){ .horSw,.horSw i{transition:none} }
 .horDias{display:grid;gap:10px}
 .horDia{background:var(--creme2);border-radius:var(--r-p);padding:10px 12px}
 .horDia.fechado{opacity:.75}
@@ -1064,7 +1103,7 @@ function higienizar(txt){
   pedido sai de um computador, cada emoji fora do BMP é trocado por um
   equivalente que mora no BMP (esses o WhatsApp Web aceita) ou simplesmente
   removido junto com o espaço que sobraria. No celular nada muda.           */
-var EMOJI_ZAP='auto';      /* 'auto' = troca só no computador (recomendado)
+var EMOJI_ZAP='sempre';   /* V6.6: confirmado no computador (pedido com ?emoji=original chegou com 🍫 inteiro) */      /* 'auto' = troca só no computador (recomendado)
                               'sempre' = nunca troca (deixa o emoji original)
                               'nunca'  = troca em todo aparelho              */
 /* V6.5 · a causa de verdade: o encurtador wa.me, no computador, redireciona
@@ -5220,8 +5259,8 @@ var CARDAPIO_PADRAO={
      Com todos os acréscimos em zero, é preço fixo por tamanho.
      minimo = limite faz a caixa sempre fechar cheia.                        */
   box:{ ativo:false, cod:'PRD-011', limite:6, minimo:6,
-        chamada:'Monte o seu box: escolha os sabores do seu jeito.',
-        tabela:[], sabores:[] }
+        chamada:'Monte o seu box: escolha tamanho e sabor de cada brownie.',
+        modoPreco:'soma', misturar:true, tabela:[], sabores:[] }
 };
 /* completa o que faltar sem apagar o que a pessoa já configurou */
 function mesclarPadrao(atual,padrao){
@@ -5472,7 +5511,7 @@ function proximaAbertura(h,quando){
 }
 /*── edição do horário (rascunho até salvar) ──*/
 function faixasRasc(dia){
-  if(!HOR) HOR=JSON.parse(JSON.stringify(D.cfg.horario));
+  horRasc();
   HOR.porDia=HOR.porDia||{};
   if(!Array.isArray(HOR.porDia[dia])) HOR.porDia[dia]=[];
   return HOR.porDia[dia];
@@ -5481,7 +5520,7 @@ function acaoHorario(a){
   var q=String(a).split(':');
   if(q[0]==='salvar') return salvarHorario();
   if(q[0]==='descartar') return descartarHorario();
-  if(!HOR) HOR=JSON.parse(JSON.stringify(D.cfg.horario));
+  horRasc();
   if(q[0]==='modo'){
     HOR.modo=q[1];
     if(q[1]==='dia' && !HOR.porDia){            /* primeira vez: copia o horário simples pros dias marcados */
@@ -5490,8 +5529,10 @@ function acaoHorario(a){
     }
     return redesenharMantendo();
   }
-  if(q[0]==='addfaixa'){ var l=faixasRasc(+q[1]);
-    l.push(l.length?{a:'18:00',f:'23:00'}:{a:HOR.abre||'10:00',f:HOR.fecha||'20:00'}); return redesenharMantendo(); }
+  if(q[0]==='addfaixa'){ horRasc(); var l=faixasRasc(+q[1]); HOR_EDIT[+q[1]]=1;
+    var ult=l[l.length-1], ini=ult&&hm(ult.f)!=null ? Math.min(23*60,hm(ult.f)+60) : 18*60;
+    var hh=function(m){ return ('0'+Math.floor(m/60)).slice(-2)+':'+('0'+m%60).slice(-2); };
+    l.push(l.length?{a:hh(ini),f:hh(Math.min(23*60+59,ini+180))}:{a:HOR.abre||'10:00',f:HOR.fecha||'20:00'}); return redesenharMantendo(); }
   if(q[0]==='delfaixa'){ faixasRasc(+q[1]).splice(+q[2],1); return redesenharMantendo(); }
   if(q[0]==='fechadia'){ HOR.porDia=HOR.porDia||{}; HOR.porDia[+q[1]]=[]; return redesenharMantendo(); }
   if(q[0]==='copiar'){                          /* repete o dia escolhido no restante da semana */
@@ -5500,6 +5541,18 @@ function acaoHorario(a){
     ORDEM_DIAS.forEach(function(d){ HOR.porDia[d]=JSON.parse(JSON.stringify(base)); });
     return redesenharMantendo();
   }
+  /* V6.6 · tela única */
+  if(q[0]==='dia'){ var hd=horRasc(), dd=+q[1];
+    hd.porDia[dd] = hd.porDia[dd].length ? [] : [{a:hd.abre,f:hd.fecha}]; delete HOR_EDIT[dd];
+    hd.dias=[0,1,2,3,4,5,6].filter(function(x){ return hd.porDia[x].length; }); return redesenharMantendo(); }
+  if(q[0]==='custom'){ HOR_EDIT[+q[1]]=1; return redesenharMantendo(); }
+  if(q[0]==='padrao'){ var hp=horRasc(); hp.porDia[+q[1]]=[{a:hp.abre,f:hp.fecha}]; delete HOR_EDIT[+q[1]]; return redesenharMantendo(); }
+  if(q[0]==='preset'){ var hs=horRasc(), alvo=PRESETS_HOR[q[1]]||[];
+    ORDEM_DIAS.forEach(function(x){
+      if(alvo.indexOf(x)<0) hs.porDia[x]=[];
+      else if(!hs.porDia[x].length) hs.porDia[x]=[{a:hs.abre,f:hs.fecha}];
+    });
+    hs.dias=alvo.slice().sort(); return redesenharMantendo(); }
   if(q[0]==='novadata') return modalDataEspecial();
   if(q[0]==='deldata'){ HOR.datas=(HOR.datas||[]).filter(function(x){ return x.data!==q[1]; }); return redesenharMantendo(); }
 }
@@ -5529,37 +5582,73 @@ function modalDataEspecial(){
       fechar(); redesenharMantendo();
     });
 }
-function htmlHorario(h,mexido){
-  var porDia=h.modo==='dia';
-  var abas='<div class="chips horModo"><button class="chip'+(porDia?'':' on')+'" data-hor="modo:simples">Mesmo horário todo dia</button>'+
-    '<button class="chip'+(porDia?' on':'')+'" data-hor="modo:dia">Horário por dia da semana</button></div>';
-  var corpo;
-  if(!porDia){
-    var dias=ORDEM_DIAS.map(function(d){
-      var on=(h.dias||[]).indexOf(d)>-1;
-      return '<button class="dia'+(on?' on':'')+'" data-dia="'+d+'" aria-pressed="'+on+'" title="'+DIAS_SEMANA[d]+'">'+DIAS_CURTOS[d]+'</button>'; }).join('');
-    var vira=hm(h.fecha)!=null && hm(h.abre)!=null && hm(h.fecha)<hm(h.abre);
-    corpo='<div class="f2"><label class="f"><span>Abre às</span><input type="time" id="horAbre" value="'+esc(h.abre||'')+'"></label>'+
-      '<label class="f"><span>Fecha às</span><input type="time" id="horFecha" value="'+esc(h.fecha||'')+'"></label></div>'+
-      (vira?'<p class="mini fraco" style="margin:-4px 0 10px">Fecha depois da meia-noite: vale como madrugada do dia seguinte.</p>':'')+
-      '<label class="f" style="margin-bottom:0"><span>Dias em que a loja abre</span></label>'+
-      '<div class="dias" role="group" aria-label="Dias de funcionamento">'+dias+'</div>';
-  } else {
-    corpo='<p class="dica" style="margin:0 0 10px">Cada dia pode ter mais de uma faixa — almoço e jantar, por exemplo. '+
-      'Dia sem faixa nenhuma fica fechado.</p>'+
-      '<div class="horDias">'+ORDEM_DIAS.map(function(d){
-        var l=((h.porDia||{})[d]||[]).filter(function(x){ return x; });
-        return '<div class="horDia'+(l.length?'':' fechado')+'"><div class="horDiaCab"><b>'+DIAS_SEMANA[d]+'</b>'+
-          (l.length?'<button class="linkzinho" data-hor="fechadia:'+d+'">fechar o dia</button>'
-                  :'<span class="tag">fechado</span>')+
-          '<button class="linkzinho" data-hor="copiar:'+d+'" title="Repetir este horário na semana toda">repetir na semana</button></div>'+
-          l.map(function(x,i){
-            return '<div class="horFaixa"><input type="time" value="'+esc(x.a||'')+'" data-faixa="'+d+':'+i+':a" aria-label="Abre">'+
-              '<span>até</span><input type="time" value="'+esc(x.f||'')+'" data-faixa="'+d+':'+i+':f" aria-label="Fecha">'+
-              '<button class="ibtn" data-hor="delfaixa:'+d+':'+i+'" aria-label="Remover faixa">🗑️</button></div>'; }).join('')+
-          '<button class="btn tracejado p" data-hor="addfaixa:'+d+'">+ '+(l.length?'outra faixa':'abrir neste dia')+'</button></div>'; }).join('')+
-      '</div>';
+/*═══════ V6.6 · HORÁRIO NUMA TELA SÓ ═══════
+  Antes eram duas abas que não conversavam ("mesmo horário todo dia" e "por dia
+  da semana"): mudar numa não mudava na outra, e para ter UM dia diferente era
+  preciso reescrever a semana inteira. Agora é um modelo só:
+    · um HORÁRIO PADRÃO (ex.: 13:00 às 20:00);
+    · a semana, em que cada dia fica  fechado · aberto no padrão · aberto num
+      horário diferente (com quantas faixas quiser, como almoço e jantar).
+  Mudou o padrão? Todo dia que estava no padrão acompanha; os personalizados
+  ficam como estão. Por baixo, é gravado no formato "por dia" que o cardápio já
+  entende, e abre/fecha/dias continuam preenchidos para qualquer leitor antigo. */
+var HOR_EDIT={};                                   /* dias abertos para edição na tela */
+function normalizarHor(h){
+  h=h||{};
+  if(h.modo!=='dia'){
+    h.porDia={};
+    ORDEM_DIAS.forEach(function(d){ h.porDia[d]=(h.dias||[]).indexOf(d)>-1 ? [{a:h.abre,f:h.fecha}] : []; });
   }
+  h.modo='dia'; h.porDia=h.porDia||{};
+  ORDEM_DIAS.forEach(function(d){ if(!Array.isArray(h.porDia[d])) h.porDia[d]=[]; });
+  if(hm(h.abre)==null || hm(h.fecha)==null){        /* sem padrão: usa o horário que mais se repete */
+    var conta={}, melhor=null;
+    ORDEM_DIAS.forEach(function(d){ var l=h.porDia[d]; if(l.length===1 && faixaOk(l[0])){
+      var k=l[0].a+'|'+l[0].f; conta[k]=(conta[k]||0)+1; if(!melhor || conta[k]>conta[melhor]) melhor=k; } });
+    var pp=(melhor||'13:00|20:00').split('|'); h.abre=pp[0]; h.fecha=pp[1];
+  }
+  h.dias=[0,1,2,3,4,5,6].filter(function(d){ return (h.porDia[d]||[]).some(faixaOk); });
+  return h;
+}
+function horNorm(h){ return normalizarHor(JSON.parse(JSON.stringify(h||{}))); }
+function horRasc(){ if(!HOR) HOR=horNorm(D.cfg.horario); return HOR; }
+function ehPadraoDia(h,d){ var l=h.porDia[d]||[]; return l.length===1 && l[0].a===h.abre && l[0].f===h.fecha; }
+function mudarPadraoHorario(k,v){
+  var h=horRasc(), velho={a:h.abre,f:h.fecha};
+  ORDEM_DIAS.forEach(function(d){ var l=h.porDia[d]; if(l.length===1 && l[0].a===velho.a && l[0].f===velho.f) l[0][k==='abre'?'a':'f']=v; });
+  h[k]=v; redesenharMantendo();
+}
+var PRESETS_HOR={uteis:[1,2,3,4,5], semana:[1,2,3,4,5,6], todos:[0,1,2,3,4,5,6], fds:[5,6,0]};
+function htmlHorario(h,mexido){
+  h=horNorm(h);
+  var vira=function(a,f){ return hm(a)!=null && hm(f)!=null && hm(f)<hm(a); };
+  var presets='<div class="horPresets"><span class="mini fraco">Marcar rápido:</span>'+
+    [['uteis','Seg a Sex'],['semana','Seg a Sáb'],['todos','Todos os dias'],['fds','Sex a Dom']].map(function(x){
+      var dias=PRESETS_HOR[x[0]], igual=h.dias.length===dias.length && dias.every(function(d){ return h.dias.indexOf(d)>-1; });
+      return '<button class="chip'+(igual?' on':'')+'" data-hor="preset:'+x[0]+'">'+x[1]+'</button>'; }).join('')+'</div>';
+  var padrao='<div class="horPadrao"><div class="cresce"><b>Horário padrão</b>'+
+      '<small>Vale para os dias marcados como “padrão”. Mudou aqui, muda neles.</small></div>'+
+    '<div class="horFaixa semMargem"><input type="time" id="horAbre" value="'+esc(h.abre||'')+'" aria-label="Padrão: abre às">'+
+      '<span>às</span><input type="time" id="horFecha" value="'+esc(h.fecha||'')+'" aria-label="Padrão: fecha às"></div></div>'+
+    (vira(h.abre,h.fecha)?'<p class="mini fraco" style="margin:6px 0 0">Fecha depois da meia-noite: conta como madrugada do dia seguinte.</p>':'');
+  var semana='<div class="horSemana" role="list">'+ORDEM_DIAS.map(function(d){
+    var l=h.porDia[d], aberto=l.some(faixaOk)||l.length>0, pad=ehPadraoDia(h,d), editando=aberto && (!pad || HOR_EDIT[d]);
+    var cab='<button class="horSw'+(aberto?' on':'')+'" role="switch" aria-checked="'+aberto+'" data-hor="dia:'+d+'" '+
+        'aria-label="'+DIAS_SEMANA[d]+': '+(aberto?'aberto':'fechado')+'"><i></i></button>'+
+      '<b class="horNome">'+DIAS_SEMANA[d]+'</b>';
+    var corpo;
+    if(!aberto) corpo='<span class="horTempo fraco">Fechado</span>';
+    else if(!editando) corpo='<span class="horTempo">'+esc(h.abre)+' às '+esc(h.fecha)+' <span class="tag">padrão</span></span>'+
+      '<button class="linkzinho" data-hor="custom:'+d+'">horário diferente</button>';
+    else corpo='<div class="horFaixas">'+l.map(function(x,i){
+        return '<div class="horFaixa semMargem"><input type="time" value="'+esc(x.a||'')+'" data-faixa="'+d+':'+i+':a" aria-label="'+DIAS_SEMANA[d]+' abre">'+
+          '<span>às</span><input type="time" value="'+esc(x.f||'')+'" data-faixa="'+d+':'+i+':f" aria-label="'+DIAS_SEMANA[d]+' fecha">'+
+          (l.length>1?'<button class="ibtn" data-hor="delfaixa:'+d+':'+i+'" aria-label="Tirar esta faixa">🗑️</button>':'')+'</div>'; }).join('')+
+        '<div class="horAcoes">'+(pad?'':'<span class="tag laranja">diferente</span>')+
+          '<button class="linkzinho" data-hor="addfaixa:'+d+'">+ outra faixa (ex.: jantar)</button>'+
+          '<button class="linkzinho" data-hor="padrao:'+d+'">usar o padrão</button></div></div>';
+    return '<div class="horLinha'+(aberto?'':' fechado')+(editando?' editando':'')+'" role="listitem">'+cab+corpo+'</div>';
+  }).join('')+'</div>';
   var datas=(h.datas||[]).filter(function(x){ return x.data>=hoje(); });
   var listaDatas = datas.length
     ? '<div class="lista">'+datas.map(function(x){
@@ -5569,14 +5658,14 @@ function htmlHorario(h,mexido){
           '<button class="ibtn" data-hor="deldata:'+x.data+'" aria-label="Remover">🗑️</button></div>'; }).join('')+'</div>'
     : '<p class="mini fraco" style="margin:6px 0 0">Nenhuma data especial marcada.</p>';
   var previa=lojaAbertaPeloHorario(h);
-  return abas+'<div class="card">'+corpo+
-    '<div class="entre peq" style="margin-top:10px"><span class="fraco">Com este horário, agora a loja estaria</span>'+
+  return '<div class="card">'+padrao+presets+semana+
+    '<div class="entre peq" style="margin-top:12px"><span class="fraco">Com este horário, agora a loja estaria</span>'+
       '<span class="tag '+(previa?'verde':'vermelho')+'">'+(previa?'aberta':'fechada')+'</span></div>'+
-    '<p class="mini fraco" style="margin:6px 0 0">'+esc(resumoHorario(h))+'</p>'+
-    '<details class="horDatas"><summary>Feriados e datas especiais'+(datas.length?' ('+datas.length+')':'')+'</summary>'+
+    '<p class="mini fraco" style="margin:6px 0 0">'+esc(resumoHorario(h))+' · '+esc(previa?'aberta agora':proximaAbertura(h))+'</p>'+
+    '<details class="horDatas"'+(datas.length?' open':'')+'><summary>Feriados e datas especiais'+(datas.length?' ('+datas.length+')':'')+'</summary>'+
       listaDatas+'<button class="btn suave p" data-hor="novadata" style="margin-top:10px">+ Marcar uma data</button></details>'+
     (mexido
-      ? '<div class="f2" style="margin-top:13px"><button class="btn suave" data-hor="descartar">Descartar</button>'+
+      ? '<div class="f2 horSalvar"><button class="btn suave" data-hor="descartar">Descartar</button>'+
         '<button class="btn" data-hor="salvar"'+(LOJA_GRAVANDO?' disabled':'')+'>Salvar horário</button></div>'
       : '<p class="mini fraco" style="margin:12px 0 0">Tudo salvo. Mexa nos campos para alterar.</p>')+
   '</div>';
@@ -5687,7 +5776,8 @@ function mudarChaveLoja(chave,valor,el){
 
 /*── horário: edita em rascunho, grava num toque ──*/
 function horarioAtual(){ return HOR || D.cfg.horario; }
-function horarioMexido(){ return !!HOR && JSON.stringify(HOR)!==JSON.stringify(D.cfg.horario); }
+/* V6.6: compara já normalizado — abrir a tela de uma loja no formato antigo não conta como "mexeu" */
+function horarioMexido(){ return !!HOR && JSON.stringify(horNorm(HOR))!==JSON.stringify(horNorm(D.cfg.horario)); }
 function rascunhoHorario(k,v){
   if(!HOR) HOR=JSON.parse(JSON.stringify(D.cfg.horario));
   HOR[k]=v; redesenharMantendo();
@@ -5698,9 +5788,11 @@ function alternarDia(d){
   if(i>-1) HOR.dias.splice(i,1); else HOR.dias.push(d);
   HOR.dias.sort(); redesenharMantendo();
 }
-function descartarHorario(){ HOR=null; redesenharMantendo(); }
+function descartarHorario(){ HOR=null; HOR_EDIT={}; redesenharMantendo(); }
 function salvarHorario(){
   if(!HOR) return;
+  HOR=horNorm(HOR);                                /* V6.6: sempre grava no formato por dia */
+  if(hm(HOR.abre)==null || hm(HOR.fecha)==null) return toast('Preencha o horário padrão');
   if(HOR.modo==='dia'){
     var algum=ORDEM_DIAS.some(function(d){ return ((HOR.porDia||{})[d]||[]).filter(faixaOk).length; });
     var furado=ORDEM_DIAS.some(function(d){ return ((HOR.porDia||{})[d]||[]).some(function(x){ return !faixaOk(x); }); });
@@ -5711,7 +5803,7 @@ function salvarHorario(){
     if(!(HOR.dias||[]).length && D.cfg.obedecerHorario!==false)
       toast('Nenhum dia marcado: seguindo o horário, a loja fica sempre fechada');
   }
-  D.cfg.horario=HOR; HOR=null;
+  D.cfg.horario=HOR; HOR=null; HOR_EDIT={};
   redesenharMantendo();
   return gravarCfgLoja('Horário salvo ✅');
 }
@@ -6493,11 +6585,37 @@ var TEXTOS_CARD=[
      preço do tamanho  +  acréscimo dos sabores premium
   Quem não quiser cobrar extra por sabor deixa tudo em zero e fica preço
   fixo por tamanho. O que está aqui vai publicado no cardápio na hora.   */
+/*═══════ V6.6 · BOX COM PREÇO IGUAL AOS AVULSOS ═══════
+  Decisão da loja: o box não dá desconto nem cobra a mais. Cada brownie dentro
+  da caixa custa exatamente o que custa avulso no cardápio, e o cliente escolhe
+  o TAMANHO (5x5 ou 3x5) e o SABOR de cada um, até 6 por caixa. O "bônus" é a
+  própria caixa. Por isso a tabela de tamanhos e os acréscimos premium saem de
+  cena: o preço se monta sozinho e acompanha qualquer mudança de preço avulso.
+  Box configurado numa versão anterior é migrado uma vez (os 5x5 entram como
+  opção, o preço passa para "soma") sem mexer no resto que você ajustou.       */
 function cfgBoxErp(){
   var b=cfgCard().box;
-  if(!b.tabela || !b.tabela.length) b.tabela=tabelaBoxPadrao(b);
   if(!b.sabores || !b.sabores.length) b.sabores=saboresBoxPadrao(b);
+  if(!b.v66){
+    var tem={}; b.sabores.forEach(function(x){ tem[x.cod]=1; });
+    saboresBoxPadrao(b).forEach(function(x){ if(!tem[x.cod]) b.sabores.push(x); });
+    b.modoPreco='soma'; if(b.misturar==null) b.misturar=true;
+    if(!(pnum(b.limite)>0)) b.limite=6;
+    if(/escolha os sabores do seu jeito/i.test(b.chamada||'')) b.chamada='Monte o seu box: escolha tamanho e sabor de cada brownie.';
+    b.v66=true;
+  }
+  if(!b.tabela) b.tabela=[];
   return b;
+}
+/* grupo do sabor = o tamanho. Usa a categoria do produto ("Brownie 3x5 fino"),
+   e na falta dela o que vem antes do travessão no nome. */
+function grupoBox(p){
+  var n=String(p.nome||''), c=String(p.cat||'');
+  var m=/(\d+\s*x\s*\d+)/i.exec(c)||/(\d+\s*x\s*\d+)/i.exec(n);
+  return m ? m[1].replace(/\s+/g,'') : (c || n.split(' — ')[0]);
+}
+function precoBoxSomaErp(mont){
+  return Math.round(mont.reduce(function(s,m){ var q=prodDe(m.cod); return s+(q?precoCardapio(q):0)*pnum(m.qtd); },0)*100)/100;
 }
 /* Sugestão inicial de preços: parte do preço de cardápio do próprio box
    (ou da soma dos sabores, se ele ainda não tiver preço) e desce proporcional. */
@@ -6515,11 +6633,10 @@ function tabelaBoxPadrao(b){
     t.push({qtd:n, preco:Math.round(cheio*n/lim*100)/100});
   return t;
 }
-/* Sabores candidatos: os produtos da mesma categoria que o box mais usa.
-   Por padrão, todo brownie 3x5 — que é o que cabe na caixa. */
+/* V6.6 · sabores candidatos: todo brownie, dos dois tamanhos */
 function saboresBoxPadrao(b){
   return prodsEmOrdem().filter(function(p){
-    return p.cod!==b.cod && !p.pausado && p.nome && /3x5/i.test(p.cat||p.nome);
+    return p.cod!==b.cod && !p.pausado && p.nome && /brownie/i.test((p.cat||'')+' '+p.nome) && /\d\s*x\s*\d/i.test((p.cat||'')+' '+p.nome);
   }).map(function(p){ return {cod:p.cod, extra:0}; });
 }
 /* o bloco que vai pro cardápio: só sabores que estão mesmo publicados */
@@ -6530,10 +6647,14 @@ function boxPublico(produtos){
   var sab=(b.sabores||[]).filter(function(x){ return vivos[x.cod]; })
     .map(function(x){ return {cod:x.cod, extra:Math.round(pnum(x.extra)*100)/100}; });
   var lim=Math.max(1,pnum(b.limite)||6);
+  var pv={}; (produtos||[]).forEach(function(p){ pv[p.cod]=p; });
+  var grupos={}; sab.forEach(function(x){ var q=prodDe(x.cod); if(q) grupos[x.cod]=grupoBox(q); x.grupo=grupos[x.cod]; x.extra=0; });
   return { ativo: sab.length>0 && !!vivos[b.cod],
            cod:b.cod, limite:lim,
            minimo:Math.max(1,Math.min(lim,pnum(b.minimo)||lim)),
            chamada:String(b.chamada||''),
+           modoPreco:'soma',                               /* V6.6: preço = soma dos avulsos */
+           misturar:b.misturar!==false,
            tabela:(b.tabela||[]).map(function(l){
              return {qtd:pnum(l.qtd), preco:Math.round(pnum(l.preco)*100)/100}; })
              .filter(function(l){ return l.qtd>0; }),
@@ -6541,59 +6662,62 @@ function boxPublico(produtos){
 }
 function lojaSecaoBox(){
   var b=cfgBoxErp(), p=prodDe(b.cod);
-  var lim=Math.max(1,pnum(b.limite)||6);
+  var lim=Math.max(1,pnum(b.limite)||6), min=Math.max(1,Math.min(lim,pnum(b.minimo)||lim));
   var opcoes=prodsEmOrdem().filter(function(x){ return x.nome && !x.pausado; })
     .map(function(x){ return {v:x.cod, t:x.nome}; });
   var html='<div class="aviso azul"><span class="ico">🎁</span><div>'+
-    'Aqui o box deixa de ser um produto de preço fixo e vira uma caixa que o cliente monta, '+
-    'escolhendo os sabores até o limite. A conta é <b>preço do tamanho + acréscimo dos sabores premium</b>.'+
-    '</div></div>'+
+    'O cliente monta a caixa escolhendo <b>tamanho e sabor</b> de cada brownie, até o limite. '+
+    'O preço é <b>exatamente a soma dos avulsos</b>: sem desconto e sem acréscimo — o presente é a caixa. '+
+    'Mudou o preço de um brownie em Preços? O box acompanha sozinho.</div></div>'+
     '<div class="cfgLista">'+
       campoCard('box.ativo','Deixar o cliente montar o box',{t:'chk',
         dica:'Desligado, o box continua sendo vendido do jeito antigo, com preço fechado.'})+
     '</div>';
   if(!b.ativo) return html;
-  html+='<h3>Qual produto é a caixa</h3><div class="card">'+
+  html+='<h3>A caixa</h3><div class="card">'+
     campoCard('box.cod','Produto do cardápio que vira o box',{t:'sel',ops:opcoes,
-      dica:'O preço dele no cardápio deixa de valer: quem manda é a tabela de tamanhos abaixo.'})+
-    campoCard('box.chamada','Frase que aparece na tela de montagem',{ph:'Monte o seu box do seu jeito.'})+
+      dica:'É o card que aparece no cardápio. O preço cadastrado nele deixa de valer: vale a soma dos brownies escolhidos.'})+
+    (p && /\b\d\s*x\s*\d\b/i.test(p.nome) && b.misturar!==false
+      ? '<div class="aviso laranja" style="margin:0 0 10px"><span class="ico">✏️</span><div>O nome <b>'+esc(p.nome)+'</b> fala de um tamanho só, '+
+        'mas o cliente agora escolhe entre os dois. Que tal renomear?</div></div>'+
+        '<button class="btn suave p" data-boxnome="1" style="margin-bottom:10px">Renomear para “Box montável — '+lim+' brownies”</button>'
+      : '')+
+    campoCard('box.chamada','Frase que aparece na tela de montagem',{ph:'Monte o seu box: escolha tamanho e sabor de cada brownie.'})+
     '<div class="grade2">'+
       campoCard('box.limite','Cabem no máximo',{t:'num',dec:0,dica:'Quantos brownies cabem na caixa.'})+
       campoCard('box.minimo','Só fecha a partir de',{t:'num',dec:0,
-        dica:'Igual ao máximo = a caixa sempre sai cheia. Menor = o cliente pode levar uma caixa menor.'})+
+        dica:'Igual ao máximo = a caixa sempre sai cheia. Menor = o cliente pode levar a caixa com menos.'})+
+    '</div>'+
+    '<div class="cfgLista semSombra" style="margin:4px 0 0">'+
+      campoCard('box.misturar','Pode misturar tamanhos na mesma caixa',{t:'chk',
+        dica:'Ligado: 3x5 e 5x5 juntos. Desligado: o primeiro brownie escolhido define o tamanho da caixa inteira.'})+
     '</div></div>';
-  /* tabela de preços por tamanho */
-  var linhas=(b.tabela||[]).slice().sort(function(x,y){ return pnum(x.qtd)-pnum(y.qtd); })
-    .map(function(l,i){
-      return '<div><div class="cresce peq b">Box de '+num(pnum(l.qtd),0)+'</div>'+
-        '<input class="n" inputmode="decimal" style="max-width:110px" data-boxpreco="'+i+'" '+
-          'value="'+campoNum(pnum(l.preco),2)+'" aria-label="Preço do box de '+num(pnum(l.qtd),0)+'">'+
-        '<button class="ibtn" data-boxrm="'+i+'" title="Tirar este tamanho">🗑️</button></div>';
-    }).join('') || semNada('Nenhum tamanho ainda.');
-  html+='<h3>Preço de cada tamanho</h3><div class="card"><div class="lista">'+linhas+'</div>'+
-    '<button class="btn suave p" data-boxnovo="1" style="margin-top:10px">+ Tamanho</button>'+
-    '<p class="dica" style="margin:10px 0 0">O cliente vê o valor mudar conforme monta. '+
-    'Se ele parar num tamanho sem preço na lista, vale o maior tamanho que couber.</p></div>';
-  /* sabores */
+  /* sabores, agrupados por tamanho */
   var todos=prodsEmOrdem().filter(function(x){ return x.nome && !x.pausado && x.cod!==b.cod; });
-  var mapa={}; (b.sabores||[]).forEach(function(x){ mapa[x.cod]=pnum(x.extra); });
-  var sab=todos.map(function(x){
-    var on=Object.prototype.hasOwnProperty.call(mapa,x.cod);
-    return '<div'+(on?' style="border-color:var(--laranja)"':'')+'>'+
-      '<button class="ibtn" data-boxsab="'+esc(x.cod)+'" title="'+(on?'Tirar do box':'Pôr no box')+'">'+
-        (on?'✅':'⬜')+'</button>'+
-      '<div class="cresce peq'+(on?' b':'')+'">'+esc(x.nome)+'</div>'+
-      (on?'<span class="mini fraco">+</span><input class="n" inputmode="decimal" style="max-width:88px" '+
-        'data-boxextra="'+esc(x.cod)+'" value="'+campoNum(mapa[x.cod],2)+'" aria-label="Acréscimo de '+esc(x.nome)+'">':'')+
-      '</div>';
-  }).join('');
-  html+='<h3>Sabores que o cliente pode escolher</h3><div class="card"><div class="lista">'+sab+'</div>'+
-    '<p class="dica" style="margin:10px 0 0">O número ao lado é o <b>acréscimo por unidade</b> daquele sabor. '+
-    'Deixe <b>0,00</b> nos sabores comuns e ponha valor só nos que custam mais para produzir — '+
-    'Ninho trufado com Nutella, por exemplo. Tudo em zero = preço fixo por tamanho.</p></div>';
-  /* V6.4 · margem real por composição: o box mais caro de produzir não pode
-     esconder prejuízo atrás da média. Mostra o box cheio de cada sabor. */
-  var sug=custoCaixaBoxSugerido();
+  var on={}; (b.sabores||[]).forEach(function(x){ on[x.cod]=1; });
+  var grupos={}, ordem=[];
+  todos.forEach(function(x){ var g=grupoBox(x); if(!grupos[g]){ grupos[g]=[]; ordem.push(g); } grupos[g].push(x); });
+  /* grupos com brownie na frente; o resto (bolo, kit…) fica recolhido no fim */
+  var comBox=ordem.filter(function(g){ return grupos[g].some(function(x){ return on[x.cod]; }) || /\d+x\d+/i.test(g); });
+  var outros=ordem.filter(function(g){ return comBox.indexOf(g)<0; });
+  function bloco(g){
+    return '<div class="mini b" style="margin:12px 0 4px;text-transform:uppercase;letter-spacing:.04em;color:var(--fraco)">'+
+      (/^\d+x\d+$/i.test(g)?'Tamanho '+esc(g):esc(g))+'</div><div class="lista">'+grupos[g].map(function(x){
+      var ligado=!!on[x.cod], pr=precoCardapio(x);
+      return '<div'+(ligado?' style="border-color:var(--laranja)"':'')+'>'+
+        '<button class="ibtn" data-boxsab="'+esc(x.cod)+'" title="'+(ligado?'Tirar do box':'Pôr no box')+'">'+(ligado?'✅':'⬜')+'</button>'+
+        '<div class="cresce peq'+(ligado?' b':'')+'">'+esc(x.nome)+'</div>'+
+        '<span class="num peq '+(pr>0?'':'vermelho')+'">'+(pr>0?money(pr):'sem preço')+'</span></div>';
+    }).join('')+'</div>';
+  }
+  var semPreco=(b.sabores||[]).filter(function(x){ var q=prodDe(x.cod); return q && !(precoCardapio(q)>0); });
+  html+='<h3>Brownies que podem ir na caixa</h3><div class="card">'+comBox.map(bloco).join('')+
+    (outros.length?'<details style="margin-top:12px"><summary class="mini fraco">Outros produtos ('+outros.length+')</summary>'+outros.map(bloco).join('')+'</details>':'')+
+    (semPreco.length?'<div class="aviso vermelho" style="margin:12px 0 0"><span class="ico">⚠️</span><div>'+semPreco.length+
+      ' sabor(es) marcado(s) sem preço de cardápio não aparecem no box até ganhar preço em Preços.</div></div>':'')+
+    '<p class="dica" style="margin:10px 0 0">O valor ao lado é o preço avulso de hoje — é ele que entra na conta do box.</p></div>';
+  /* custo e margem: com preço igual ao avulso, a caixa sai da sua margem */
+  var sug=custoCaixaBoxSugerido(), caixa=b.custoCaixa!=null&&b.custoCaixa!==''?pnum(b.custoCaixa):sug;
   html+='<h3>Custo e margem de verdade</h3><div class="card">'+
     '<div class="grade2">'+
       campoCard('box.custoCaixa','Custo da caixa + sacola (R$)',{t:'num',dec:2,vazio:true,
@@ -6602,26 +6726,29 @@ function lojaSecaoBox(){
     '</div>';
   var imp=pnum(D.cfg.par.impostos);
   var linhasM=(b.sabores||[]).map(function(x){
-    var q=prodDe(x.cod); if(!q) return '';
-    var mont=[{cod:x.cod,qtd:lim}], pr=precoTamanhoBoxErp(lim)+pnum(x.extra)*lim;
-    var cu=custoUnItem({cod:b.cod,montagem:mont});
-    var mg=pr>0?(pr*(1-imp)-cu)/pr:0;
-    return '<tr><td class="peq corta" style="max-width:180px">'+esc(q.nome)+'</td>'+
+    var q=prodDe(x.cod); if(!q || !(precoCardapio(q)>0)) return '';
+    var mont=[{cod:x.cod,qtd:lim}], pr=precoBoxSomaErp(mont);
+    var cu=custoUnItem({cod:b.cod,montagem:mont}), cuAv=custoUnItem({cod:x.cod})*lim;
+    var mg=pr>0?(pr*(1-imp)-cu)/pr:0, mgAv=pr>0?(pr*(1-imp)-cuAv)/pr:0;
+    return '<tr><td class="peq corta" style="max-width:170px">'+esc(q.nome)+'</td>'+
       '<td class="n">'+money(pr)+'</td><td class="n">'+money(cu)+'</td>'+
-      '<td class="n '+(mg<0.2?'vermelho b':mg<0.35?'':'verde b')+'">'+pct(mg)+'</td></tr>';
+      '<td class="n '+(mg<0.2?'vermelho b':mg<0.35?'':'verde b')+'">'+pct(mg)+'</td>'+
+      '<td class="n fraco">'+pct(mgAv)+'</td></tr>';
   }).join('');
-  html+='<div class="rolax" style="margin-top:6px"><table><thead><tr><th>Box cheio só de</th>'+
-    '<th class="n">Preço</th><th class="n">Custo</th><th class="n">Margem</th></tr></thead>'+
+  html+='<div class="rolax" style="margin-top:6px"><table><thead><tr><th>Caixa cheia só de</th>'+
+    '<th class="n">Preço</th><th class="n">Custo</th><th class="n">Margem box</th><th class="n">Avulso</th></tr></thead>'+
     '<tbody>'+linhasM+'</tbody></table></div>'+
-    '<p class="dica" style="margin:10px 0 0">Cada linha é o pior (ou melhor) caso: a caixa inteira de um sabor só. '+
-    'Margem em <b class="vermelho">vermelho</b> (abaixo de 20%) pede um acréscimo maior nesse sabor ou um preço de tamanho mais alto.</p></div>';
-
+    '<p class="dica" style="margin:10px 0 0">Como o preço é o mesmo do avulso, a caixa e a sacola (<b>'+money(caixa)+'</b> por box) '+
+    'saem da sua margem — é o custo do "presente". A última coluna mostra a margem dos mesmos '+lim+' brownies vendidos soltos, pra comparar. '+
+    'Se alguma linha ficar <b class="vermelho">vermelha</b> (abaixo de 20%), o ajuste é no preço avulso daquele sabor.</p></div>';
   /* simulador */
-  var t6=precoTamanhoBoxErp(lim);
+  var precos=(b.sabores||[]).map(function(x){ var q=prodDe(x.cod); return q?precoCardapio(q):0; }).filter(function(v){ return v>0; }).sort(function(a,c){ return a-c; });
   html+='<h3>Como o cliente vai ver</h3><div class="card"><p class="peq">'+
-    'Box cheio (<b>'+lim+'</b> brownies) só com sabores comuns: <b class="num">'+money(t6)+'</b>.'+
-    (Object.keys(mapa).filter(function(k){ return mapa[k]>0; }).length
-      ? '<br>Com os premium, cada unidade soma o acréscimo dela por cima disso.' : '')+
+    (precos.length
+      ? 'Caixa de <b>'+min+(min<lim?' a '+lim:'')+'</b> brownies: de <b class="num">'+money(precos[0]*min)+'</b> '+
+        '(só os mais baratos) até <b class="num">'+money(precos[precos.length-1]*lim)+'</b> (cheia dos mais caros). '+
+        'No cardápio o card aparece como “a partir de '+money(precos[0]*min)+'”.'
+      : 'Marque pelo menos um brownie com preço para o box aparecer.')+
     '</p>'+(p?'':'<div class="aviso vermelho"><span class="ico">⚠️</span><div>O produto escolhido '+
       'não existe mais no cadastro. Escolha outro acima.</div></div>')+'</div>';
   return html;
@@ -8036,6 +8163,14 @@ function restaurarBackup(arq){
 }
 
 /*───────────────────────── EVENTOS ─────────────────────────*/
+/* V6.6 · renomeia o produto do box quando ele passou a aceitar os dois tamanhos */
+document.addEventListener('click',function(ev){
+  var b=ev.target.closest && ev.target.closest('[data-boxnome]'); if(!b) return;
+  var bx=cfgBoxErp(), p=prodDe(bx.cod); if(!p) return;
+  p.nome='Box montável — '+Math.max(1,pnum(bx.limite)||6)+' brownies';
+  salvar(true); nvCadastro('prods',p);
+  redesenharMantendo(); gravarCfgLoja('Box renomeado ✅');
+});
 /* V6.5 · troca o link do cardápio (QR Code) do Netlify pelo endereço atual */
 document.addEventListener('click',function(ev){
   var b=ev.target.closest && ev.target.closest('[data-link-novo]'); if(!b) return;
@@ -8276,7 +8411,7 @@ document.addEventListener('change',function(ev){
   if(el.type==='file') return;                                     /* fotos dos modais têm ouvinte próprio */
   if(el.id==='selMes'){ MES=el.value; return desenhar(); }
   /* V5.2 */
-  if(el.id==='horAbre' || el.id==='horFecha') return rascunhoHorario(el.id==='horAbre'?'abre':'fecha',el.value);
+  if(el.id==='horAbre' || el.id==='horFecha') return mudarPadraoHorario(el.id==='horAbre'?'abre':'fecha',el.value);
   if(el.hasAttribute && el.hasAttribute('data-faixa')) return mudarFaixa(el);   /* V6.0 */
   if(el.hasAttribute && el.hasAttribute('data-lojacfg')){
     return mudarChaveLoja(el.getAttribute('data-lojacfg'),!!el.checked,el);

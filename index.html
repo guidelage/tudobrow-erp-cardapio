@@ -856,6 +856,31 @@ footer a:focus-visible,footer button:focus-visible{outline:2px solid #ff7a4d;out
 .boxTotal{display:flex;justify-content:space-between;align-items:center;margin-top:16px;
   padding-top:13px;border-top:1px dashed var(--linha,#e7ddd2)}
 .boxTotal b{font-family:var(--titulo);font-size:23px;color:var(--laranja)}
+/* V6.6 · box montável: abas de tamanho, caixinhas e resumo */
+.aPartir{font-size:.72em;font-weight:500;opacity:.75;margin-right:2px}
+.boxSlots{display:flex;gap:4px;flex:1}
+.boxSlots i{flex:1;max-width:22px;height:10px;border-radius:4px;background:rgba(89,45,23,.12)}
+.boxSlots i.opc{background:rgba(89,45,23,.06);outline:1px dashed rgba(89,45,23,.18)}
+.boxSlots i.on{background:var(--laranja);outline:0}
+.boxBarra .boxMsg{white-space:nowrap}
+.boxAbas{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-top:4px}
+.boxAba{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:11px 13px;border-radius:14px;
+  border:2px solid rgba(89,45,23,.12);background:#fff;color:var(--marrom);cursor:pointer;text-align:left;font:inherit}
+.boxAba b{font-family:var(--titulo);font-size:18px}
+.boxAba small{font-size:12px;opacity:.7}
+.boxAba.on{border-color:var(--laranja);background:#fff8f1}
+.boxAba[disabled]{opacity:.4;cursor:not-allowed}
+.boxConta{position:absolute;top:8px;right:10px;min-width:22px;height:22px;border-radius:11px;background:var(--laranja);color:#fff;
+  font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 6px}
+.boxNota{font-size:12.5px;margin:8px 0 0;opacity:.8}
+.boxTitG{font-weight:500;text-transform:none;letter-spacing:0;opacity:.7;margin-left:4px}
+.boxResumo{display:flex;flex-wrap:wrap;gap:6px}
+.boxChip{display:inline-flex;align-items:center;gap:5px;background:var(--creme2);border-radius:20px;padding:5px 6px 5px 11px;font-size:13px}
+.boxChip i{font-style:normal;font-size:11px;opacity:.65}
+.boxChip b{font-size:12px;color:var(--laranja)}
+.boxChip button{border:0;background:rgba(89,45,23,.1);color:var(--marrom);width:22px;height:22px;border-radius:50%;cursor:pointer;font-size:14px;line-height:1;padding:0}
+.boxTotal small{display:block;font-size:11.5px;opacity:.7;font-weight:400;margin-top:2px}
+@media(hover:hover){ .boxAba:not([disabled]):hover{border-color:var(--laranja)} }
 .btn[disabled]{opacity:.5;pointer-events:none}
 </style>
 </head>
@@ -1501,6 +1526,8 @@ function filtrar(){
 var A_COMBINAR='A combinar';
 /* preço com promoção: “de R$ 12,90” riscado e o selo de desconto */
 function htmlPreco(p){
+  /* V6.6: o box não tem preço próprio — ele é a soma do que a pessoa escolher */
+  if(p && boxSoma() && ehBox(p.cod)){ var m=precoMinimoBox(); if(m>0) return '<small class="aPartir">a partir de</small> '+money(m); }
   if(!(p.precoDe>p.preco) || !(p.preco>0)) return money(p.preco);
   return '<s class="de">'+money(p.precoDe)+'</s>'+money(p.preco)+
     '<span class="off">−'+Math.round((1-p.preco/p.precoDe)*100)+'%</span>';
@@ -1558,37 +1585,41 @@ function fecharFolha(){
 function prodDe(cod){ return PRODUTOS.filter(function(p){return p.cod===cod;})[0]||null; }
 function extrasVisiveis(){ return EXTRAS.filter(function(e){ return e.nome && e.preco>0; }); }
 
-/*════════════ V6.2 · BOX MONTADO PELO CLIENTE ════════════
-  O box deixa de ser um produto fechado e vira um combo que a pessoa monta,
-  como quem escolhe o recheio de um lanche: ela escolhe os sabores e quantos
-  de cada um, até o limite da caixa.
-
-  Como o preço se forma (modelo "tamanho + premium"):
-    preço = preço do tamanho escolhido  +  acréscimo dos sabores premium
-  O tamanho manda no valor (box de 4 custa menos que o de 6) e sabores mais
-  caros de produzir — Ninho trufado com Nutella, por exemplo — podem cobrar um
-  acréscimo por unidade. Com todos os acréscimos em zero, vira preço fixo por
-  tamanho. Tudo isso é configurado no ERP, em Loja › Box.                    */
+/*════════════ V6.6 · BOX MONTÁVEL (preço igual aos avulsos) ════════════
+  A pessoa monta a caixa escolhendo o TAMANHO (5x5 ou 3x5) e o SABOR de cada
+  brownie, até o limite (6). Cada um custa exatamente o preço avulso dele no
+  cardápio — sem desconto e sem acréscimo; o presente é a caixa. Se o ERP
+  proibir misturar tamanhos, o primeiro brownie escolhido define a caixa.
+  (Cardápios publicados por um ERP antigo continuam no modelo "tamanho +
+  premium" até o ERP novo publicar — boxSoma() decide.)                     */
 function cfgBox(){ return CARD.box||{}; }
+function boxSoma(){ var b=cfgBox(); return b.modoPreco==='soma' || !(b.tabela||[]).length; }
 function ehBox(cod){
   var b=cfgBox();
-  return !!(b.ativo && b.cod && b.cod===cod && (b.sabores||[]).length);
+  return !!(b.ativo && b.cod && b.cod===cod && saboresBox().length);
 }
-/* sabores que a pessoa pode escolher: só o que existe e não acabou */
+/* "Brownie 3x5 com cobertura — Café" → grupo "3x5", sabor "Café" */
+function grupoDoProduto(p){
+  var t=String((p.cat||'')+' '+(p.nome||'')), m=/(\d+\s*x\s*\d+)/i.exec(t);
+  return m ? m[1].replace(/\s+/g,'') : (p.cat||'Outros');
+}
+function saborCurto(nome){ var i=String(nome||'').lastIndexOf(' — '); return i>0 ? nome.slice(i+3) : String(nome||''); }
+function tituloGrupo(lista){ var n=String(lista[0].nome||''), i=n.lastIndexOf(' — '); return i>0 ? n.slice(0,i) : lista[0].grupo; }
+/* sabores que a pessoa pode escolher: só o que existe e tem preço */
 function saboresBox(){
-  return (cfgBox().sabores||[]).map(function(s){
+  var b=cfgBox(), soma=b.modoPreco==='soma' || !(b.tabela||[]).length;
+  return (b.sabores||[]).map(function(s){
     var p=prodDe(s.cod);
-    if(!p) return null;
+    if(!p || (soma && !(p.preco>0))) return null;
     var saldo=saldoSabor(s.cod);
-    return {cod:s.cod, nome:p.nome, obs:p.obs||'', foto:p.foto,
-            extra:n2(s.extra), saldo:saldo, tem:saldo>0};
+    return {cod:s.cod, nome:p.nome, curto:saborCurto(p.nome), obs:p.obs||'', foto:p.foto, preco:p.preco,
+            grupo:s.grupo||grupoDoProduto(p), extra:soma?0:n2(s.extra), saldo:saldo, tem:saldo>0};
   }).filter(Boolean);
 }
 function totalBox(esc){
   return Object.keys(esc||{}).reduce(function(s,k){ return s+n2(esc[k]); },0);
 }
-/* preço da tabela para N unidades. Sem linha exata, usa a maior que couber
-   (assim uma tabela só com 4 e 6 ainda responde para 5). */
+/* modelo antigo: preço da tabela para N unidades */
 function precoTamanhoBox(n){
   var t=(cfgBox().tabela||[]).slice().sort(function(a,b){ return n2(a.qtd)-n2(b.qtd); });
   var achou=null;
@@ -1597,60 +1628,119 @@ function precoTamanhoBox(n){
   return achou ? n2(achou.preco) : 0;
 }
 function precoBox(esc){
-  var n=totalBox(esc), mapa={};
-  saboresBox().forEach(function(s){ mapa[s.cod]=s.extra; });
-  var premium=Object.keys(esc||{}).reduce(function(s,k){
-    return s+n2(mapa[k])*n2(esc[k]); },0);
-  return Math.round((precoTamanhoBox(n)+premium)*100)/100;
+  var mapa={};
+  saboresBox().forEach(function(s){ mapa[s.cod]=s; });
+  if(boxSoma()){
+    return Math.round(Object.keys(esc||{}).reduce(function(t,k){
+      return t+(mapa[k]?mapa[k].preco:0)*n2(esc[k]); },0)*100)/100;
+  }
+  var premium=Object.keys(esc||{}).reduce(function(t,k){
+    return t+(mapa[k]?mapa[k].extra:0)*n2(esc[k]); },0);
+  return Math.round((precoTamanhoBox(totalBox(esc))+premium)*100)/100;
 }
-/* texto curto da composição: "2× Café, 4× Paçoca" */
+/* o "a partir de" da vitrine: a caixa mínima com o brownie mais barato que tem */
+function precoMinimoBox(){
+  var l=saboresBox().filter(function(x){ return x.tem; }).map(function(x){ return x.preco; }).sort(function(a,b){ return a-b; });
+  return l.length ? Math.round(l[0]*minimoBox()*100)/100 : 0;
+}
+/* texto curto da composição: "2× Café (3x5), 1× Paçoca (5x5)" */
 function resumoBox(mont){
-  return (mont||[]).map(function(m){ return m.qtd+'× '+m.nome; }).join(', ');
+  var grupos={}; (mont||[]).forEach(function(m){ var p=prodDe(m.cod); grupos[p?grupoDoProduto(p):'']=1; });
+  var varios=Object.keys(grupos).length>1;
+  return (mont||[]).map(function(m){
+    var p=prodDe(m.cod), g=p?grupoDoProduto(p):'';
+    return m.qtd+'× '+saborCurto(m.nome)+(varios&&g?' ('+g+')':'');
+  }).join(', ');
 }
-var selBox={cod:null, esc:{}};
+/* tamanho travado quando o ERP não deixa misturar */
+function grupoTravado(){
+  if(cfgBox().misturar!==false) return '';
+  var mapa={}; saboresBox().forEach(function(s){ mapa[s.cod]=s.grupo; });
+  var k=Object.keys(selBox.esc).filter(function(c){ return n2(selBox.esc[c])>0; })[0];
+  return k ? mapa[k]||'' : '';
+}
+var selBox={cod:null, esc:{}, grupo:''};
 function abrirBox(cod){
   medir('produto',{cod:cod, nome:(prodDe(cod)||{}).nome});
-  selBox={cod:cod, esc:{}};
+  var g=saboresBox().map(function(s){ return s.grupo; });
+  selBox={cod:cod, esc:{}, grupo:g[0]||''};
   pintarBox();
 }
 function pintarBox(){
-  var p=prodDe(selBox.cod), b=cfgBox(), lista=saboresBox();
+  var p=prodDe(selBox.cod), b=cfgBox(), lista=saboresBox(), soma=boxSoma();
   var lim=Math.max(1,n2(b.limite)||6), min=Math.max(1,Math.min(lim,n2(b.minimo)||lim));
-  var n=totalBox(selBox.esc), falta=min-n, cheio=n>=lim;
+  var n=totalBox(selBox.esc), falta=min-n, cheio=n>=lim, trava=grupoTravado();
+  /* agrupa por tamanho, na ordem em que o ERP cadastrou */
+  var ordem=[], grupos={};
+  lista.forEach(function(s){ if(!grupos[s.grupo]){ grupos[s.grupo]=[]; ordem.push(s.grupo); } grupos[s.grupo].push(s); });
+  if(ordem.indexOf(selBox.grupo)<0) selBox.grupo=ordem[0]||'';
+  if(trava) selBox.grupo=trava;
+  /* caixinhas da barra: cada brownie escolhido ocupa uma */
+  var slots=''; for(var i=0;i<lim;i++) slots+='<i class="'+(i<n?'on':'')+(i>=min?' opc':'')+'"></i>';
+  var qtdGrupo=function(g){ return grupos[g].reduce(function(t,s){ return t+n2(selBox.esc[s.cod]); },0); };
+  var faixa=function(g){ var v=grupos[g].map(function(s){ return s.preco; }), a=Math.min.apply(null,v), c=Math.max.apply(null,v);
+    return a===c ? money(a)+' cada' : money(a)+' a '+money(c); };
+  var abas = ordem.length>1 ? '<div class="boxAbas" role="tablist" aria-label="Tamanho do brownie">'+ordem.map(function(g){
+      var q=qtdGrupo(g), bloq=trava && trava!==g;
+      return '<button type="button" role="tab" aria-selected="'+(g===selBox.grupo)+'" class="boxAba'+(g===selBox.grupo?' on':'')+'"'+
+        ' data-boxgrupo="'+esc(g)+'"'+(bloq?' disabled':'')+'><b>'+esc(g)+'</b>'+
+        '<small>'+(soma?faixa(g):'')+'</small>'+(q?'<span class="boxConta">'+q+'</span>':'')+'</button>';
+    }).join('')+'</div>'+
+    (trava?'<p class="boxNota">Esta caixa é só de <b>'+esc(trava)+'</b>. Para trocar de tamanho, tire os brownies escolhidos.</p>':'')
+    : '';
+  var g=selBox.grupo, doGrupo=grupos[g]||[];
   var html='<div class="prodDlg"><div class="prodFoto">'+foto(p,true)+'</div><div class="prodInfo">'+
     '<h2 style="margin-top:14px">'+esc(p.nome)+'</h2>'+
-    '<p class="sub">'+esc(b.chamada||('Monte do seu jeito: escolha até '+lim+' brownies.'))+'</p>'+
-    '<div class="boxBarra'+(n>=min?' ok':'')+'">'+
-      '<b class="num">'+n+' de '+lim+'</b>'+
-      '<span>'+(n===0 ? 'Comece escolhendo os sabores'
-                : falta>0 ? 'faltam '+falta+' para fechar'
-                : cheio ? 'caixa cheia' : 'pode fechar ou incluir mais')+'</span></div>'+
-    '<div class="secao">Escolha os sabores</div>';
-  html+=lista.map(function(s){
+    '<p class="sub">'+esc(b.chamada||('Monte do seu jeito: escolha tamanho e sabor de até '+lim+' brownies.'))+'</p>'+
+    '<div class="boxBarra'+(n>=min?' ok':'')+'" aria-live="polite">'+
+      '<b class="num">'+n+' de '+lim+'</b><span class="boxSlots" aria-hidden="true">'+slots+'</span>'+
+      '<span class="boxMsg">'+(n===0 ? 'Comece escolhendo'
+                : falta>0 ? 'faltam '+falta
+                : cheio ? 'caixa cheia 🎉' : 'já pode fechar')+'</span></div>'+
+    '<div class="secao">'+(ordem.length>1?'1. Escolha o tamanho':'Escolha os sabores')+'</div>'+abas+
+    (ordem.length>1?'<div class="secao">2. Escolha os sabores <small class="boxTitG">'+esc(tituloGrupo(doGrupo))+'</small></div>':'');
+  html+=doGrupo.map(function(s){
     var q=n2(selBox.esc[s.cod]);
-    if(!s.tem) return '<div class="boxSabor semEstoque"><span class="nm">'+esc(s.nome)+
+    if(!s.tem) return '<div class="boxSabor semEstoque"><span class="nm">'+esc(s.curto)+
       ' <small>(acabou)</small></span></div>';
     return '<div class="boxSabor'+(q?' marcado':'')+'">'+
-      '<span class="nm">'+esc(s.nome)+
-        (s.extra>0?'<small class="boxMais">+ '+money(s.extra)+' cada</small>':'')+'</span>'+
+      '<span class="nm">'+esc(s.curto)+
+        (soma?'<small class="boxMais">'+money(s.preco)+' cada</small>'
+             :(s.extra>0?'<small class="boxMais">+ '+money(s.extra)+' cada</small>':''))+'</span>'+
       '<span class="qtd peq">'+
         '<button data-box="-1:'+esc(s.cod)+'"'+(q?'':' disabled')+' aria-label="Tirar um '+esc(s.nome)+'">−</button>'+
         '<span class="num">'+q+'</span>'+
         '<button data-box="1:'+esc(s.cod)+'"'+(cheio?' disabled':'')+' aria-label="Pôr um '+esc(s.nome)+'">+</button>'+
       '</span></div>';
   }).join('');
-  html+='<div class="boxTotal"><span>'+(n?'Box de '+n:'Seu box')+'</span>'+
+  /* o que já está na caixa, de todos os tamanhos */
+  var escolhidos=lista.filter(function(s){ return n2(selBox.esc[s.cod])>0; });
+  if(escolhidos.length) html+='<div class="secao">Na sua caixa</div><div class="boxResumo">'+escolhidos.map(function(s){
+      var q=n2(selBox.esc[s.cod]);
+      return '<span class="boxChip">'+q+'× '+esc(s.curto)+(ordem.length>1?' <i>'+esc(s.grupo)+'</i>':'')+
+        (soma?' <b class="num">'+money(s.preco*q)+'</b>':'')+
+        '<button data-box="-1:'+esc(s.cod)+'" aria-label="Tirar um '+esc(s.nome)+'">×</button></span>';
+    }).join('')+'</div>';
+  html+='<div class="boxTotal"><span>'+(n?'Box com '+n+(n===1?' brownie':' brownies'):'Seu box')+
+      (soma&&n?'<small>mesmo preço dos avulsos · a caixa é presente nosso</small>':'')+'</span>'+
       '<b class="num">'+(n?money(precoBox(selBox.esc)):'—')+'</b></div>'+
     '<button class="btn" data-acao="addBox"'+(n<min?' disabled':'')+' style="margin-top:14px">'+
       (n<min ? 'Escolha mais '+falta+(falta===1?' brownie':' brownies') : 'Adicionar à sacola')+'</button>'+
     '<button class="btn suave" data-acao="fechar" style="margin-top:9px">Continuar olhando</button></div></div>';
+  /* redesenhar a cada toque não pode jogar a pessoa de volta pro topo */
+  var aberta=$('#folha').classList.contains('on') && $('#folha .boxBarra');
+  var y=aberta ? ($('#folha').scrollTop||0) : 0;
   abrirFolha(html); $('#folha').classList.add('largo');
+  if(y) $('#folha').scrollTop=y;
 }
 function mexerBox(delta,cod){
   var b=cfgBox(), lim=Math.max(1,n2(b.limite)||6);
   var q=n2(selBox.esc[cod])+delta;
   if(q<0) q=0;
-  if(delta>0 && totalBox(selBox.esc)>=lim) return;
+  if(delta>0 && totalBox(selBox.esc)>=lim) return avisoRapido('A caixa cabe '+lim+' brownies. Tire um para trocar.',3000);
+  /* V6.6: sem mistura, o primeiro brownie define o tamanho da caixa */
+  var trava=grupoTravado(), s=saboresBox().filter(function(x){ return x.cod===cod; })[0];
+  if(delta>0 && trava && s && s.grupo!==trava) return avisoRapido('Esta caixa é só de '+trava+'.',3000);
   /* V6.3: não deixa montar um box com mais brownies do que existe na
      prateleira daquele sabor — senão o pedido entra e a produção não fecha. */
   if(delta>0 && q>saldoSabor(cod)){
@@ -1667,7 +1757,8 @@ function addSacolaBox(){
   if(n<min) return;
   var mapa={}; saboresBox().forEach(function(s){ mapa[s.cod]=s; });
   var mont=Object.keys(selBox.esc).map(function(k){
-    return {cod:k, nome:(mapa[k]||{}).nome||k, qtd:n2(selBox.esc[k]), extra:n2((mapa[k]||{}).extra)};
+    return {cod:k, nome:(mapa[k]||{}).nome||k, qtd:n2(selBox.esc[k]), extra:n2((mapa[k]||{}).extra),
+            preco:n2((mapa[k]||{}).preco)};
   }).sort(function(x,y){ return y.qtd-x.qtd || x.nome.localeCompare(y.nome); });
   /* dois boxes com a mesma composição viram um só, com quantidade 2 */
   var chave=mont.map(function(m){ return m.cod+':'+m.qtd; }).join('|');
@@ -1766,7 +1857,7 @@ function htmlUpsell(){
     '<div class="upTrilho">'+
     cand.map(function(p){
       return '<button class="upCard" data-prod="'+esc(p.cod)+'">'+foto(p)+
-        '<span class="nm">'+esc(p.nome)+'</span><span class="pr">'+money(p.preco)+'</span></button>';
+        '<span class="nm">'+esc(p.nome)+'</span><span class="pr">'+htmlPreco(p)+'</span></button>';
     }).join('')+'</div>'+
     '<button class="upSeta dir" type="button" data-up="1" aria-label="Ver mais sugestões" hidden>›</button></div></div>';
 }
@@ -2921,7 +3012,7 @@ function pedidoParaEdge(){
       var o={cod:l.cod, nome:l.nome, qtd:l.qtd, preco:l.preco,
              extras:l.extras.map(function(e){return {cod:e.cod,nome:e.nome,preco:e.preco};})};
       if(l.montagem && l.montagem.length)     /* V6.2: sabores escolhidos no box */
-        o.montagem=l.montagem.map(function(m){ return {cod:m.cod,nome:m.nome,qtd:m.qtd}; });
+        o.montagem=l.montagem.map(function(m){ return {cod:m.cod,nome:m.nome,qtd:m.qtd,preco:m.preco}; });
       return o;
     }),
     total: totalFinal(),
@@ -3347,7 +3438,7 @@ function higienizar(txt){
   por um "primo" do BMP (esses nunca quebram). Para testar sem mexer em nada,
   abra o cardápio no computador com  ?emoji=original  no fim do link e faça um
   pedido de teste. Chegou 🍫 inteiro? Troque EMOJI_ZAP abaixo para 'sempre'.   */
-var EMOJI_ZAP='auto';      /* 'auto'   = troca só no computador (seguro)
+var EMOJI_ZAP='sempre';   /* V6.6: confirmado no computador (pedido com ?emoji=original chegou com 🍫 inteiro) */      /* 'auto'   = troca só no computador (seguro)
                               'sempre' = nunca troca (emoji original em todo aparelho)
                               'nunca'  = troca em todo aparelho              */
 try{ if(/[?&]emoji=original\b/.test(location.search)) EMOJI_ZAP='sempre'; }catch(e){}
@@ -3518,7 +3609,7 @@ function montarTemplatePdf(){
   function item(p){
     if(!p) return '<div class="pdfItem vazio"></div>';
     var preco = p.preco>0
-      ? (p.precoDe>p.preco?'<s>'+money(p.precoDe)+'</s>':'')+money(p.preco)
+      ? (boxSoma()&&ehBox(p.cod) ? htmlPreco(p) : (p.precoDe>p.preco?'<s>'+money(p.precoDe)+'</s>':'')+money(p.preco))
       : '<span class="combinar">Preço a combinar</span>';
     return '<div class="pdfItem">'+fotoPdf(p)+'<div class="pdfTxt"><div class="pdfNome">'+esc(p.nome)+'</div>'+
       (p.obs?'<div class="pdfDesc">'+esc(p.obs)+'</div>':'')+'<div class="pdfPreco">'+preco+'</div></div></div>';
@@ -3691,7 +3782,7 @@ function montarImpressao(){
     ordem.map(function(c){
       return '<h2>'+esc(c)+'</h2>'+grupos[c].map(function(p){
         return '<div class="pitem"><span class="pnome">'+esc(p.nome)+'</span>'+
-          '<span class="pfill"></span><span class="ppreco">'+money(p.preco)+'</span></div>'+
+          '<span class="pfill"></span><span class="ppreco">'+(boxSoma()&&ehBox(p.cod)?'a partir de '+money(precoMinimoBox()):money(p.preco))+'</span></div>'+
           (p.obs?'<div class="pdesc">'+esc(p.obs)+'</div>':'');
       }).join('');
     }).join('')+
@@ -3711,7 +3802,7 @@ document.addEventListener('click',function(ev){
   var seta=ev.target.closest && ev.target.closest('[data-up]');
   if(seta){ ev.preventDefault(); return rolarUp(seta, parseInt(seta.getAttribute('data-up'),10)); }
   var alvo=ev.target.closest('[data-cat],[data-prod],[data-extra],[data-qtd],[data-acao],'+
-    '[data-tira],[data-modo],[data-pag],[data-bv],[data-sq]');
+    '[data-tira],[data-modo],[data-pag],[data-bv],[data-sq],[data-box],[data-boxgrupo]');
   if(!alvo) return;
   var d=alvo.dataset;
 
@@ -3732,6 +3823,7 @@ document.addEventListener('click',function(ev){
   if(d.qtd!==undefined){ sel.qtd=Math.max(1,sel.qtd+parseInt(d.qtd,10)); return pintarProduto(); }
   /* V6.2 · box: data-box="1:PRD-006" / "-1:PRD-006" */
   if(d.box!==undefined){ var pb=d.box.split(':'); return mexerBox(parseInt(pb[0],10), pb.slice(1).join(':')); }
+  if(d.boxgrupo!==undefined){ selBox.grupo=d.boxgrupo; return pintarBox(); }
   if(d.sq!==undefined){ var sq=d.sq.split(':'); return mudarQtdSacola(sq[0],parseInt(sq[1],10)); }
   if(d.tira!==undefined){
     tirarDaSacola(d.tira);
