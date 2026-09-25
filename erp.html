@@ -853,6 +853,16 @@ nav button{position:relative}
 .iniOi{font-family:var(--titulo);font-weight:700;font-size:21px;color:var(--marrom);line-height:1.15}
 .iniData{font-size:13px;color:var(--fraco);margin-top:2px;text-transform:capitalize}
 .iniHoje{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:9px;margin-bottom:6px}
+/* V6.7 · período das vendas */
+.iniPer{margin-bottom:10px}
+.iniDatas{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:6px}
+.card .iniHoje{margin-bottom:14px}
+.card .iniKpi{box-shadow:none;background:var(--creme2)}
+.iniKpi small.verde{color:var(--verde,#2f8f4e)} .iniKpi small.vermelho{color:var(--vermelho,#c0301a)}
+.iniSemana.denso{gap:2px}
+.iniSemana.denso .iniBarra span{font-size:9.5px;white-space:nowrap}
+/* V6.7: todo rótulo ocupa a mesma altura (vazio ou não), então as barras partem da mesma linha */
+.iniBarra span{display:block;height:14px;line-height:14px;flex:none;overflow:visible}
 .iniKpi{background:var(--creme);border-radius:var(--r-m);padding:12px 14px;box-shadow:var(--sombra)}
 .iniKpi.destaque{background:var(--marrom);color:var(--bege)}
 .iniKpi.destaque span,.iniKpi.destaque small{color:rgba(244,231,210,.75)}
@@ -880,6 +890,11 @@ nav button{position:relative}
   text-align:left;box-shadow:var(--sombra)}
 .iniAtalho span{font-size:20px}
 @media(hover:hover){ .iniAtalho:hover{background:#f7ecdc} }
+/*──────── V6.7 · aviso de versão nova ────────*/
+#versaoNova{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:300;
+  display:flex;align-items:center;gap:12px;background:var(--marrom);color:var(--bege);padding:10px 12px 10px 16px;
+  border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.25);font-size:14px;max-width:calc(100vw - 20px)}
+#versaoNova button{border:0;border-radius:10px;background:var(--laranja);color:#fff;font:inherit;font-weight:700;padding:8px 12px;cursor:pointer;white-space:nowrap}
 /*──────── V6.5 · encomenda recém-aceita pisca no funil ────────*/
 @keyframes piscaNovo{0%,100%{box-shadow:var(--sombra,0 1px 3px rgba(0,0,0,.08))}30%,70%{box-shadow:0 0 0 3px var(--laranja)}}
 .piscaNovo{animation:piscaNovo 1.2s ease 2}
@@ -990,7 +1005,7 @@ nav button{position:relative}
   <div>
     <div class="linhaTit">
       <span class="tit" id="hTit">TudoBrow!</span>
-      <span class="ver">v6.0</span>
+      <span class="ver">v6.7</span>
       <button class="pilula" id="hLoja" data-ir="loja_virtual" type="button"
               aria-label="Status da loja virtual" title="Abrir Loja Virtual"><i></i><span class="pTxt">Loja</span></button>
     </div>
@@ -3002,8 +3017,9 @@ function htmlPedidosOnline(){
     var d=p.dados||{}, en=d.entrega||{}, cli=d.cliente||{};
     /* pago antes de receber (PIX/cartão) x pago na mão (dinheiro/maquininha/a combinar) */
     var antecipado = d.pagamento==='pix' || d.pagamento==='cartao';
+    var hist=historicoPedido(p), recusa=d.cupom && d.cupomRecusado;
     return '<div class="pedCard"><div class="entre" style="align-items:flex-start">'+
-        '<div class="cresce"><div class="b" style="font-family:var(--titulo);font-size:16px">#'+p.numero+' · '+esc(cli.nome||p.cliente_nome||'Sem nome')+'</div>'+
+        '<div class="cresce"><div class="b" style="font-family:var(--titulo);font-size:16px">#'+p.numero+' · '+esc(cli.nome||p.cliente_nome||'Sem nome')+' '+hist.tag+'</div>'+
         '<div class="mini fraco">'+horaPedido(p.criado_em)+' · '+(d.modo==='delivery'?'🛵 entrega':'🏠 retirada')+
           (en.bairro?' · '+esc(en.bairro):'')+(en.distanciaKm!=null?' · '+num(en.distanciaKm,1)+' km':'')+'</div></div>'+
         '<div style="text-align:right"><div class="num b">'+esc(d.totalTxt||money(pnum(p.total)))+'</div>'+
@@ -3011,7 +3027,13 @@ function htmlPedidosOnline(){
       '<div class="peq" style="margin:8px 0">'+esc(itensPedidoTxt(d))+'</div>'+
       (d.modo==='delivery'&&en.endereco?'<div class="mini">📍 '+esc(en.endereco)+'</div>':'')+
       (d.obs?'<div class="mini fraco">📝 '+esc(d.obs)+'</div>':'')+
-      (d.cupom?'<div class="mini fraco">🎟️ cupom '+esc(d.cupom)+(pnum(d.desconto)?' (− '+money(pnum(d.desconto))+')':'')+'</div>':'')+
+      /* V6.7 · o servidor conferiu o cupom pelo WhatsApp do cliente */
+      (recusa
+        ? '<div class="aviso vermelho" style="margin:8px 0 0"><span class="ico">🎟️</span><div>O cliente usou o cupom <b>'+esc(d.cupom)+'</b>'+
+            (pnum(d.desconto)?' (− '+money(pnum(d.desconto))+')':'')+', mas ele <b>não vale</b>: '+esc(MOTIVO_CUPOM[d.cupomRecusado]||d.cupomRecusado)+'. '+
+            'Aceite sem o desconto e avise o cliente no WhatsApp, ou recuse.</div></div>'
+        : d.cupom?'<div class="mini fraco">🎟️ cupom '+esc(d.cupom)+(pnum(d.desconto)?' (− '+money(pnum(d.desconto))+')':'')+
+            (d.cupomContado?' · conferido ✔':'')+'</div>':'')+
       (d.codigoLocal?'<div class="mini fraco">No WhatsApp veio como '+esc(d.codigoLocal)+' (enviado sem internet)</div>':'')+
       /* V6.1 · pagamento na hora de aceitar.
          "Aceitar" sempre quis dizer "eu vou produzir", nunca "o dinheiro entrou" —
@@ -3028,7 +3050,9 @@ function htmlPedidosOnline(){
         : '<div class="mini fraco" style="margin-top:8px">💵 Recebe na '+
             (d.modo==='delivery'?'entrega':'retirada')+' — nada a conferir agora.</div>')+
       '<div class="envolve" style="margin-top:10px">'+
-        (antecipado
+        (recusa
+          ? '<button class="btn p" data-ped="semcupom:'+p.id+'">✅ Aceitar sem o desconto</button>'
+          : antecipado
           ? '<button class="btn p" data-ped="aceitarpago:'+p.id+'">✅ Aceitar e marcar pago</button>'+
             '<button class="btn suave p" data-ped="aceitar:'+p.id+'">Aceitar sem pagar</button>'
           : '<button class="btn p" data-ped="aceitar:'+p.id+'">✅ Aceitar</button>')+
@@ -3059,15 +3083,77 @@ function marcarPedido(p,status,extra){
     if(r && r.error) throw r.error; Object.assign(p,mud); PED.assin=''; return true;
   });
 }
+/*═══ V6.7 · O CLIENTE É O WHATSAPP ═══
+  Sem cadastro com senha (que derruba a venda), a identidade do cliente é o
+  número de WhatsApp em forma única: só dígitos, DDD + número. "(21) 99998-2929",
+  "+55 21 99998-2929" e "021999982929" são a mesma pessoa. O nome sozinho só
+  junta quando um dos dois lados não tem telefone — duas "Ana" com números
+  diferentes são duas clientes, como deve ser.                               */
+function telNorm(t){
+  var d=so9(t);
+  if(d.length>11 && d.slice(0,2)==='55') d=d.slice(2);
+  while(d.length>11 && d.charAt(0)==='0') d=d.slice(1);
+  if(d.length===12 && d.charAt(0)==='0') d=d.slice(1);
+  return d.length>=10 ? d.slice(-11) : '';
+}
+function telBonito(t){ var d=telNorm(t); if(!d) return String(t||'');
+  return d.length===11 ? '('+d.slice(0,2)+') '+d.slice(2,7)+'-'+d.slice(7) : '('+d.slice(0,2)+') '+d.slice(2,6)+'-'+d.slice(6); }
+function clientePorTel(t){ var n=telNorm(t); if(!n) return null;
+  return (D.clientes||[]).filter(function(c){ return telNorm(c.tel)===n; })[0]||null; }
 /* cliente do cardápio entra no CRM na hora (pedidos/gasto só somam na entrega) */
 function garantirCliente(nome,tel){
   nome=String(nome||'').trim(); if(!nome) return null;
-  var t=so9(tel).replace(/^55(?=\d{10,11}$)/,'');
-  var c=(t && (D.clientes||[]).filter(function(x){ return so9(x.tel).replace(/^55(?=\d{10,11}$)/,'')===t; })[0]) || acharCliente(nome);
-  if(!c){ c={id:uid(), nome:nome, tel:tel||'', nasc:'', obs:'', pedidos:0, gasto:0}; D.clientes.push(c); }
-  else if(tel && !so9(c.tel)) c.tel=tel;
+  var c=clientePorTel(tel);
+  if(!c){ var pn=acharCliente(nome); if(pn && (!telNorm(pn.tel) || !telNorm(tel))) c=pn; }
+  if(!c){ c={id:uid(), nome:nome, tel:telNorm(tel)?telBonito(tel):'', nasc:'', obs:'', pedidos:0, gasto:0}; D.clientes.push(c); }
+  else if(telNorm(tel) && !telNorm(c.tel)) c.tel=telBonito(tel);
   nvCliente(c); return c;
 }
+/* histórico do cliente dentro do card do pedido novo */
+function historicoPedido(p){
+  var d=p.dados||{}, cli=d.cliente||{}, t=telNorm(cli.telDigitos||cli.tel||p.cliente_tel);
+  if(!t) return {tag:'<span class="tag">sem WhatsApp</span>', novo:null};
+  var c=clientePorTel(t);
+  var antes=(PED.lista||[]).filter(function(x){ return x.id!==p.id && x.status==='aceito' && telNorm(x.cliente_tel||((x.dados||{}).cliente||{}).tel)===t; }).length;
+  var n=Math.max(pnum(c&&c.pedidos), antes);
+  return n>0 ? {tag:'<span class="tag azul">↺ já comprou '+n+(n===1?' vez':' vezes')+'</span>', novo:false, c:c}
+             : {tag:'<span class="tag verde">✨ cliente novo</span>', novo:true, c:c};
+}
+var MOTIVO_CUPOM={ja_comprou:'o cliente já comprou antes (cupom só vale na primeira compra)', ja_usou:'esse WhatsApp já usou o cupom',
+  precisa_tel:'o pedido veio sem WhatsApp', vencido:'o cupom venceu', esgotado:'o cupom esgotou', inativo:'o cupom está desativado',
+  nao_existe:'o cupom não existe'};
+/* juntar clientes repetidos (mesmo WhatsApp) */
+function gruposRepetidos(){
+  var por={};
+  (D.clientes||[]).forEach(function(c){ var t=telNorm(c.tel); if(t) (por[t]=por[t]||[]).push(c); });
+  return Object.keys(por).map(function(k){ return por[k]; }).filter(function(g){ return g.length>1; });
+}
+function juntarRepetidos(){
+  var grupos=gruposRepetidos(), tirados=0;
+  grupos.forEach(function(g){
+    g.sort(function(a,b){ return pnum(b.pedidos)-pnum(a.pedidos) || pnum(b.gasto)-pnum(a.gasto); });
+    var fica=g[0];
+    g.slice(1).forEach(function(x){
+      fica.pedidos=pnum(fica.pedidos)+pnum(x.pedidos); fica.gasto=Math.round((pnum(fica.gasto)+pnum(x.gasto))*100)/100;
+      if(x.ultimaCompra && (!fica.ultimaCompra || x.ultimaCompra>fica.ultimaCompra)) fica.ultimaCompra=x.ultimaCompra;
+      if(!fica.nasc && x.nasc) fica.nasc=x.nasc;
+      if(x.obs && String(fica.obs||'').indexOf(x.obs)<0) fica.obs=[fica.obs,x.obs].filter(Boolean).join(' · ');
+      if(String(x.nome||'').length>String(fica.nome||'').length && String(x.nome).toLowerCase().indexOf(String(fica.nome||'').toLowerCase())===0) fica.nome=x.nome;
+      /* encomendas e vendas antigas passam a apontar para o nome que ficou */
+      (D.encomendas||[]).forEach(function(e){ if(e.cliente===x.nome){ e.cliente=fica.nome; nvEncomenda(e); } });
+      D.clientes=D.clientes.filter(function(z){ return z.id!==x.id; }); nvApagarCliente(x.id); tirados++;
+    });
+    fica.tel=telBonito(fica.tel); nvCliente(fica);
+  });
+  salvar(true); redesenharMantendo();
+  toast(tirados?tirados+(tirados===1?' cadastro repetido juntado ✅':' cadastros repetidos juntados ✅'):'Nenhum repetido');
+}
+document.addEventListener('click',function(ev){
+  var b=ev.target.closest && ev.target.closest('[data-cli-juntar]'); if(!b) return;
+  var g=gruposRepetidos(), n=g.reduce(function(s,x){ return s+x.length-1; },0);
+  confirmar('Juntar '+n+(n===1?' cadastro repetido':' cadastros repetidos')+'?',
+    'Cada grupo com o mesmo WhatsApp vira um cliente só, somando pedidos e gasto. Não dá pra desfazer.','Juntar',juntarRepetidos);
+});
 /* Traduz a forma de pagamento do cardápio para um dos "meios" dos Ajustes,
    pra taxa de cartão/PIX ser calculada igual ao resto do ERP. */
 function meioDoPedido(cod){
@@ -3081,7 +3167,7 @@ function meioDoPedido(cod){
   if(cod==='maquininha') return achar(/d[ée]bito/i,'Débito');
   return achar(/dinheiro/i,'Dinheiro');
 }
-function aceitarPedido(id,marcarPago){
+function aceitarPedido(id,marcarPago,semCupom){
   var p=pedidoDe(id); if(!p) return;
   var d=p.dados||{}, cli=d.cliente||{}, en=d.entrega||{}, cad=adicionais();
   var itens=(d.itens||[]).map(function(l){
@@ -3095,10 +3181,11 @@ function aceitarPedido(id,marcarPago){
     return it;
   });
   var c=garantirCliente(cli.nome||p.cliente_nome, cli.tel||p.cliente_tel);
-  var e={id:uid(), cliente:(c&&c.nome)||cli.nome||'Cliente do cardápio', tel:cli.tel||'', entrega:hoje(),
+  var e={id:uid(), cliente:(c&&c.nome)||cli.nome||'Cliente do cardápio', tel:telNorm(cli.tel||p.cliente_tel)?telBonito(cli.tel||p.cliente_tel):(cli.tel||''), entrega:hoje(),
     canal:cfgCard().canalPreco||'WhatsApp / Instagram', status:'agendado', itens:itens, pagamentos:[],
-    desconto:pnum(d.desconto), frete:pnum(d.frete),
-    obs:[d.obs, d.pagamentoNome?'Pagamento: '+d.pagamentoNome:'', d.cupom?'Cupom '+d.cupom:''].filter(Boolean).join(' · '),
+    desconto:semCupom?0:pnum(d.desconto), frete:pnum(d.frete),
+    obs:[d.obs, d.pagamentoNome?'Pagamento: '+d.pagamentoNome:'',
+         d.cupom?(semCupom?'Cupom '+d.cupom+' NÃO aplicado ('+(MOTIVO_CUPOM[d.cupomRecusado]||'inválido')+')':'Cupom '+d.cupom):''].filter(Boolean).join(' · '),
     origem:'cardapio', pedidoNum:'#'+p.numero, pedidoId:p.id,
     modoEntrega:d.modo||'retirada', endereco:d.modo==='delivery'?(en.endereco||''):''};
   D.encomendas.push(e); salvar(true); nvEncomenda(e);
@@ -3133,6 +3220,7 @@ function recusarPedido(id){
 function acaoPedido(a){
   var q=a.split(':'), id=q.slice(1).join(':');
   if(q[0]==='aceitar') return aceitarPedido(id);
+  if(q[0]==='semcupom') return aceitarPedido(id,false,true);
   if(q[0]==='aceitarpago'){
     var pp=pedidoDe(id); if(!pp) return;
     var dd=pp.dados||{};
@@ -3577,10 +3665,11 @@ var CODIGO_EQUIPE="// TudoBrow! · Edge Function \"equipe\" — cria e gerencia 
    o botão "Ver o SQL" parou na versão 5.9, com fotos, pedidos e equipe. Sem
    a tabela e as funções abaixo, pôr na sacola não aparecia em lugar nenhum. */
 var SQL_MEDICAO="\n-- 4. MEDIÇÃO DO CARDÁPIO — a aba \"Desempenho\" do ERP (versão 6.5)\n--    Guarda só o caminho anônimo do visitante: entrou, abriu um produto, pôs\n--    na sacola, foi ao checkout, mandou o pedido. Nenhum nome, telefone ou\n--    endereço entra aqui.\ncreate table if not exists public.eventos_cardapio (\n  id        bigserial primary key,\n  criado_em timestamptz not null default now(),\n  sessao    text not null,\n  tipo      text not null check (tipo in ('visita','produto','sacola','checkout','pedido')),\n  cod       text,\n  nome      text,\n  valor     numeric(10,2),\n  novo      boolean not null default false\n);\ncreate index if not exists eventos_cardapio_data on public.eventos_cardapio (criado_em desc);\n\n-- Se a tabela já existia de uma versão anterior, garante que todas as colunas\n-- usadas pelas funções abaixo estão lá (não mexe nas que já existem).\nalter table public.eventos_cardapio add column if not exists criado_em timestamptz not null default now();\nalter table public.eventos_cardapio add column if not exists sessao    text;\nalter table public.eventos_cardapio add column if not exists tipo      text;\nalter table public.eventos_cardapio add column if not exists cod       text;\nalter table public.eventos_cardapio add column if not exists nome      text;\nalter table public.eventos_cardapio add column if not exists valor     numeric(10,2);\nalter table public.eventos_cardapio add column if not exists novo      boolean not null default false;\n\n-- Cada etapa conta UMA vez por sessão (e cada produto uma vez por sessão).\n-- Isso impede que recarregar a página infle os números e segura o tamanho da\n-- tabela. É o mesmo combinado que o cardápio já faz do lado do navegador.\n--\n-- ATENÇÃO: a versão anterior desta tabela não tinha essa trava, então quem já\n-- media tem linhas repetidas (cada recarga de página gravou outra \"visita\").\n-- Antes de criar o índice, apagamos as repetições guardando SEMPRE a primeira\n-- ocorrência de cada etapa — que é justamente a que interessa. Nada de valor\n-- se perde: o funil sempre contou visitante, não linha.\ndelete from public.eventos_cardapio\n where id in (\n   select id from (\n     select id, row_number() over (\n              partition by sessao, tipo, coalesce(cod,'')\n              order by criado_em, id) as n\n       from public.eventos_cardapio) t\n   where t.n > 1);\n\ncreate unique index if not exists eventos_cardapio_unico\n  on public.eventos_cardapio (sessao, tipo, coalesce(cod,''));\nalter table public.eventos_cardapio enable row level security;\n-- sem policy de leitura: ninguém lê a tabela direto, só pelas funções abaixo\n\n-- Versões antigas destas funções podem ter outra assinatura ou outro tipo de\n-- retorno — nesse caso \"create or replace\" falharia. Derruba o que existir.\ndo $guarda$\ndeclare r record;\nbegin\n  for r in select p.oid::regprocedure as f\n             from pg_proc p join pg_namespace n on n.oid = p.pronamespace\n            where n.nspname = 'public'\n              and p.proname in ('registrar_eventos','resumo_cardapio','diagnostico_cardapio')\n  loop\n    execute 'drop function if exists ' || r.f || ' cascade';\n  end loop;\nend $guarda$;\n\n-- o cardápio (sem login) só consegue GRAVAR evento, por esta função\ncreate or replace function public.registrar_eventos(p jsonb)\nreturns void\nlanguage plpgsql security definer set search_path = public as $$\ndeclare s text;\nbegin\n  s := left(coalesce(p->>'sessao',''), 64);\n  if s = '' then return; end if;\n  if jsonb_typeof(p->'itens') is distinct from 'array' then return; end if;\n  if jsonb_array_length(p->'itens') > 40 then return; end if;\n  insert into public.eventos_cardapio (criado_em, sessao, tipo, cod, nome, valor, novo)\n  select -- V6.5: evento que ficou guardado no aparelho e subiu depois mantém a hora\n         -- em que aconteceu (só vale se for dos últimos 3 dias e não do futuro)\n         case when (i->>'em') ~ '^\\d{4}-\\d{2}-\\d{2}T'\n               and (i->>'em')::timestamptz between now() - interval '3 days' and now() + interval '5 minutes'\n              then (i->>'em')::timestamptz else now() end,\n         s,\n         i->>'tipo',\n         left(nullif(i->>'cod',''),40),\n         left(nullif(i->>'nome',''),120),\n         case when (i->>'valor') ~ '^[0-9]+(\\.[0-9]+)?$' then (i->>'valor')::numeric else null end,\n         coalesce((i->>'novo')::boolean, false)\n    from jsonb_array_elements(p->'itens') i\n   where i->>'tipo' in ('visita','produto','sacola','checkout','pedido')\n  on conflict do nothing;\nend $$;\nrevoke all on function public.registrar_eventos(jsonb) from public;\ngrant execute on function public.registrar_eventos(jsonb) to anon, authenticated;\n\n-- o resumo que a aba Desempenho lê (só a equipe logada)\ncreate or replace function public.resumo_cardapio(p_de timestamptz, p_ate timestamptz)\nreturns jsonb\nlanguage sql security definer set search_path = public as $$\nwith ev as (\n  select e.sessao, e.tipo, e.cod, e.nome, e.novo,\n         (e.criado_em at time zone 'America/Sao_Paulo') as local\n    from public.eventos_cardapio e\n   where e.criado_em >= p_de and e.criado_em < p_ate\n),\nses as (   -- uma linha por visitante: até onde ele chegou\n  select sessao,\n         min(local)               as inicio,\n         bool_or(novo)            as novo,\n         bool_or(tipo='produto')  as viu,\n         bool_or(tipo='sacola')   as poz,\n         bool_or(tipo='checkout') as chk,\n         bool_or(tipo='pedido')   as ped\n    from ev group by sessao\n)\nselect jsonb_build_object(\n  'funil', (select jsonb_build_object(\n      'visitas',  count(*),\n      'produto',  count(*) filter (where viu),\n      'sacola',   count(*) filter (where poz),\n      'checkout', count(*) filter (where chk),\n      'pedido',   count(*) filter (where ped),\n      'novos',    count(*) filter (where novo),\n      'voltaram', count(*) filter (where not novo)\n    ) from ses),\n  'porDia', coalesce((select jsonb_agg(x order by x->>'dia') from (\n      select jsonb_build_object(\n               'dia',     to_char(inicio::date,'YYYY-MM-DD'),\n               'visitas', count(*),\n               'pedidos', count(*) filter (where ped)) as x\n        from ses group by inicio::date) d), '[]'::jsonb),\n  'porHora', coalesce((select jsonb_agg(x order by (x->>'h')::int) from (\n      select jsonb_build_object(\n               'h',       extract(hour from inicio)::int,\n               'visitas', count(*)) as x\n        from ses group by extract(hour from inicio)::int) h), '[]'::jsonb),\n  -- V6.5: quem pôs na sacola e não mandou o pedido, quanto valia e o quê\n  'abandono', (select jsonb_build_object(\n      'sessoes', (select count(*) from ses where poz and not ped),\n      'valor',   coalesce((select sum(e.valor) from public.eventos_cardapio e\n                            join ses on ses.sessao = e.sessao and ses.poz and not ses.ped\n                           where e.tipo = 'sacola' and e.cod is not null\n                             and e.criado_em >= p_de and e.criado_em < p_ate), 0),\n      'produtos', coalesce((select jsonb_agg(x order by (x->>'n')::int desc) from (\n          select jsonb_build_object('cod', e.cod, 'nome', max(e.nome), 'n', count(distinct e.sessao),\n                                    'valor', coalesce(sum(e.valor),0)) as x\n            from public.eventos_cardapio e\n            join ses on ses.sessao = e.sessao and ses.poz and not ses.ped\n           where e.tipo = 'sacola' and e.cod is not null\n             and e.criado_em >= p_de and e.criado_em < p_ate\n           group by e.cod order by count(distinct e.sessao) desc limit 8) a), '[]'::jsonb))),\n  'produtos', coalesce((select jsonb_agg(x order by (x->>'vistas')::int desc) from (\n      select jsonb_build_object(\n               'cod',    cod,\n               'nome',   max(nome),\n               'vistas', count(distinct sessao) filter (where tipo='produto'),\n               'sacola', count(distinct sessao) filter (where tipo='sacola')) as x\n        from ev where cod is not null group by cod) p), '[]'::jsonb)\n);\n$$;\nrevoke all on function public.resumo_cardapio(timestamptz,timestamptz) from public;\ngrant execute on function public.resumo_cardapio(timestamptz,timestamptz) to authenticated;\n\n-- conferência rápida: usada pelo botão \"Conferir medição\" da aba Desempenho\ncreate or replace function public.diagnostico_cardapio()\nreturns jsonb\nlanguage sql security definer set search_path = public as $$\n  select jsonb_build_object(\n    'total',    (select count(*) from public.eventos_cardapio),\n    'sessoes',  (select count(distinct sessao) from public.eventos_cardapio),\n    'recente',  coalesce((select jsonb_object_agg(tipo, n) from (\n                   select tipo, count(*) as n from public.eventos_cardapio\n                    where criado_em > now() - interval '2 hours' group by tipo) t), '{}'::jsonb),\n    'ultimo',   (select to_char(max(criado_em) at time zone 'America/Sao_Paulo','DD/MM HH24:MI')\n                   from public.eventos_cardapio)\n  );\n$$;\nrevoke all on function public.diagnostico_cardapio() from public;\ngrant execute on function public.diagnostico_cardapio() to authenticated;\n";
-var SQL_COMPLETO="-- ═══════════════════════════════════════════════════════════════════\n--  TudoBrow! · SQL da versão 6.5 — rode uma vez no Supabase (SQL Editor › New query › Run)\n--  Pode rodar de novo sem medo: tudo aqui é \"se não existir, cria\".\n-- ═══════════════════════════════════════════════════════════════════\n\n-- 1. FOTOS E BANNERS (bucket público \"cardapio\")\ninsert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)\nvalues ('cardapio','cardapio', true, 5242880, array['image/jpeg','image/png','image/webp'])\non conflict (id) do update set public = true;\ndrop policy if exists \"cardapio envio\"  on storage.objects;\ndrop policy if exists \"cardapio troca\"  on storage.objects;\ndrop policy if exists \"cardapio remove\" on storage.objects;\ncreate policy \"cardapio envio\"  on storage.objects for insert to authenticated with check (bucket_id = 'cardapio');\ncreate policy \"cardapio troca\"  on storage.objects for update to authenticated using (bucket_id = 'cardapio');\ncreate policy \"cardapio remove\" on storage.objects for delete to authenticated using (bucket_id = 'cardapio');\n\n-- 2. PEDIDOS DO CARDÁPIO (nenhum pedido se perde, cada um ganha número)\ncreate sequence if not exists public.pedidos_online_num start 1001;\ncreate table if not exists public.pedidos_online (\n  id            uuid primary key default gen_random_uuid(),\n  numero        bigint not null unique default nextval('public.pedidos_online_num'),\n  criado_em     timestamptz not null default now(),\n  atualizado_em timestamptz not null default now(),\n  status        text not null default 'novo' check (status in ('novo','aceito','recusado','cancelado')),\n  cliente_nome  text,\n  cliente_tel   text,\n  modo          text,\n  total         numeric(10,2),\n  encomenda_id  text,\n  dados         jsonb not null\n);\ncreate index if not exists pedidos_online_criado on public.pedidos_online (criado_em desc);\ncreate index if not exists pedidos_online_envio  on public.pedidos_online ((dados->>'envio'));\nalter table public.pedidos_online enable row level security;\n-- a equipe logada vê e atualiza; o público NÃO lê a tabela (dados de cliente)\ndrop policy if exists \"pedidos: equipe\" on public.pedidos_online;\ncreate policy \"pedidos: equipe\" on public.pedidos_online for all to authenticated using (true) with check (true);\n\n-- o cardápio (sem login) só consegue CRIAR pedido, por esta função\ncreate or replace function public.registrar_pedido(p jsonb)\nreturns table(pedido_id uuid, numero_pedido bigint)\nlanguage plpgsql security definer set search_path = public as $$\ndeclare r record;\nbegin\n  if p is null or jsonb_typeof(p->'itens') is distinct from 'array' or jsonb_array_length(p->'itens') = 0 then\n    raise exception 'pedido vazio';\n  end if;\n  if length(p::text) > 30000 then raise exception 'pedido grande demais'; end if;\n  -- o mesmo envio (reenvio automático) nunca vira dois pedidos\n  if coalesce(p->>'envio','') <> '' then\n    select po.id, po.numero into r from public.pedidos_online po where po.dados->>'envio' = p->>'envio' limit 1;\n    if found then pedido_id := r.id; numero_pedido := r.numero; return next; return; end if;\n  end if;\n  insert into public.pedidos_online (cliente_nome, cliente_tel, modo, total, dados)\n  -- V6.5: telefone guardado sempre só com dígitos (DDD + número), pra o mesmo\n  -- cliente nunca virar dois por causa de parênteses, espaço ou +55\n  values (left(p->'cliente'->>'nome',120),\n          nullif(right(regexp_replace(coalesce(nullif(p->'cliente'->>'telDigitos',''), p->'cliente'->>'tel',''),'\\D','','g'),11),''),\n          left(p->>'modo',20),\n          case when (p->>'total') ~ '^[0-9]+(\\.[0-9]+)?$' then (p->>'total')::numeric else null end, p)\n  returning id, numero into r;\n  pedido_id := r.id; numero_pedido := r.numero; return next;\nend $$;\nrevoke all on function public.registrar_pedido(jsonb) from public;\ngrant execute on function public.registrar_pedido(jsonb) to anon, authenticated;\n\n-- V6.5: padroniza os telefones dos pedidos que já estavam gravados\nupdate public.pedidos_online\n   set cliente_tel = nullif(right(regexp_replace(cliente_tel,'\\D','','g'),11),'')\n where cliente_tel ~ '\\D';\n\n-- pedido novo chega na hora no ERP (tempo real)\ndo $$ begin\n  alter publication supabase_realtime add table public.pedidos_online;\nexception when others then null; end $$;\n\n-- 3. EQUIPE E ACESSOS (quem é gerente e quem é vendedor)\ncreate table if not exists public.equipe (\n  user_id   uuid primary key references auth.users(id) on delete cascade,\n  email     text,\n  nome      text,\n  papel     text not null default 'vendedor' check (papel in ('gerente','vendedor')),\n  ativo     boolean not null default true,\n  criado_em timestamptz not null default now()\n);\nalter table public.equipe enable row level security;\ndrop policy if exists \"equipe: cada um lê o seu\" on public.equipe;\ncreate policy \"equipe: cada um lê o seu\" on public.equipe for select to authenticated using (user_id = auth.uid());\n"+SQL_MEDICAO;
+var SQL_CLIENTES="\n-- 5. CLIENTES, CUPOM POR PESSOA E ACOMPANHAMENTO DO PEDIDO (versão 6.7)\n--    O WhatsApp (só dígitos, DDD + número) passa a ser a identidade do cliente:\n--    é por ele que o cupom de primeira compra sabe se a pessoa já comprou e\n--    que o mesmo cliente não vira dois no ERP.\ncreate or replace function public.so_tel(t text) returns text\nlanguage sql immutable as $$\n  select nullif(right(regexp_replace(coalesce(t,''),'\\D','','g'),11),'')\n$$;\ncreate index if not exists pedidos_online_tel on public.pedidos_online (cliente_tel);\n\n-- cupons: as duas travas novas (se a tabela ainda não existir, ela é criada)\ndo $cup$\nbegin\n  if to_regclass('public.cupoes') is null then\n    create table public.cupoes (\n      codigo text primary key, tipo text not null default 'percentual', valor numeric(10,2) not null default 0,\n      minimo numeric(10,2) not null default 0, validade date, usos_max integer, usos integer not null default 0,\n      ativo boolean not null default true);\n    alter table public.cupoes enable row level security;\n    create policy \"cupoes: equipe\" on public.cupoes for all to authenticated using (true) with check (true);\n  end if;\n  alter table public.cupoes add column if not exists primeira_compra boolean not null default false;\n  alter table public.cupoes add column if not exists um_por_cliente  boolean not null default false;\nend $cup$;\n\n-- quem já usou qual cupom (um registro por cupom + telefone)\ncreate table if not exists public.cupom_usos (\n  codigo    text not null,\n  tel       text not null,\n  pedido_id uuid,\n  criado_em timestamptz not null default now(),\n  primary key (codigo, tel)\n);\nalter table public.cupom_usos enable row level security;\ndrop policy if exists \"cupom_usos: equipe\" on public.cupom_usos;\ncreate policy \"cupom_usos: equipe\" on public.cupom_usos for all to authenticated using (true) with check (true);\n\n-- já comprou antes? pedido do cardápio (novo ou aceito) ou venda no ERP (tabela clientes)\ncreate or replace function public.cliente_ja_comprou(p_tel text)\nreturns boolean\nlanguage plpgsql stable security definer set search_path = public as $$\ndeclare t text := public.so_tel(p_tel); achou boolean := false;\nbegin\n  if t is null then return false; end if;\n  select exists(select 1 from public.pedidos_online\n                 where cliente_tel = t and status in ('novo','aceito')) into achou;\n  if achou then return true; end if;\n  begin\n    execute 'select exists(select 1 from public.clientes where public.so_tel(tel) = $1 and coalesce(pedidos,0) > 0)'\n      into achou using t;\n  exception when others then achou := false;\n  end;\n  return coalesce(achou,false);\nend $$;\nrevoke all on function public.cliente_ja_comprou(text) from public;\n\n-- o cardápio confere o cupom JÁ sabendo quem é o cliente\ncreate or replace function public.conferir_cupom(p_codigo text, p_tel text default null)\nreturns jsonb\nlanguage plpgsql stable security definer set search_path = public as $$\ndeclare c record; t text := public.so_tel(p_tel); usou boolean;\nbegin\n  select * into c from public.cupoes where upper(codigo) = upper(trim(coalesce(p_codigo,''))) limit 1;\n  if not found then return jsonb_build_object('ok',false,'motivo','nao_existe'); end if;\n  if c.ativo is false then return jsonb_build_object('ok',false,'motivo','inativo'); end if;\n  if nullif(c.validade::text,'') is not null and nullif(c.validade::text,'')::date < (now() at time zone 'America/Sao_Paulo')::date\n    then return jsonb_build_object('ok',false,'motivo','vencido'); end if;\n  if c.usos_max is not null and coalesce(c.usos,0) >= c.usos_max\n    then return jsonb_build_object('ok',false,'motivo','esgotado'); end if;\n  if (c.primeira_compra or c.um_por_cliente) and t is null\n    then return jsonb_build_object('ok',false,'motivo','precisa_tel'); end if;\n  if c.primeira_compra and public.cliente_ja_comprou(t)\n    then return jsonb_build_object('ok',false,'motivo','ja_comprou'); end if;\n  if c.um_por_cliente then\n    select exists(select 1 from public.cupom_usos u\n                    left join public.pedidos_online p on p.id = u.pedido_id\n                   where u.codigo = c.codigo and u.tel = t\n                     and coalesce(p.status,'aceito') in ('novo','aceito')) into usou;\n    if usou then return jsonb_build_object('ok',false,'motivo','ja_usou'); end if;\n  end if;\n  return jsonb_build_object('ok',true,'codigo',c.codigo,'tipo',c.tipo,'valor',c.valor,'minimo',c.minimo,\n                            'validade',c.validade,'primeira_compra',c.primeira_compra,'um_por_cliente',c.um_por_cliente);\nend $$;\nrevoke all on function public.conferir_cupom(text,text) from public;\ngrant execute on function public.conferir_cupom(text,text) to anon, authenticated;\n\n-- registrar_pedido v6.7: confere o cupom de novo no servidor (não dá pra burlar\n-- pelo navegador), marca o uso por telefone e conta o uso uma vez só\ncreate or replace function public.registrar_pedido(p jsonb)\nreturns table(pedido_id uuid, numero_pedido bigint)\nlanguage plpgsql security definer set search_path = public as $$\ndeclare r record; v jsonb; t text;\nbegin\n  if p is null or jsonb_typeof(p->'itens') is distinct from 'array' or jsonb_array_length(p->'itens') = 0 then\n    raise exception 'pedido vazio';\n  end if;\n  if length(p::text) > 30000 then raise exception 'pedido grande demais'; end if;\n  if coalesce(p->>'envio','') <> '' then\n    select po.id, po.numero into r from public.pedidos_online po where po.dados->>'envio' = p->>'envio' limit 1;\n    if found then pedido_id := r.id; numero_pedido := r.numero; return next; return; end if;\n  end if;\n  t := public.so_tel(coalesce(nullif(p->'cliente'->>'telDigitos',''), p->'cliente'->>'tel'));\n  if coalesce(p->>'cupom','') <> '' then\n    begin v := public.conferir_cupom(p->>'cupom', t); exception when others then v := null; end;\n    if v is not null and not coalesce((v->>'ok')::boolean,false) then\n      p := jsonb_set(p, '{cupomRecusado}', to_jsonb(v->>'motivo'));\n    elsif v is not null then\n      p := jsonb_set(p, '{cupomContado}', 'true'::jsonb);\n    end if;\n  end if;\n  insert into public.pedidos_online (cliente_nome, cliente_tel, modo, total, dados)\n  values (left(p->'cliente'->>'nome',120), t, left(p->>'modo',20),\n          case when (p->>'total') ~ '^[0-9]+(\\.[0-9]+)?$' then (p->>'total')::numeric else null end, p)\n  returning id, numero into r;\n  if coalesce((p->>'cupomContado')::boolean,false) then\n    if t is not null then\n      insert into public.cupom_usos (codigo, tel, pedido_id) values (v->>'codigo', t, r.id)\n      on conflict (codigo, tel) do update set pedido_id = excluded.pedido_id, criado_em = now();\n    end if;\n    update public.cupoes set usos = coalesce(usos,0) + 1 where codigo = v->>'codigo';\n  end if;\n  pedido_id := r.id; numero_pedido := r.numero; return next;\nend $$;\nrevoke all on function public.registrar_pedido(jsonb) from public;\ngrant execute on function public.registrar_pedido(jsonb) to anon, authenticated;\n\n-- página de acompanhamento: só quem tem o link (o id do pedido, impossível de\n-- adivinhar) vê o andamento. Não mostra telefone nem endereço.\ncreate or replace function public.acompanhar_pedido(p_id uuid)\nreturns jsonb\nlanguage plpgsql stable security definer set search_path = public as $$\ndeclare r record; st text; dia text; etapa text;\nbegin\n  select * into r from public.pedidos_online where id = p_id;\n  if not found then return null; end if;\n  etapa := case r.status when 'novo' then 'recebido' when 'recusado' then 'recusado'\n                         when 'cancelado' then 'cancelado' else 'agendado' end;\n  if r.status = 'aceito' and r.encomenda_id is not null then\n    begin\n      execute 'select status, dados->>''entrega'' from public.encomendas where id = $1'\n        into st, dia using r.encomenda_id;\n    exception when others then st := null;\n    end;\n    if st in ('agendado','preparo','pronto','entregue') then etapa := st; end if;\n  end if;\n  return jsonb_build_object(\n    'numero', r.numero, 'etapa', etapa, 'criado_em', r.criado_em, 'atualizado_em', r.atualizado_em,\n    'modo', r.modo, 'total', r.total, 'nome', split_part(coalesce(r.cliente_nome,''),' ',1),\n    'entrega', dia, 'pagamento', r.dados->>'pagamentoNome', 'totalTxt', r.dados->>'totalTxt',\n    'itens', coalesce((select jsonb_agg(jsonb_build_object('qtd', i->'qtd', 'nome', i->>'nome',\n                        'montagem', i->'montagem', 'extras', i->'extras'))\n                         from jsonb_array_elements(r.dados->'itens') i), '[]'::jsonb));\nend $$;\nrevoke all on function public.acompanhar_pedido(uuid) from public;\ngrant execute on function public.acompanhar_pedido(uuid) to anon, authenticated;\n";
+var SQL_COMPLETO="-- ═══════════════════════════════════════════════════════════════════\n--  TudoBrow! · SQL da versão 6.7 — rode uma vez no Supabase (SQL Editor › New query › Run)\n--  Pode rodar de novo sem medo: tudo aqui é \"se não existir, cria\".\n-- ═══════════════════════════════════════════════════════════════════\n\n-- 1. FOTOS E BANNERS (bucket público \"cardapio\")\ninsert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)\nvalues ('cardapio','cardapio', true, 5242880, array['image/jpeg','image/png','image/webp'])\non conflict (id) do update set public = true;\ndrop policy if exists \"cardapio envio\"  on storage.objects;\ndrop policy if exists \"cardapio troca\"  on storage.objects;\ndrop policy if exists \"cardapio remove\" on storage.objects;\ncreate policy \"cardapio envio\"  on storage.objects for insert to authenticated with check (bucket_id = 'cardapio');\ncreate policy \"cardapio troca\"  on storage.objects for update to authenticated using (bucket_id = 'cardapio');\ncreate policy \"cardapio remove\" on storage.objects for delete to authenticated using (bucket_id = 'cardapio');\n\n-- 2. PEDIDOS DO CARDÁPIO (nenhum pedido se perde, cada um ganha número)\ncreate sequence if not exists public.pedidos_online_num start 1001;\ncreate table if not exists public.pedidos_online (\n  id            uuid primary key default gen_random_uuid(),\n  numero        bigint not null unique default nextval('public.pedidos_online_num'),\n  criado_em     timestamptz not null default now(),\n  atualizado_em timestamptz not null default now(),\n  status        text not null default 'novo' check (status in ('novo','aceito','recusado','cancelado')),\n  cliente_nome  text,\n  cliente_tel   text,\n  modo          text,\n  total         numeric(10,2),\n  encomenda_id  text,\n  dados         jsonb not null\n);\ncreate index if not exists pedidos_online_criado on public.pedidos_online (criado_em desc);\ncreate index if not exists pedidos_online_envio  on public.pedidos_online ((dados->>'envio'));\nalter table public.pedidos_online enable row level security;\n-- a equipe logada vê e atualiza; o público NÃO lê a tabela (dados de cliente)\ndrop policy if exists \"pedidos: equipe\" on public.pedidos_online;\ncreate policy \"pedidos: equipe\" on public.pedidos_online for all to authenticated using (true) with check (true);\n\n-- o cardápio (sem login) só consegue CRIAR pedido, por esta função\ncreate or replace function public.registrar_pedido(p jsonb)\nreturns table(pedido_id uuid, numero_pedido bigint)\nlanguage plpgsql security definer set search_path = public as $$\ndeclare r record;\nbegin\n  if p is null or jsonb_typeof(p->'itens') is distinct from 'array' or jsonb_array_length(p->'itens') = 0 then\n    raise exception 'pedido vazio';\n  end if;\n  if length(p::text) > 30000 then raise exception 'pedido grande demais'; end if;\n  -- o mesmo envio (reenvio automático) nunca vira dois pedidos\n  if coalesce(p->>'envio','') <> '' then\n    select po.id, po.numero into r from public.pedidos_online po where po.dados->>'envio' = p->>'envio' limit 1;\n    if found then pedido_id := r.id; numero_pedido := r.numero; return next; return; end if;\n  end if;\n  insert into public.pedidos_online (cliente_nome, cliente_tel, modo, total, dados)\n  -- V6.5: telefone guardado sempre só com dígitos (DDD + número), pra o mesmo\n  -- cliente nunca virar dois por causa de parênteses, espaço ou +55\n  values (left(p->'cliente'->>'nome',120),\n          nullif(right(regexp_replace(coalesce(nullif(p->'cliente'->>'telDigitos',''), p->'cliente'->>'tel',''),'\\D','','g'),11),''),\n          left(p->>'modo',20),\n          case when (p->>'total') ~ '^[0-9]+(\\.[0-9]+)?$' then (p->>'total')::numeric else null end, p)\n  returning id, numero into r;\n  pedido_id := r.id; numero_pedido := r.numero; return next;\nend $$;\nrevoke all on function public.registrar_pedido(jsonb) from public;\ngrant execute on function public.registrar_pedido(jsonb) to anon, authenticated;\n\n-- V6.5: padroniza os telefones dos pedidos que já estavam gravados\nupdate public.pedidos_online\n   set cliente_tel = nullif(right(regexp_replace(cliente_tel,'\\D','','g'),11),'')\n where cliente_tel ~ '\\D';\n\n-- pedido novo chega na hora no ERP (tempo real)\ndo $$ begin\n  alter publication supabase_realtime add table public.pedidos_online;\nexception when others then null; end $$;\n\n-- 3. EQUIPE E ACESSOS (quem é gerente e quem é vendedor)\ncreate table if not exists public.equipe (\n  user_id   uuid primary key references auth.users(id) on delete cascade,\n  email     text,\n  nome      text,\n  papel     text not null default 'vendedor' check (papel in ('gerente','vendedor')),\n  ativo     boolean not null default true,\n  criado_em timestamptz not null default now()\n);\nalter table public.equipe enable row level security;\ndrop policy if exists \"equipe: cada um lê o seu\" on public.equipe;\ncreate policy \"equipe: cada um lê o seu\" on public.equipe for select to authenticated using (user_id = auth.uid());\n"+SQL_MEDICAO+SQL_CLIENTES;
 /* um lugar só para o SQL: fotos, pedidos e equipe */
 function modalSqlCompleto(){
-  abrir('<h2>SQL da versão 6.5</h2>'+
+  abrir('<h2>SQL da versão 6.7</h2>'+
     '<p class="dica">Rode uma vez no Supabase: <b>SQL Editor › New query</b>, cole o texto e toque em <b>Run</b>. '+
     'Pode rodar de novo sem medo: tudo aqui é “se não existir, cria”. Ativa fotos e banners, o registro dos pedidos do cardápio e a equipe.</p>'+
     '<pre class="sqlCaixa">'+esc(SQL_COMPLETO)+'</pre>'+
@@ -3624,6 +3713,98 @@ function tarefaInicio(ic,titulo,texto,botao,cls){
   return '<div class="iniTarefa'+(cls?' '+cls:'')+'"><span class="iniIc" aria-hidden="true">'+ic+'</span>'+
     '<div class="cresce"><b>'+titulo+'</b><small>'+texto+'</small></div>'+(botao||'')+'</div>';
 }
+/*═══ V6.7 · PERÍODO DAS VENDAS NA TELA INÍCIO ═══
+  Antes só existia "últimos 7 dias". Agora dá para escolher 7 dias, 30 dias,
+  este mês, mês passado ou um intervalo qualquer, e comparar com o período
+  anterior do mesmo tamanho. O gráfico mostra por dia (até 45 dias) ou por
+  semana (acima disso). A escolha fica lembrada neste aparelho.            */
+var INI_PER=(function(){ try{ return JSON.parse(lsGet('tb.iniPer')||'null')||{p:'7'}; }catch(e){ return {p:'7'}; } })();
+var PERIODOS_INI=[['7','7 dias'],['30','30 dias'],['mes','Este mês'],['mesant','Mês passado'],['custom','Escolher datas']];
+function isoDe(d){ return new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10); }
+function somaDias(iso,n){ var d=new Date(iso+'T12:00'); d.setDate(d.getDate()+n); return isoDe(d); }
+function difDias(a,b){ return Math.round((new Date(b+'T12:00')-new Date(a+'T12:00'))/864e5); }
+function faixaInicio(){
+  var hj=hoje(), de, ate=hj, q=INI_PER.p;
+  if(q==='30') de=somaDias(hj,-29);
+  else if(q==='mes') de=hj.slice(0,8)+'01';
+  else if(q==='mesant'){ var d=new Date(hj.slice(0,8)+'01T12:00'); d.setDate(0); ate=isoDe(d); de=ate.slice(0,8)+'01'; }
+  else if(q==='custom' && /^\d{4}-\d{2}-\d{2}$/.test(INI_PER.de||'') && /^\d{4}-\d{2}-\d{2}$/.test(INI_PER.ate||'')){
+    de=INI_PER.de; ate=INI_PER.ate; if(de>ate){ var t=de; de=ate; ate=t; }
+    if(difDias(de,ate)>366) de=somaDias(ate,-366);
+  }
+  else de=somaDias(hj,-6);
+  return {de:de, ate:ate, n:difDias(de,ate)+1};
+}
+function resumoPeriodo(de,ate){
+  var dias=[], r={fat:0,pedidos:0,un:0}, prods={};
+  for(var d=de; d<=ate; d=somaDias(d,1)){
+    var v=resumoDia(d); dias.push({dia:d, v:v}); r.fat+=v.fat; r.pedidos+=v.pedidos; r.un+=v.un;
+    vendasDoDia(d).forEach(function(vd){ (vd.itens||[]).forEach(function(it){
+      var k=it.cod||it.nome; if(!k) return;
+      var x=prods[k]=prods[k]||{nome:(prodDe(it.cod)?nomeProd(it.cod):(it.nome||it.cod)),un:0,fat:0};
+      x.un+=pnum(it.qtd); x.fat+=pnum(it.qtd)*pnum(it.preco); }); });
+  }
+  r.ticket=r.pedidos?r.fat/r.pedidos:0; r.dias=dias;
+  r.top=Object.keys(prods).map(function(k){ return prods[k]; }).sort(function(a,b){ return b.fat-a.fat||b.un-a.un; }).slice(0,5);
+  return r;
+}
+function blocoPeriodoInicio(){
+  var F=faixaInicio(), R=resumoPeriodo(F.de,F.ate);
+  var A=resumoPeriodo(somaDias(F.de,-F.n), somaDias(F.de,-1));
+  function cmp(a,b){ if(!(b>0)) return '<small class="fraco">sem base de comparação</small>';
+    var d=(a-b)/b; return '<small class="'+(d>=0?'verde':'vermelho')+'">'+(d>=0?'▲ ':'▼ ')+pct(Math.abs(d))+' vs período anterior</small>'; }
+  var chips='<div class="chips iniPer">'+PERIODOS_INI.map(function(x){
+    return '<button class="chip'+(INI_PER.p===x[0]?' on':'')+'" data-iniper="'+x[0]+'">'+x[1]+'</button>'; }).join('')+'</div>';
+  var datas = INI_PER.p==='custom'
+    ? '<div class="iniDatas"><label class="f"><span>De</span><input type="date" id="iniDe" value="'+esc(F.de)+'" max="'+hoje()+'"></label>'+
+      '<label class="f"><span>Até</span><input type="date" id="iniAte" value="'+esc(F.ate)+'" max="'+hoje()+'"></label></div>' : '';
+  var titulo=dataBR(F.de)+(F.de.slice(0,4)!==F.ate.slice(0,4)?'/'+F.de.slice(0,4):'')+' a '+dataBR(F.ate)+'/'+F.ate.slice(0,4)+
+    ' · '+F.n+(F.n===1?' dia':' dias');
+  /* gráfico: por dia até 45 dias; por semana acima disso */
+  var serie=R.dias, porSemana=R.dias.length>45;
+  if(porSemana){ serie=[]; for(var i=0;i<R.dias.length;i+=7){ var bl=R.dias.slice(i,i+7);
+    serie.push({dia:bl[0].dia, ate:bl[bl.length-1].dia, v:{fat:bl.reduce(function(s,x){ return s+x.v.fat; },0),
+      pedidos:bl.reduce(function(s,x){ return s+x.v.pedidos; },0)}}); } }
+  var maxf=Math.max.apply(null,[1].concat(serie.map(function(x){ return x.v.fat; })));
+  var passo=Math.ceil(serie.length/10), hj=hoje();
+  var melhor=R.dias.slice().sort(function(a,b){ return b.v.fat-a.v.fat; })[0];
+  var grafico='<div class="iniSemana'+(serie.length>14?' denso':'')+'">'+serie.map(function(x,i){
+    var d=new Date(x.dia+'T12:00'), rot=serie.length<=8 ? DIAS_CURTOS[d.getDay()] : (i%passo===0||i===serie.length-1 ? dataBR(x.dia) : '');
+    return '<div class="iniBarra'+(x.dia===hj?' hoje':'')+'" title="'+(x.ate?dataBR(x.dia)+' a '+dataBR(x.ate):dataBR(x.dia))+': '+
+      money(x.v.fat)+' em '+x.v.pedidos+' venda(s)"><i style="height:'+Math.max(3,x.v.fat/maxf*100).toFixed(0)+'%"></i>'+
+      '<span>'+rot+'</span></div>'; }).join('')+'</div>'+
+    (porSemana?'<p class="mini fraco" style="margin:6px 0 0">Cada barra é uma semana.</p>':'');
+  var top=R.top.length ? '<div class="lista" style="margin-top:12px">'+R.top.map(function(x,i){
+      return '<div><div style="width:22px;text-align:center" class="b fraco">'+(i+1)+'</div><div class="cresce peq corta">'+esc(x.nome)+'</div>'+
+        '<div class="mini fraco" style="min-width:52px;text-align:right">'+num(x.un,0)+' un</div>'+
+        '<div class="num peq b" style="min-width:84px;text-align:right">'+money(x.fat)+'</div></div>'; }).join('')+'</div>' : '';
+  return '<h3>Vendas no período</h3>'+chips+datas+
+    '<div class="card"><div class="mini fraco" style="margin-bottom:10px">'+titulo+'</div>'+
+    '<div class="iniHoje">'+
+      '<div class="iniKpi destaque"><span>Faturamento</span><b class="num">'+money(R.fat)+'</b>'+cmp(R.fat,A.fat)+'</div>'+
+      '<div class="iniKpi"><span>Vendas</span><b class="num">'+R.pedidos+'</b>'+cmp(R.pedidos,A.pedidos)+'</div>'+
+      '<div class="iniKpi"><span>Ticket médio</span><b class="num">'+money(R.ticket)+'</b>'+cmp(R.ticket,A.ticket)+'</div>'+
+      '<div class="iniKpi"><span>Itens vendidos</span><b class="num">'+num(R.un,0)+'</b>'+
+        '<small>'+(melhor&&melhor.v.fat>0?'melhor dia: '+dataBR(melhor.dia)+' ('+money(melhor.v.fat)+')':'nenhuma venda')+'</small></div>'+
+    '</div>'+grafico+
+    (top?'<h3 style="margin:14px 0 0">Mais vendidos no período</h3>'+top:'')+
+  '</div>';
+}
+function mudarPeriodoInicio(p,de,ate){
+  if(p) INI_PER.p=p;
+  if(p==='custom' && !INI_PER.de){ var F=faixaInicio(); INI_PER.de=somaDias(hoje(),-29); INI_PER.ate=hoje(); }
+  if(de!==undefined) INI_PER.de=de;
+  if(ate!==undefined) INI_PER.ate=ate;
+  lsSet('tb.iniPer',JSON.stringify(INI_PER)); redesenharMantendo();
+}
+document.addEventListener('click',function(ev){
+  var b=ev.target.closest && ev.target.closest('[data-iniper]'); if(b) mudarPeriodoInicio(b.getAttribute('data-iniper'));
+});
+document.addEventListener('change',function(ev){
+  var t=ev.target; if(!t) return;
+  if(t.id==='iniDe') mudarPeriodoInicio(null,t.value);
+  if(t.id==='iniAte') mudarPeriodoInicio(null,undefined,t.value);
+});
 T.inicio=function(){
   var hj=hoje(), h=resumoDia(hj), o=resumoDia(diaISO(1));
   var s=statusLoja(), R=raioX(MES);
@@ -3682,7 +3863,7 @@ T.inicio=function(){
       '<small>'+(o.fat>0?(h.fat>=o.fat?'▲ ':'▼ ')+pct(Math.abs(h.fat-o.fat)/o.fat)+' vs ontem':'ontem não houve venda')+'</small></div>'+
     '<div class="iniKpi"><span>Vendas hoje</span><b class="num">'+h.pedidos+'</b><small>'+num(h.un,0)+' item(ns)</small></div>'+
     '<div class="iniKpi"><span>Ticket de hoje</span><b class="num">'+money(h.ticket)+'</b><small>por venda</small></div>'+
-    '<div class="iniKpi"><span>Últimos 7 dias</span><b class="num">'+money(seteFat)+'</b><small>'+setePedidos+' venda(s)</small></div>'+
+
     (podeVer('raiox')?'<div class="iniKpi"><span>Lucro do mês</span><b class="num '+(R.lucro>=0?'verde':'vermelho')+'">'+money(R.lucro)+'</b>'+
       '<small>'+(R.pe?(R.fat>=R.pe?'ponto de equilíbrio passado 🎉':'faltam '+money(R.pe-R.fat)+' pro equilíbrio'):'—')+'</small></div>':'')+
   '</div>';
@@ -3693,7 +3874,7 @@ T.inicio=function(){
     .map(function(a){ return '<button class="iniAtalho" data-ir="'+a[0]+'"><span>'+a[1]+'</span>'+a[2]+'</button>'; }).join('')+'</div>';
   return cabecalho+numerosHoje+
     '<h3>Precisa de você</h3><div class="iniTarefas">'+tarefas+'</div>'+
-    '<h3>Últimos 7 dias</h3><div class="card">'+semana+'</div>'+atalhos;
+    blocoPeriodoInicio()+atalhos;
 };
 
 /*═════════════════════ V6.0 · DESEMPENHO DO CARDÁPIO ═════════════════════
@@ -3934,7 +4115,12 @@ T.clientes=function(){
       '<button class="btn suave p" data-cli-edit="'+c.id+'">abrir</button></div>'; }).join('')
     || semNada('Nenhum cliente cadastrado.');
 
-  return alerta+
+  var rep=gruposRepetidos(), nrep=rep.reduce(function(s,x){ return s+x.length; },0);
+  var repetidos = rep.length ? '<div class="aviso laranja"><span class="ico">🧩</span><div><b>'+nrep+' cadastros</b> são a mesma pessoa '+
+      '(mesmo WhatsApp): '+rep.slice(0,3).map(function(g){ return esc(g.map(function(c){ return c.nome; }).join(' = ')); }).join(' · ')+
+      (rep.length>3?' e mais '+(rep.length-3):'')+
+      '<br><button class="btn p" data-cli-juntar="1" style="margin-top:8px">Juntar repetidos</button></div></div>' : '';
+  return alerta+repetidos+
     '<button class="btn" data-cli-novo="1">+ Novo cliente</button>'+htmlCrm(perfis)+
     '<h3>Quem mais compra</h3><div class="card"><div class="lista">'+ranking+'</div></div>'+
     '<h3>Todo mundo ('+lista.length+')</h3><div class="card"><div class="lista">'+todos+'</div></div>';
@@ -6642,6 +6828,7 @@ function saboresBoxPadrao(b){
 /* o bloco que vai pro cardápio: só sabores que estão mesmo publicados */
 function boxPublico(produtos){
   var b=cfgCard().box||{};
+  if(b.ativo) b=cfgBoxErp();          /* V6.7: migra (5x5 + soma) mesmo sem abrir a tela do Box */
   if(!b.ativo || !b.cod) return {ativo:false};
   var vivos={}; (produtos||[]).forEach(function(p){ vivos[p.cod]=1; });
   var sab=(b.sabores||[]).filter(function(x){ return vivos[x.cod]; })
@@ -6870,6 +7057,8 @@ function lojaSecaoCupons(){
         '<div class="cresce"><div class="cupCod">'+esc(c.codigo)+'</div>'+
         '<div class="mini">'+esc(textoCupom(c))+(pnum(c.minimo)?' · pedidos acima de '+money(pnum(c.minimo)):'')+
           (c.validade?' · até '+dataBR(c.validade)+'/'+String(c.validade).slice(0,4):'')+'</div>'+
+        ((c.primeira_compra||c.um_por_cliente)?'<div class="mini">'+(c.primeira_compra?'<span class="tag azul">só 1ª compra</span> ':'')+
+          (c.um_por_cliente?'<span class="tag azul">1 por cliente</span>':'')+'</div>':'')+
         '<div class="mini fraco">'+pnum(c.usos)+(c.usos_max!=null?' de '+pnum(c.usos_max):'')+' usos'+
           (venc?' · <span class="vermelho">vencido</span>':'')+(esgot?' · <span class="vermelho">esgotado</span>':'')+'</div></div>'+
         '<input type="checkbox" class="chave" role="switch" id="'+id+'" data-cupomativo="'+esc(c.codigo)+'"'+
@@ -6885,7 +7074,11 @@ function lojaSecaoCupons(){
     '<h3>Pop-up de boas-vindas</h3><div class="cfgLista">'+
       campoCard('boasVindas.ativo','Mostrar cupom de boas-vindas',{t:'chk',dica:'Aparece 2 segundos depois que a pessoa abre o cardápio pela primeira vez.'})+
       (bv.ativo?'<div class="subCampos">'+campoCard('boasVindas.codigo','Código mostrado no pop-up',{ph:'BEMVINDO10',
-        dica:'Crie esse mesmo código na lista acima, senão o cliente vê um cupom que não funciona.'})+'</div>':'')+
+        dica:'Crie esse mesmo código na lista acima, senão o cliente vê um cupom que não funciona.'})+
+        (function(){ var cb=cupomDe(String(bv.codigo||'').toUpperCase());
+          return cb && !cb.primeira_compra ? '<div class="aviso laranja" style="margin:8px 0 0"><span class="ico">🎟️</span><div>O cupom <b>'+esc(cb.codigo)+
+            '</b> do pop-up ainda não está marcado como <b>só na primeira compra</b>: qualquer pessoa pode usar de novo. '+
+            '<button class="linkzinho" data-cupom="ed:'+esc(cb.codigo)+'" style="width:auto;padding:0;display:inline">Ajustar</button></div></div>' : ''; })()+'</div>':'')+
     '</div>';
 }
 function cupomDe(cod){ return (CUPONS.lista||[]).filter(function(c){ return c.codigo===cod; })[0]; }
@@ -6897,7 +7090,12 @@ function modalCupom(cod){
     {k:'valor',rot:'Valor (em % ou R$)',val:c?pnum(c.valor):10,dec:2},
     {k:'minimo',rot:'Pedido mínimo (R$)',val:c?pnum(c.minimo):0,dec:2},
     {k:'validade',rot:'Vale até (opcional)',tipo:'data',val:c?c.validade||'':''},
-    {k:'usos_max',rot:'Limite de usos (0 = sem limite)',val:c&&c.usos_max!=null?pnum(c.usos_max):0,dec:0},
+    {k:'usos_max',rot:'Limite de usos no total (0 = sem limite)',val:c&&c.usos_max!=null?pnum(c.usos_max):0,dec:0},
+    /* V6.7 · travas por cliente (o servidor confere pelo WhatsApp) */
+    {k:'primeira_compra',rot:'Só na primeira compra',tipo:'toggle',val:c?!!c.primeira_compra:false,
+      dica:'Quem já comprou (pelo cardápio ou no balcão, com o mesmo WhatsApp) não consegue usar.'},
+    {k:'um_por_cliente',rot:'Uma vez por cliente',tipo:'toggle',val:c?!!c.um_por_cliente:false,
+      dica:'Cada WhatsApp usa este cupom uma vez só. Pedido recusado libera de novo.'},
     {k:'ativo',rot:'Cupom ativo',tipo:'toggle',val:c?c.ativo!==false:true}];
   abrir('<h2>'+(c?'Editar cupom':'Novo cupom')+'</h2>'+campos(fs)+
     '<div class="f2" style="margin-top:4px"><button class="btn suave" data-m="fechar">Cancelar</button>'+
@@ -6912,14 +7110,17 @@ function modalCupom(cod){
       if(!zonasOnline()) return toast('Sem internet: não dá pra salvar cupons agora');
       var linha={codigo:codigo, tipo:o.tipo, valor:o.tipo==='frete'?0:Math.round(o.valor*100)/100,
         minimo:Math.round(o.minimo*100)/100, validade:o.validade||null,
-        usos_max:o.usos_max>0?Math.round(o.usos_max):null, ativo:!!o.ativo};
+        usos_max:o.usos_max>0?Math.round(o.usos_max):null, ativo:!!o.ativo,
+        primeira_compra:!!o.primeira_compra, um_por_cliente:!!o.um_por_cliente};
       var q=supabaseClient.from('cupoes');
       var pr = c ? q.update(linha).eq('codigo',c.codigo).select() : q.insert(Object.assign({usos:0},linha)).select();
       return pr.then(function(r){
         if(r.error) throw r.error;
         return carregarCupons();
       }).then(function(){ fechar(); redesenharMantendo(); toast(c?'Cupom salvo':'Cupom criado 🎟️'); })
-        .catch(function(e){ toast(erroCupons(e)); });
+        .catch(function(e){
+          if(/primeira_compra|um_por_cliente/.test(String((e&&e.message)||e))) return toast('Falta rodar o SQL da versão 6.7 para as travas por cliente');
+          toast(erroCupons(e)); });
     });
 }
 function excluirCupom(cod){
@@ -7105,7 +7306,9 @@ function modalVitrine(tipo,cod){
   if(tipo!=='prod') return modalFotoCatalogo(tipo,cod);
   var x=itemCadastro(tipo,cod); if(!x) return;
   var r=calc(x), FU=novoFU(x.foto);
-  var fs=[{k:'preco',rot:'Preço de venda (R$)',val:pnum(x.preco),dec:2},
+  /* V6.7: o nome não tinha campo aqui — só numa tela escondida em Cadastros */
+  var fs=[{k:'nome',rot:'Nome do produto',tipo:'texto',val:x.nome||'',dica:'Muda no cardápio, no ERP, na comanda e nos relatórios. Vendas antigas mantêm o nome da época.'},
+    {k:'preco',rot:'Preço de venda (R$)',val:pnum(x.preco),dec:2},
     {k:'precoDe',rot:'Preço antes, riscado (promoção)',val:pnum(x.precoDe),dec:2,dica:'0 = sem promoção'},
     {k:'desc',rot:'Descrição no cardápio',tipo:'texto',val:x.desc||'',dica:'Ex.: massa molhadinha e recheio cremoso'},
     {k:'destaque',rot:'Destacar no topo do cardápio',tipo:'toggle',val:!!x.destaque}];
@@ -7127,7 +7330,12 @@ function modalVitrine(tipo,cod){
       if(a!=='ok') return;
       if(FU.enviando) return toast('Espere a foto terminar de subir');
       var o=lerCampos(fs);
+      var nome=String(o.nome||'').replace(/\s+/g,' ').trim().slice(0,80);
+      if(!nome) return toast('O produto precisa de um nome');
+      if(D.prods.some(function(z){ return z.cod!==x.cod && String(z.nome||'').trim().toLowerCase()===nome.toLowerCase(); }))
+        return toast('Já existe outro produto com esse nome');
       if(o.preco<0) return toast('O preço não pode ser negativo');
+      x.nome=nome;
       x.preco=Math.round(o.preco*100)/100;
       if(o.precoDe>x.preco) x.precoDe=Math.round(o.precoDe*100)/100; else delete x.precoDe;
       x.desc=String(o.desc||'').trim(); x.destaque=!!o.destaque;
@@ -7816,6 +8024,7 @@ function textoComandaPedido(p){
   L.push(regua('-'));
   if(pnum(d.subtotal)) L.push(doisLados('Subtotal', vl(d.subtotal)));
   if(pnum(d.desconto)) L.push(doisLados('Desconto'+(d.cupom?' '+d.cupom:''), '-'+vl(d.desconto)));
+  if(d.cupom && d.cupomRecusado) linha('!! CUPOM NAO VALE: '+semAcento(MOTIVO_CUPOM[d.cupomRecusado]||d.cupomRecusado));
   if(d.modo==='delivery') L.push(doisLados('Entrega', pnum(d.frete)>0 ? vl(d.frete)
     : String(en.freteRotulo||'Gratis').replace(/^R\$\s?/,'').slice(0,18)));
   L.push(regua('='));
@@ -8582,6 +8791,32 @@ function pulsoDeRede(){
 }
 window.addEventListener('online', pulsoDeRede);
 setInterval(pulsoDeRede, 20000);
+/*═══ V6.7 · VERSÃO NOVA PUBLICADA ═══
+  Uma aba do ERP aberta há dias (no tablet do balcão, por exemplo) continua
+  rodando o código antigo mesmo depois de você subir a versão nova no GitHub —
+  e continua publicando o cardápio no formato antigo. Foi assim que o box
+  apareceu com R$ 6,00. Agora o ERP confere a cada 5 minutos (e sempre que
+  você volta para a aba) se existe versão nova e mostra o botão de atualizar. */
+var VERSAO_ERP='6.7';
+function conferirVersaoErp(){
+  if(!/^https?:$/.test(location.protocol) || !window.fetch) return;
+  fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){ return r.ok?r.text():''; }).then(function(t){
+    var m=/var VERSAO_ERP='([^']+)'/.exec(t||'');
+    if(m && m[1]!==VERSAO_ERP) mostrarVersaoNova(m[1]);
+  }).catch(function(){});
+}
+function mostrarVersaoNova(v){
+  if(document.getElementById('versaoNova')) return;
+  var d=document.createElement('div'); d.id='versaoNova'; d.setAttribute('role','alert');
+  d.innerHTML='<span>🆕 Saiu a versão '+esc(v)+' do ERP.</span><button type="button">Atualizar agora</button>';
+  d.querySelector('button').onclick=function(){
+    Promise.resolve(typeof drenarFila==='function'?drenarFila():null).catch(function(){}).then(function(){ location.reload(); });
+  };
+  document.body.appendChild(d);
+}
+setInterval(conferirVersaoErp, 5*60*1000);
+document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') conferirVersaoErp(); });
+setTimeout(conferirVersaoErp, 20000);
 /* atalho para testes automatizados */
 window.TB={D:function(){return D;},desenhar:desenhar,ir:ir,calc:calc,T:T,pnum:pnum,consumo:consumo,
   catalogo:catalogo,custoInsumo:custoInsumo,raioX:raioX,livro:livro,lancarVenda:lancarVenda,

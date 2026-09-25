@@ -436,6 +436,51 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--laranja);ba
   transition:opacity .22s, transform .28s var(--mola);
 }
 #avisoRapido.on{opacity:1;transform:translate(-50%,0)}
+#avisoRapido.on.comBotao{pointer-events:auto}
+/* V6.7 · acompanhar o pedido */
+#acomp{position:fixed;inset:0;z-index:120;background:var(--creme);overflow-y:auto;display:none;-webkit-overflow-scrolling:touch}
+#acomp.on{display:block}
+.acPagina{max-width:560px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top,0px)) 16px calc(28px + env(safe-area-inset-bottom,0px))}
+.acTopo{display:flex;align-items:center;gap:10px;margin-bottom:14px;font-family:var(--titulo)}
+.acLogo{width:34px;height:34px;border-radius:50%;object-fit:cover}
+.acCaixa{background:#fff;border-radius:var(--r-g);box-shadow:var(--sombra-m);padding:20px 18px}
+.acCaixa h2{margin:0 0 4px;font-family:var(--titulo);font-size:24px}
+.acOi{margin:0;opacity:.7;font-size:14px}
+.acAgora{margin:2px 0 14px;font-family:var(--titulo);font-weight:600;font-size:17px;color:var(--laranja-esc)}
+.acAgenda{margin:-6px 0 14px;font-size:14px}
+.acPassos{list-style:none;margin:0 0 18px;padding:0;position:relative}
+.acPassos li{display:flex;gap:12px;align-items:flex-start;padding:0 0 16px;position:relative;opacity:.45}
+.acPassos li:not(:last-child)::before{content:"";position:absolute;left:13px;top:28px;bottom:2px;width:2px;background:rgba(89,45,23,.15)}
+.acPassos li.feito,.acPassos li.agora{opacity:1}
+.acPassos li.feito::before{background:var(--laranja)}
+.acPassos b{display:block;font-size:15px;margin-top:4px}
+.acPassos small{display:block;font-size:13px;opacity:.75;margin-top:2px}
+.acBola{flex:none;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;
+  background:rgba(89,45,23,.1);color:var(--marrom)}
+.acPassos li.feito .acBola{background:var(--laranja);color:#fff}
+.acPassos li.agora .acBola{background:#fff;color:var(--laranja);box-shadow:0 0 0 2px var(--laranja);animation:acPulso 1.8s ease-in-out infinite}
+@keyframes acPulso{0%,100%{box-shadow:0 0 0 2px var(--laranja)}50%{box-shadow:0 0 0 6px rgba(249,69,27,.18)}}
+@media(prefers-reduced-motion:reduce){ .acPassos li.agora .acBola{animation:none} }
+.acRuim{background:#fdecea;border-radius:var(--r-p);padding:12px 14px;margin:6px 0 16px}
+.acRuim b{display:block} .acRuim small{display:block;margin-top:2px;opacity:.8}
+.acResumo{border-top:1px dashed rgba(89,45,23,.18);padding-top:4px;margin-bottom:16px}
+.acItem{padding:6px 0;font-size:14.5px}
+.acItem small{display:block;font-size:12.5px;opacity:.7}
+.acTotal{display:flex;justify-content:space-between;align-items:baseline;padding-top:8px;margin-top:4px;border-top:1px solid rgba(89,45,23,.1)}
+.acTotal b{font-family:var(--titulo);font-size:19px;color:var(--laranja)}
+.acAtual{text-align:center;font-size:12px;opacity:.6;margin:14px 0 0}
+#meuPedido{display:flex;align-items:center;gap:10px;width:100%;margin:4px 0 14px;padding:12px 14px;border:0;cursor:pointer;
+  border-radius:var(--r-p);background:#fff4ea;color:var(--marrom);font:inherit;font-size:14px;text-align:left;box-shadow:var(--sombra)}
+#meuPedido .cresce{flex:1}
+#meuPedido b{font-family:var(--titulo)}
+.linkDesfazer{background:none;border:0;color:#ffd7b8;font:inherit;font-weight:700;text-decoration:underline;cursor:pointer;margin-left:8px;padding:4px}
+/* V6.7 · esvaziar sacola */
+.sacAcoes{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.sacAcoes .linkMais{flex:1 1 auto}
+.linkEsvaziar{background:none;border:0;color:var(--marrom);opacity:.65;font:inherit;font-size:13px;font-weight:600;cursor:pointer;padding:10px 4px;text-decoration:underline}
+.linkEsvaziar.mini{font-size:12px;padding:2px 4px;margin-left:auto}
+.linkEsvaziar.confirmar{color:var(--vermelho,#c0301a);opacity:1}
+@media(hover:hover){ .linkEsvaziar:hover{opacity:1} }
 
 /*───────────── RESUMO ─────────────*/
 .item{display:flex;gap:11px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--fino)}
@@ -581,7 +626,7 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--laranja);ba
 }
 .psCaixa{background:var(--creme);border-radius:var(--r-g);box-shadow:var(--sombra-m);padding:16px;max-height:calc(100vh - 32px);overflow-y:auto}
 .psCaixa .cepBtn{margin:0 0 12px}
-.psCab{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+.psCab{display:flex;justify-content:flex-start;gap:8px;align-items:baseline;margin-bottom:6px}
 .psCab b{font-family:var(--titulo);font-size:18px;color:var(--marrom)}
 .psCab span{font-size:12.5px;color:var(--fraco)}
 .psItem{display:flex;align-items:center;gap:9px;padding:10px 0;border-bottom:1px solid var(--fino)}
@@ -875,6 +920,14 @@ footer a:focus-visible,footer button:focus-visible{outline:2px solid #ff7a4d;out
 .boxNota{font-size:12.5px;margin:8px 0 0;opacity:.8}
 .boxTitG{font-weight:500;text-transform:none;letter-spacing:0;opacity:.7;margin-left:4px}
 .boxResumo{display:flex;flex-wrap:wrap;gap:6px}
+/* V6.7 · tamanhos um embaixo do outro */
+.boxDica{font-size:13px;margin:10px 0 0;opacity:.8}
+.boxGrupo{margin-top:16px}
+.boxGrupoCab{position:relative;display:flex;flex-direction:column;gap:1px;padding:10px 44px 8px 2px;border-bottom:2px solid var(--laranja)}
+.boxGrupoCab b{font-family:var(--titulo);font-size:17px}
+.boxGrupoCab small{font-size:12.5px;opacity:.7}
+.boxGrupoCab .boxConta{top:12px;right:4px}
+.boxGrupo.bloqueado .boxSabor{opacity:.45}
 .boxChip{display:inline-flex;align-items:center;gap:5px;background:var(--creme2);border-radius:20px;padding:5px 6px 5px 11px;font-size:13px}
 .boxChip i{font-style:normal;font-size:11px;opacity:.65}
 .boxChip b{font-size:12px;color:var(--laranja)}
@@ -1127,9 +1180,11 @@ function avisar(titulo,texto){
     '" target="_blank" rel="noopener">Chamar no WhatsApp</a></div>';
 }
 
-function avisoRapido(txt,ms){
+function avisoRapido(txt,ms,html){
   var el=$('#avisoRapido'); if(!el) return;
-  el.textContent=txt; el.classList.add('on');
+  if(html) el.innerHTML=txt; else el.textContent=txt;
+  el.classList.toggle('comBotao',!!html);
+  el.classList.add('on');
   clearTimeout(avisoRapido._t);
   avisoRapido._t=setTimeout(function(){ el.classList.remove('on'); }, ms||3200);
 }
@@ -1593,7 +1648,11 @@ function extrasVisiveis(){ return EXTRAS.filter(function(e){ return e.nome && e.
   (Cardápios publicados por um ERP antigo continuam no modelo "tamanho +
   premium" até o ERP novo publicar — boxSoma() decide.)                     */
 function cfgBox(){ return CARD.box||{}; }
-function boxSoma(){ var b=cfgBox(); return b.modoPreco==='soma' || !(b.tabela||[]).length; }
+/* V6.7: o box é SEMPRE a soma dos avulsos. Antes, se o cardápio recebesse a
+   configuração de um ERP antigo (uma aba velha aberta num tablet, por exemplo),
+   ele voltava ao modelo "tabela por tamanho" — foi isso que gerou o box de
+   R$ 6,00. Agora o preço sai só do preço avulso de cada brownie, venha o que vier. */
+function boxSoma(){ return true; }
 function ehBox(cod){
   var b=cfgBox();
   return !!(b.ativo && b.cod && b.cod===cod && saboresBox().length);
@@ -1607,7 +1666,7 @@ function saborCurto(nome){ var i=String(nome||'').lastIndexOf(' — '); return i
 function tituloGrupo(lista){ var n=String(lista[0].nome||''), i=n.lastIndexOf(' — '); return i>0 ? n.slice(0,i) : lista[0].grupo; }
 /* sabores que a pessoa pode escolher: só o que existe e tem preço */
 function saboresBox(){
-  var b=cfgBox(), soma=b.modoPreco==='soma' || !(b.tabela||[]).length;
+  var b=cfgBox(), soma=true;
   return (b.sabores||[]).map(function(s){
     var p=prodDe(s.cod);
     if(!p || (soma && !(p.preco>0))) return null;
@@ -1645,11 +1704,14 @@ function precoMinimoBox(){
 }
 /* texto curto da composição: "2× Café (3x5), 1× Paçoca (5x5)" */
 function resumoBox(mont){
-  var grupos={}; (mont||[]).forEach(function(m){ var p=prodDe(m.cod); grupos[p?grupoDoProduto(p):'']=1; });
+  /* o tamanho sai do próprio nome gravado, então funciona mesmo sem o catálogo
+     carregado (página de acompanhamento aberta direto pelo link) */
+  function g(m){ return grupoDoProduto(prodDe(m.cod)||{nome:m.nome||''}); }
+  var grupos={}; (mont||[]).forEach(function(m){ grupos[g(m)]=1; });
   var varios=Object.keys(grupos).length>1;
   return (mont||[]).map(function(m){
-    var p=prodDe(m.cod), g=p?grupoDoProduto(p):'';
-    return m.qtd+'× '+saborCurto(m.nome)+(varios&&g?' ('+g+')':'');
+    var gg=g(m);
+    return m.qtd+'× '+saborCurto(m.nome)+(varios&&gg?' ('+gg+')':'');
   }).join(', ');
 }
 /* tamanho travado quando o ERP não deixa misturar */
@@ -1667,28 +1729,17 @@ function abrirBox(cod){
   pintarBox();
 }
 function pintarBox(){
-  var p=prodDe(selBox.cod), b=cfgBox(), lista=saboresBox(), soma=boxSoma();
+  var p=prodDe(selBox.cod), b=cfgBox(), lista=saboresBox();
   var lim=Math.max(1,n2(b.limite)||6), min=Math.max(1,Math.min(lim,n2(b.minimo)||lim));
   var n=totalBox(selBox.esc), falta=min-n, cheio=n>=lim, trava=grupoTravado();
-  /* agrupa por tamanho, na ordem em que o ERP cadastrou */
+  /* V6.7: os dois tamanhos aparecem juntos, um bloco embaixo do outro. As abas
+     escondiam o 5x5 (e quem rolava a tela nem via que dava para trocar). */
   var ordem=[], grupos={};
   lista.forEach(function(s){ if(!grupos[s.grupo]){ grupos[s.grupo]=[]; ordem.push(s.grupo); } grupos[s.grupo].push(s); });
-  if(ordem.indexOf(selBox.grupo)<0) selBox.grupo=ordem[0]||'';
-  if(trava) selBox.grupo=trava;
-  /* caixinhas da barra: cada brownie escolhido ocupa uma */
+  /* o tamanho mais em conta primeiro: 3x5 antes de 5x5 */
+  ordem.sort(function(x,y){ var a=Math.min.apply(null,grupos[x].map(function(s){ return s.preco; })),
+                                  c=Math.min.apply(null,grupos[y].map(function(s){ return s.preco; })); return a-c; });
   var slots=''; for(var i=0;i<lim;i++) slots+='<i class="'+(i<n?'on':'')+(i>=min?' opc':'')+'"></i>';
-  var qtdGrupo=function(g){ return grupos[g].reduce(function(t,s){ return t+n2(selBox.esc[s.cod]); },0); };
-  var faixa=function(g){ var v=grupos[g].map(function(s){ return s.preco; }), a=Math.min.apply(null,v), c=Math.max.apply(null,v);
-    return a===c ? money(a)+' cada' : money(a)+' a '+money(c); };
-  var abas = ordem.length>1 ? '<div class="boxAbas" role="tablist" aria-label="Tamanho do brownie">'+ordem.map(function(g){
-      var q=qtdGrupo(g), bloq=trava && trava!==g;
-      return '<button type="button" role="tab" aria-selected="'+(g===selBox.grupo)+'" class="boxAba'+(g===selBox.grupo?' on':'')+'"'+
-        ' data-boxgrupo="'+esc(g)+'"'+(bloq?' disabled':'')+'><b>'+esc(g)+'</b>'+
-        '<small>'+(soma?faixa(g):'')+'</small>'+(q?'<span class="boxConta">'+q+'</span>':'')+'</button>';
-    }).join('')+'</div>'+
-    (trava?'<p class="boxNota">Esta caixa é só de <b>'+esc(trava)+'</b>. Para trocar de tamanho, tire os brownies escolhidos.</p>':'')
-    : '';
-  var g=selBox.grupo, doGrupo=grupos[g]||[];
   var html='<div class="prodDlg"><div class="prodFoto">'+foto(p,true)+'</div><div class="prodInfo">'+
     '<h2 style="margin-top:14px">'+esc(p.nome)+'</h2>'+
     '<p class="sub">'+esc(b.chamada||('Monte do seu jeito: escolha tamanho e sabor de até '+lim+' brownies.'))+'</p>'+
@@ -1697,37 +1748,44 @@ function pintarBox(){
       '<span class="boxMsg">'+(n===0 ? 'Comece escolhendo'
                 : falta>0 ? 'faltam '+falta
                 : cheio ? 'caixa cheia 🎉' : 'já pode fechar')+'</span></div>'+
-    '<div class="secao">'+(ordem.length>1?'1. Escolha o tamanho':'Escolha os sabores')+'</div>'+abas+
-    (ordem.length>1?'<div class="secao">2. Escolha os sabores <small class="boxTitG">'+esc(tituloGrupo(doGrupo))+'</small></div>':'');
-  html+=doGrupo.map(function(s){
-    var q=n2(selBox.esc[s.cod]);
-    if(!s.tem) return '<div class="boxSabor semEstoque"><span class="nm">'+esc(s.curto)+
-      ' <small>(acabou)</small></span></div>';
-    return '<div class="boxSabor'+(q?' marcado':'')+'">'+
-      '<span class="nm">'+esc(s.curto)+
-        (soma?'<small class="boxMais">'+money(s.preco)+' cada</small>'
-             :(s.extra>0?'<small class="boxMais">+ '+money(s.extra)+' cada</small>':''))+'</span>'+
-      '<span class="qtd peq">'+
-        '<button data-box="-1:'+esc(s.cod)+'"'+(q?'':' disabled')+' aria-label="Tirar um '+esc(s.nome)+'">−</button>'+
-        '<span class="num">'+q+'</span>'+
-        '<button data-box="1:'+esc(s.cod)+'"'+(cheio?' disabled':'')+' aria-label="Pôr um '+esc(s.nome)+'">+</button>'+
-      '</span></div>';
-  }).join('');
-  /* o que já está na caixa, de todos os tamanhos */
+    (ordem.length>1
+      ? '<p class="boxDica">'+(b.misturar===false
+          ? 'Escolha um tamanho para a caixa: 3x5 ou 5x5.'
+          : 'Pode misturar tamanhos: cada brownie custa o mesmo que avulso.')+'</p>' : '');
+  ordem.forEach(function(g){
+    var doGrupo=grupos[g], bloq=!!(trava && trava!==g);
+    var q=doGrupo.reduce(function(t,s){ return t+n2(selBox.esc[s.cod]); },0);
+    var v=doGrupo.map(function(s){ return s.preco; }), pa=Math.min.apply(null,v), pc=Math.max.apply(null,v);
+    html+='<div class="boxGrupo'+(bloq?' bloqueado':'')+'"><div class="boxGrupoCab">'+
+        '<b>'+esc(ordem.length>1?'Tamanho '+g:tituloGrupo(doGrupo))+'</b>'+
+        '<small>'+esc(ordem.length>1?tituloGrupo(doGrupo)+' · ':'')+(pa===pc?money(pa)+' cada':money(pa)+' a '+money(pc))+'</small>'+
+        (q?'<span class="boxConta">'+q+'</span>':'')+'</div>'+
+      (bloq?'<p class="boxNota">Esta caixa já é de <b>'+esc(trava)+'</b>. Para trocar, tire os brownies escolhidos.</p>':'');
+    html+=doGrupo.map(function(s){
+      var qq=n2(selBox.esc[s.cod]);
+      if(!s.tem) return '<div class="boxSabor semEstoque"><span class="nm">'+esc(s.curto)+' <small>(acabou)</small></span></div>';
+      return '<div class="boxSabor'+(qq?' marcado':'')+'">'+
+        '<span class="nm">'+esc(s.curto)+'<small class="boxMais">'+money(s.preco)+' cada</small></span>'+
+        '<span class="qtd peq">'+
+          '<button data-box="-1:'+esc(s.cod)+'"'+(qq?'':' disabled')+' aria-label="Tirar um '+esc(s.nome)+'">−</button>'+
+          '<span class="num">'+qq+'</span>'+
+          '<button data-box="1:'+esc(s.cod)+'"'+(cheio||bloq?' disabled':'')+' aria-label="Pôr um '+esc(s.nome)+'">+</button>'+
+        '</span></div>';
+    }).join('')+'</div>';
+  });
   var escolhidos=lista.filter(function(s){ return n2(selBox.esc[s.cod])>0; });
   if(escolhidos.length) html+='<div class="secao">Na sua caixa</div><div class="boxResumo">'+escolhidos.map(function(s){
       var q=n2(selBox.esc[s.cod]);
       return '<span class="boxChip">'+q+'× '+esc(s.curto)+(ordem.length>1?' <i>'+esc(s.grupo)+'</i>':'')+
-        (soma?' <b class="num">'+money(s.preco*q)+'</b>':'')+
+        ' <b class="num">'+money(s.preco*q)+'</b>'+
         '<button data-box="-1:'+esc(s.cod)+'" aria-label="Tirar um '+esc(s.nome)+'">×</button></span>';
     }).join('')+'</div>';
   html+='<div class="boxTotal"><span>'+(n?'Box com '+n+(n===1?' brownie':' brownies'):'Seu box')+
-      (soma&&n?'<small>mesmo preço dos avulsos · a caixa é presente nosso</small>':'')+'</span>'+
+      (n?'<small>mesmo preço dos avulsos · a caixa é presente nosso</small>':'')+'</span>'+
       '<b class="num">'+(n?money(precoBox(selBox.esc)):'—')+'</b></div>'+
     '<button class="btn" data-acao="addBox"'+(n<min?' disabled':'')+' style="margin-top:14px">'+
       (n<min ? 'Escolha mais '+falta+(falta===1?' brownie':' brownies') : 'Adicionar à sacola')+'</button>'+
     '<button class="btn suave" data-acao="fechar" style="margin-top:9px">Continuar olhando</button></div></div>';
-  /* redesenhar a cada toque não pode jogar a pessoa de volta pro topo */
   var aberta=$('#folha').classList.contains('on') && $('#folha .boxBarra');
   var y=aberta ? ($('#folha').scrollTop||0) : 0;
   abrirFolha(html); $('#folha').classList.add('largo');
@@ -1934,7 +1992,8 @@ function pintarPainelSacola(){
     ? (avaliarEntrega().status==='semcep' ? 'Informe o CEP' : textoEntregaExtrato()) : 'Retirada · grátis';
   var falta=faltaMinimo();
   el.innerHTML='<div class="psCaixa">'+cep+
-    '<div class="psCab"><b>Sua sacola</b><span>'+qtdSacola()+(qtdSacola()===1?' item':' itens')+'</span></div>'+
+    '<div class="psCab"><b>Sua sacola</b><span>'+qtdSacola()+(qtdSacola()===1?' item':' itens')+'</span>'+
+      '<button class="linkEsvaziar mini" data-acao="esvaziar" aria-label="Esvaziar a sacola">Esvaziar</button></div>'+
     '<div class="psItens">'+itens+'</div>'+htmlUpsell().replace('class="upsell"','class="upsell noPainel"')+
     '<div class="conta" style="margin-top:12px">'+
       '<div class="l"><span>Subtotal</span><span class="num">'+(temACombinar()&&!(subtotal()>0)?A_COMBINAR:money(subtotal()))+'</span></div>'+
@@ -2015,7 +2074,8 @@ function abrirSacola(){
   }).join('');
   folhaCheckout({titulo:'Sua sacola',
     corpo:'<div style="margin-top:4px">'+itens+'</div>'+
-      '<button class="linkMais" data-acao="fechar">+ Adicionar mais itens</button>'+htmlUpsell()+
+      '<div class="sacAcoes"><button class="linkMais" data-acao="fechar">+ Adicionar mais itens</button>'+
+        '<button class="linkEsvaziar" data-acao="esvaziar">🗑️ Esvaziar sacola</button></div>'+htmlUpsell()+
       '<div class="conta"><div class="l"><span>Subtotal</span><span class="num">'+
         (temACombinar()&&!(subtotal()>0)?A_COMBINAR:money(subtotal()))+'</span></div></div>'+
       (temACombinar()?'<p class="notaCombinar">Itens <b>a combinar</b> vão com o pedido e a gente '+
@@ -2024,6 +2084,28 @@ function abrirSacola(){
       ? '<p class="notaMin">Pedido mínimo de '+money(n2(CARD.pedidoMinimo))+'. Faltam <b>'+money(faltaMinimo())+'</b>.</p>'+
         '<button class="btn" data-acao="passo1" disabled aria-disabled="true">Continuar para a entrega</button>'
       : '<button class="btn" data-acao="passo1">Continuar para a entrega</button>')});
+}
+/* V6.7 · esvaziar: pede um segundo toque (sem pop-up) e oferece desfazer */
+var SACOLA_DESFAZER=null;
+function esvaziarSacola(btn){
+  if(!SACOLA.length) return;
+  if(btn && !btn.classList.contains('confirmar')){
+    document.querySelectorAll('[data-acao="esvaziar"]').forEach(function(b){
+      b.classList.add('confirmar'); b.dataset.rot=b.dataset.rot||b.textContent; b.textContent='Toque de novo para esvaziar'; });
+    clearTimeout(esvaziarSacola.t);
+    esvaziarSacola.t=setTimeout(function(){ document.querySelectorAll('[data-acao="esvaziar"]').forEach(function(b){
+      b.classList.remove('confirmar'); if(b.dataset.rot) b.textContent=b.dataset.rot; }); },3500);
+    return;
+  }
+  SACOLA_DESFAZER={itens:SACOLA.slice(), cupom:pedido.cupom};
+  SACOLA=[]; pedido.cupom=null; PASSO=1;
+  pintarSacola(); fecharFolha();
+  avisoRapido('Sacola esvaziada. <button class="linkDesfazer" data-acao="desfazerSacola">Desfazer</button>',6000,true);
+}
+function desfazerSacola(){
+  if(!SACOLA_DESFAZER) return;
+  SACOLA=SACOLA_DESFAZER.itens; pedido.cupom=SACOLA_DESFAZER.cupom; SACOLA_DESFAZER=null;
+  pintarSacola(); avisoRapido('Itens de volta na sacola 🛍️');
 }
 function mudarQtdSacola(id,delta){
   var l=SACOLA.filter(function(x){ return x.id===id; })[0]; if(!l) return;
@@ -2127,7 +2209,7 @@ function passoEntrega(){
     /* V6.5 · campo blindado: só aceita dígitos (letra nem aparece), formata
        enquanto digita e para em 11 números. O maxlength de 20 deixa colar
        "+55 21 99998-2929" inteiro — a máscara tira o +55 e corta o excesso. */
-    '<label class="f"><span>WhatsApp <i>(opcional)</i></span><input id="cTel" type="tel" inputmode="numeric" '+
+    '<label class="f"><span>WhatsApp <i>(pra confirmar e acompanhar o pedido)</i></span><input id="cTel" type="tel" inputmode="numeric" required '+
       'maxlength="20" pattern="\\(\\d{2}\\) \\d{4,5}-\\d{4}" autocomplete="tel-national" value="'+esc(pedido.tel)+
       '" placeholder="(21) 99998-2929" aria-describedby="errTel"></label>'+
     '<div class="recado ruim" id="errTel"></div>',
@@ -2167,7 +2249,9 @@ function validarEntrega(){
   if(!pedido.nome){ var a=$('#errNome'); if(a) a.classList.add('on'); falhou=true; }
   /* V6.1: o WhatsApp é opcional, mas se foi preenchido precisa estar completo —
      número pela metade no banco não serve pra nada depois. */
-  var mt=erroTel(pedido.tel);
+  /* V6.7: o WhatsApp é a identidade do cliente (cupom de 1ª compra, histórico,
+     acompanhamento). Sem ele o mesmo cliente vira vários no ERP. */
+  var mt=!soDigitosTel(pedido.tel) ? 'Precisamos do seu WhatsApp pra confirmar o pedido e você acompanhar 🙂' : erroTel(pedido.tel);
   if(mt){ var et=$('#errTel'); if(et){ et.textContent=mt; et.classList.add('on'); } falhou=true; }
   if(pedido.modo==='delivery'){
     if(String(pedido.cep||'').replace(/\D/g,'').length!==8){ var ec=$('#errCep'); if(ec) ec.classList.add('on'); falhou=true; }
@@ -2961,7 +3045,20 @@ function svgQRReal(txt){
 /*──────── 10. CUPOM ────────*/
 /* V5.6: o cardápio pergunta só pelo código digitado. Com a função validar_cupom
    instalada (SQL de integração), a lista de cupons nem fica visível ao público. */
+/* V6.7: primeiro a função nova, que confere o cupom JÁ sabendo quem é o cliente
+   (1ª compra, 1 por cliente). Sem o SQL 6.7 rodado, cai no jeito antigo. */
+var CUPOM_SERVIDOR=false;
 function buscarCupom(codigo){
+  var tel=soDigitosTel(pedido.tel)||null;
+  return Promise.resolve(sb.rpc('conferir_cupom',{p_codigo:codigo, p_tel:tel})).then(function(r){
+    if(r.error) throw r.error;
+    var d=r.data; if(!d) return null;
+    CUPOM_SERVIDOR=true;
+    if(d.ok===false) return d.motivo==='nao_existe' ? null : {bloqueado:d.motivo};
+    return d;
+  }).catch(function(){ CUPOM_SERVIDOR=false; return buscarCupomAntigo(codigo); });
+}
+function buscarCupomAntigo(codigo){
   return sb.rpc('validar_cupom',{p_codigo:codigo}).then(function(r){
     if(r.error) throw r.error;
     var d=r.data; return Array.isArray(d)?d[0]:d;
@@ -2982,6 +3079,12 @@ function aplicarCupom(){
   buscarCupom(codigo).then(function(c){
     btn.disabled=false; btn.textContent='Aplicar';
     if(!c) return mostrarRecado(rec,'ruim','Cupom não encontrado. Confere o código?');
+    if(c.bloqueado) return mostrarRecado(rec,'ruim',({
+      ja_comprou:'Esse cupom é só para a primeira compra, e esse WhatsApp já comprou com a gente 🧡',
+      ja_usou:'Esse WhatsApp já usou esse cupom.',
+      precisa_tel:'Informe seu WhatsApp na etapa anterior para usar esse cupom.',
+      vencido:'Esse cupom venceu 😕', esgotado:'Esse cupom já foi todo usado.', inativo:'Esse cupom não está mais valendo.'
+    })[c.bloqueado]||'Esse cupom não vale para este pedido.');
     if(c.ativo===false) return mostrarRecado(rec,'ruim','Esse cupom não está mais valendo.');
     if(c.validade && new Date(String(c.validade).slice(0,10)+'T23:59:59') < new Date())
       return mostrarRecado(rec,'ruim','Esse cupom venceu 😕');
@@ -2993,11 +3096,20 @@ function aplicarCupom(){
       if(pedido.modo!=='delivery') return mostrarRecado(rec,'ruim','Esse cupom dá entrega grátis: escolha Entrega no passo 1.');
       if(CARD.entrega.modo==='app') return mostrarRecado(rec,'ruim','Esse cupom é de entrega grátis, mas aqui a corrida é paga direto no app.');
     }
-    pedido.cupom={codigo:c.codigo, tipo:(c.tipo||'valor'), valor:n2(c.valor), minimo:n2(c.minimo)};
+    pedido.cupom={codigo:c.codigo, tipo:(c.tipo||'valor'), valor:n2(c.valor), minimo:n2(c.minimo),
+                  primeira:!!c.primeira_compra, tel:soDigitosTel(pedido.tel)};
     pintarSacola(); passoPagamento();
   }).catch(function(){
     btn.disabled=false; btn.textContent='Aplicar';
     mostrarRecado(rec,'ruim','Não consegui validar agora. Tente de novo.');
+  });
+}
+function reconferirCupom(){
+  var c=pedido.cupom; if(!c || !CUPOM_SERVIDOR || c.tel===soDigitosTel(pedido.tel)) return;
+  buscarCupom(c.codigo).then(function(r){
+    if(r && !r.bloqueado){ c.tel=soDigitosTel(pedido.tel); return; }
+    pedido.cupom=null; pintarSacola(); if(PASSO===2) passoPagamento();
+    avisoRapido('O cupom '+c.codigo+' saiu: ele não vale para esse WhatsApp.',4500);
   });
 }
 function mostrarRecado(el,tipo,txt){
@@ -3236,7 +3348,7 @@ function tirarDaFilaMed(b){
   mensagem e o pedido aparece no ERP em Encomendas › Pedidos do cardápio.
   Sem resposta em 4,5 s: ganha um código provisório (#W…), fica guardado neste
   aparelho e é reenviado sozinho na próxima visita. Nenhum pedido se perde.   */
-var PEDIDO_NUM='', ULTIMO_LINK='', CHAVE_PEND='tb.pedidosPendentes';
+var PEDIDO_NUM='', PEDIDO_ID='', ULTIMO_LINK='', CHAVE_PEND='tb.pedidosPendentes';
 function dadosPedido(){
   var d=pedidoParaEdge();
   d.v=1; d.envio=uid()+uid(); d.origem='cardapio'; d.criadoEm=new Date().toISOString();
@@ -3262,7 +3374,13 @@ function registrarPedido(){
     return cod;
   }
   if(!sb || !sb.rpc) return Promise.resolve(provisorio());
-  return comTempo(Promise.resolve(sb.rpc('registrar_pedido',{p:d})),4500).then(numeroDaResposta).catch(provisorio);
+  PEDIDO_ID='';
+  return comTempo(Promise.resolve(sb.rpc('registrar_pedido',{p:d})),4500).then(function(r){
+    var n=numeroDaResposta(r), x=Array.isArray(r.data)?r.data[0]:r.data;
+    PEDIDO_ID=(x&&x.pedido_id)||'';
+    if(PEDIDO_ID) guardarMeuPedido({id:PEDIDO_ID, numero:n, em:Date.now(), modo:pedido.modo});
+    return n;
+  }).catch(provisorio);
 }
 /* pedidos que ficaram no aparelho sobem na próxima visita (a função ignora repetidos) */
 function reenviarPendentes(){
@@ -3289,7 +3407,8 @@ function seguirConfirmacao2(){
   var automatico = pedido.pagamento==='pix' || pedido.pagamento==='cartao';
   ZAP_ABRIU=enviarWhatsApp();                    /* único disparo do pedido */
   PEDIDO_ENVIADO_EM=Date.now();
-  if(pedido.cupom && sb && sb.rpc){ try{ sb.rpc('usar_cupom',{p_codigo:pedido.cupom.codigo}).then(function(){},function(){}); }catch(e){} }
+  /* V6.7: com o SQL novo o próprio registrar_pedido conta o uso (e só uma vez) */
+  if(pedido.cupom && !CUPOM_SERVIDOR && sb && sb.rpc){ try{ sb.rpc('usar_cupom',{p_codigo:pedido.cupom.codigo}).then(function(){},function(){}); }catch(e){} }
   if(!automatico) return telaEnviado();
   /* PIX/cartão: o pedido já foi pro WhatsApp; agora mostra o código pra pagar */
   var btn=$('#btnConfirmar');
@@ -3316,7 +3435,7 @@ function htmlBotaoZap(){
 function telaEnviado(){
   abrirFolha('<div class="pixCaixa"><div class="okGrande" aria-hidden="true">✓</div>'+
     '<h2>Pedido '+(PEDIDO_NUM?esc(PEDIDO_NUM)+' ':'')+(ZAP_ABRIU?'enviado!':'registrado')+'</h2>'+
-    '<p class="sub">'+esc(ZAP_ABRIU?TXT.enviado:'Agora é só abrir o WhatsApp: a mensagem já vai escrita.')+'</p>'+htmlBotaoZap()+
+    '<p class="sub">'+esc(ZAP_ABRIU?TXT.enviado:'Agora é só abrir o WhatsApp: a mensagem já vai escrita.')+'</p>'+htmlBotaoZap()+htmlBotaoAcompanhar()+
     '<button class="btn" data-acao="novoPedido" style="margin-top:18px">Continuar comprando</button></div>');
 }
 function linkComprovante(id){
@@ -3350,7 +3469,7 @@ function telaPagamento(res){
         '(Loja › Pagamentos) para gerar o código de verdade.</div>')+
       '<p class="sub" style="margin:14px 0">Seu pedido já foi para o nosso WhatsApp. '+
         'Depois de pagar, mande o comprovante por lá.</p>'+
-      htmlBotaoZap()+
+      htmlBotaoZap()+htmlBotaoAcompanhar()+
       '<button class="btn" data-acao="novoPedido" style="margin-top:10px">Continuar comprando</button>'+
     '</div>');
 }
@@ -3369,6 +3488,7 @@ function jaViuBoasVindas(){
   try{ return sessionStorage.getItem(CHAVE_BV)==='1'; }catch(e){ return false; }
 }
 function mostrarBoasVindas(){
+  if(ACOMP.id) return;                    /* quem veio acompanhar o pedido não precisa do pop-up */
   if(jaViuBoasVindas()) return;
   if(CARD.integrado && !(CARD.boasVindas && CARD.boasVindas.ativo)) return;
   var el=$('#boasVindas'); if(!el) return;
@@ -3520,7 +3640,7 @@ function textoPedido(){
   });
   L.push('');
   L.push('Subtotal: '+money(subtotal()));
-  if(d) L.push('Desconto ('+pedido.cupom.codigo+'): -'+money(d));
+  if(d) L.push('Desconto ('+pedido.cupom.codigo+(pedido.cupom.primeira?', 1ª compra':'')+'): -'+money(d));
   L.push(pedido.modo==='delivery' ? 'Entrega: '+textoEntregaExtrato()
                                    : 'Entrega: Retirada no local (Grátis)');
   L.push('*TOTAL: '+totalTxt()+'*');
@@ -3529,6 +3649,7 @@ function textoPedido(){
   L.push('');
   if(pedido.modo==='delivery' && CARD.entrega.modo==='app')
     L.push('_A corrida do app de mobilidade é paga pelo cliente, fora deste total._');
+  if(PEDIDO_ID){ L.push('📍 Acompanhe o pedido: '+linkAcompanhar(PEDIDO_ID)); L.push(''); }
   L.push('_Pedido montado no cardápio digital_');
   return higienizar(L.join('\n'));
 }
@@ -3847,7 +3968,7 @@ document.addEventListener('click',function(ev){
     case 'fechar':     return fecharFolha();
     case 'sacola':     lerEntrega(); return abrirSacola();
     case 'passo1':     lerPagamento(); PASSO=1; return pintarPasso();
-    case 'passo2':     if(!validarEntrega()) return; PASSO=2; return pintarPasso();
+    case 'passo2':     if(!validarEntrega()) return; PASSO=2; reconferirCupom(); return pintarPasso();
     case 'passo3':     lerPagamento();
                        if(!pedido.pagamento){ var e=$('#errPag');
                          if(e) e.classList.add('on'); return; }
@@ -3859,8 +3980,13 @@ document.addEventListener('click',function(ev){
     case 'copiar':     return copiarPix();
     case 'copiarChave': return copiarTexto(CARD.pagamentos.pix.chave, alvo, '✅ Chave copiada!','Copiar chave');
     case 'addBox':     return addSacolaBox();
+    case 'esvaziar':   return esvaziarSacola(alvo);
+    case 'desfazerSacola': return desfazerSacola();
+    case 'acompanhar': return abrirAcompanhamento(alvo.getAttribute('data-id')||PEDIDO_ID);
+    case 'fecharAcomp': return fecharAcompanhamento();
     case 'novoPedido': SACOLA=[]; pedido.cupom=null; pedido.pagamento=''; PASSO=1; PEDIDO_NUM=''; ULTIMO_LINK=''; ZAP_ABRIU=false;
                        novaJornadaMedicao();          /* V6.5: a próxima sacola é outra jornada no funil */
+                       PEDIDO_ID=''; pintarMeuPedido();
                        pintarSacola(); fecharFolha(); return avisoRapido('Sacola nova, pronta pro próximo pedido 🍫');
     case 'politica':   return abrirFolha(htmlPolitica());
     case 'pdf':        return baixarPdf();
@@ -4046,6 +4172,130 @@ function htmlPolitica(){
     '<button class="btn" data-acao="fechar" style="margin-top:18px">Entendi</button>';
 }
 
+/*════════ V6.7 · ACOMPANHAR O PEDIDO ════════
+  Cada pedido registrado ganha um link próprio (…/?pedido=<id>). O id é um
+  código aleatório de 36 caracteres: só quem recebeu o link vê o pedido, e a
+  página não mostra telefone nem endereço. O link vai na mensagem do WhatsApp
+  (fica na conversa do cliente), aparece no fim do pedido e fica lembrado neste
+  aparelho: quem voltar ao cardápio vê "Pedido #1042 · em preparo" no topo.
+  A página se atualiza sozinha enquanto está aberta.                        */
+var CHAVE_MEUS='tb.meusPedidos', ACOMP={id:'', timer:null, dados:null};
+function linkAcompanhar(id){ return location.origin+location.pathname.replace(/index\.html$/,'')+'?pedido='+id; }
+function lerMeusPedidos(){ try{ var l=JSON.parse(localStorage.getItem(CHAVE_MEUS)||'[]'); return Array.isArray(l)?l:[]; }catch(e){ return []; } }
+function guardarMeuPedido(o){
+  var l=lerMeusPedidos().filter(function(x){ return x.id!==o.id; }); l.unshift(o);
+  try{ localStorage.setItem(CHAVE_MEUS, JSON.stringify(l.slice(0,10))); }catch(e){}
+}
+function htmlBotaoAcompanhar(){
+  if(!PEDIDO_ID) return '';
+  return '<button class="btn suave" data-acao="acompanhar" data-id="'+esc(PEDIDO_ID)+'" style="margin-top:10px">📍 Acompanhar o pedido</button>';
+}
+var ETAPAS_ACOMP=[
+  {k:'recebido', t:'Pedido recebido',  d:'Chegou pra gente. Já já confirmamos.'},
+  {k:'agendado', t:'Pedido confirmado', d:'Aceitamos o seu pedido 🧡'},
+  {k:'preparo',  t:'Em preparo',        d:'Seus doces estão sendo feitos agora.'},
+  {k:'pronto',   t:'Pronto',            d:''},
+  {k:'entregue', t:'Entregue',          d:''}];
+function textoEtapa(k,modo){
+  var del=modo==='delivery';
+  if(k==='pronto') return {t:del?'Pronto · saindo para entrega':'Pronto para retirar', d:del?'Está a caminho ou prestes a sair.':'Pode vir buscar! 🎉'};
+  if(k==='entregue') return {t:del?'Entregue':'Retirado', d:'Bom apetite! 🍫'};
+  var e=ETAPAS_ACOMP.filter(function(x){ return x.k===k; })[0]||ETAPAS_ACOMP[0]; return {t:e.t, d:e.d};
+}
+function abrirAcompanhamento(id){
+  if(!/^[0-9a-f-]{36}$/i.test(String(id||''))) return;
+  ACOMP.id=id; ACOMP.dados=null;
+  var el=$('#acomp'); if(!el){ el=document.createElement('div'); el.id='acomp'; el.setAttribute('role','dialog'); el.setAttribute('aria-modal','true'); el.setAttribute('aria-label','Acompanhar pedido'); document.body.appendChild(el); }
+  el.classList.add('on'); document.body.style.overflow='hidden';
+  fecharFolha(); pintarAcompanhamento(); buscarAcompanhamento();
+  clearInterval(ACOMP.timer); ACOMP.timer=setInterval(function(){ if(document.visibilityState==='visible') buscarAcompanhamento(); },20000);
+  try{ if(!/[?&]pedido=/.test(location.search)) history.pushState({acomp:id},'',location.pathname+'?pedido='+id); }catch(e){}
+}
+function fecharAcompanhamento(){
+  clearInterval(ACOMP.timer); ACOMP.id='';
+  var el=$('#acomp'); if(el) el.classList.remove('on');
+  document.body.style.overflow='';
+  try{ history.replaceState(null,'',location.pathname); }catch(e){}
+  pintarMeuPedido();
+}
+function buscarAcompanhamento(){
+  if(!sb || !sb.rpc || !ACOMP.id) return;
+  var id=ACOMP.id;
+  Promise.resolve(sb.rpc('acompanhar_pedido',{p_id:id})).then(function(r){
+    if(id!==ACOMP.id) return;
+    if(r.error) throw r.error;
+    ACOMP.dados=r.data||{naoAchou:true}; ACOMP.em=Date.now(); ACOMP.erro='';
+    var m=lerMeusPedidos(), x=m.filter(function(z){ return z.id===id; })[0];
+    if(r.data){ if(x){ x.etapa=r.data.etapa; } else m.unshift({id:id, numero:'#'+r.data.numero, em:Date.now(), modo:r.data.modo, etapa:r.data.etapa});
+      try{ localStorage.setItem(CHAVE_MEUS, JSON.stringify(m.slice(0,10))); }catch(e){} }
+    if(r.data && /entregue|recusado|cancelado/.test(r.data.etapa)) clearInterval(ACOMP.timer);
+    pintarAcompanhamento();
+  }).catch(function(e){ ACOMP.erro=/does not exist|PGRST202|42883/.test(String(e&&e.message||e))?'sem-funcao':'rede'; pintarAcompanhamento(); });
+}
+function pintarAcompanhamento(){
+  var el=$('#acomp'); if(!el) return;
+  var d=ACOMP.dados, topo='<div class="acTopo"><button class="ckIc" data-acao="fecharAcomp" aria-label="Voltar ao cardápio">‹</button>'+
+    '<img src="'+esc(LOGO)+'" alt="" class="acLogo"><b>'+esc(LOJA.nome||'TudoBrow!')+'</b></div>';
+  var corpo;
+  if(!d && !ACOMP.erro) corpo='<div class="acCaixa"><span class="girandoP"></span> Buscando o seu pedido…</div>';
+  else if(ACOMP.erro==='sem-funcao') corpo='<div class="acCaixa"><h2>Acompanhamento em breve</h2><p class="sub">Ainda estamos ligando esta página. Qualquer dúvida, fale com a gente no WhatsApp.</p></div>';
+  else if(!d && ACOMP.erro) corpo='<div class="acCaixa"><h2>Sem conexão</h2><p class="sub">Não consegui buscar agora. Tento de novo sozinho em alguns segundos.</p></div>';
+  else if(d.naoAchou) corpo='<div class="acCaixa"><h2>Pedido não encontrado</h2><p class="sub">Confira se o link está completo. Se precisar, chame a gente no WhatsApp.</p></div>';
+  else {
+    var ruim=/recusado|cancelado/.test(d.etapa);
+    var idx=ETAPAS_ACOMP.map(function(x){ return x.k; }).indexOf(d.etapa);
+    var passos=ruim ? '' : '<ol class="acPassos">'+ETAPAS_ACOMP.map(function(x,i){
+      var tx=textoEtapa(x.k,d.modo), cls=i<idx?'feito':i===idx?'agora':'';
+      return '<li class="'+cls+'"><span class="acBola" aria-hidden="true">'+(i<idx?'✓':i+1)+'</span><div><b>'+esc(tx.t)+'</b>'+
+        (i===idx && tx.d?'<small>'+esc(tx.d)+'</small>':'')+'</div></li>'; }).join('')+'</ol>';
+    var dia = d.entrega && d.etapa!=='entregue' && d.entrega>diaISOLocal(new Date())
+      ? '<p class="acAgenda">📅 Agendado para <b>'+d.entrega.slice(8,10)+'/'+d.entrega.slice(5,7)+'</b></p>' : '';
+    var itens=(d.itens||[]).map(function(i){
+      return '<div class="acItem"><span>'+n2(i.qtd)+'× '+esc(i.nome||'')+
+        ((i.montagem||[]).length?'<small>'+esc(resumoBox(i.montagem))+'</small>':'')+
+        ((i.extras||[]).length?'<small>+ '+esc(i.extras.map(function(e){ return e.nome; }).join(', '))+'</small>':'')+'</span></div>'; }).join('');
+    corpo='<div class="acCaixa">'+
+      '<p class="acOi">'+(d.nome?'Oi, '+esc(d.nome)+'!':'Olá!')+'</p>'+
+      '<h2>Pedido #'+esc(d.numero)+'</h2>'+
+      (ruim ? '<div class="acRuim"><b>'+(d.etapa==='recusado'?'Não conseguimos atender este pedido':'Pedido cancelado')+'</b>'+
+                '<small>Fale com a gente no WhatsApp que a gente resolve.</small></div>'
+            : '<p class="acAgora">'+esc(textoEtapa(d.etapa,d.modo).t)+'</p>')+dia+passos+
+      '<div class="acResumo"><div class="secao">Seu pedido</div>'+itens+
+        '<div class="acTotal"><span>'+esc(d.pagamento||'Total')+'</span><b class="num">'+esc(d.totalTxt||money(n2(d.total)))+'</b></div></div>'+
+      '<a class="btn zap" target="_blank" rel="noopener" href="'+esc(linkZap('Oi! Sobre o meu pedido #'+d.numero+' 🙂'))+'">💬 Falar com a loja</a>'+
+      '<button class="btn suave" data-acao="fecharAcomp" style="margin-top:10px">Voltar ao cardápio</button>'+
+      '<p class="acAtual">'+(/entregue|recusado|cancelado/.test(d.etapa)?'':'Esta página se atualiza sozinha · ')+
+        'conferido às '+new Date(ACOMP.em||Date.now()).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+'</p>'+
+    '</div>';
+  }
+  el.innerHTML='<div class="acPagina">'+topo+corpo+'</div>';
+}
+/* "Pedido #1042 · em preparo" no topo do cardápio, por até 2 dias */
+function pintarMeuPedido(){
+  var box=$('#meuPedido');
+  var m=lerMeusPedidos().filter(function(x){ return Date.now()-(x.em||0)<48*3600*1000 && !/entregue|recusado|cancelado/.test(x.etapa||''); })[0];
+  if(!m){ if(box) box.remove(); return; }
+  if(!box){ box=document.createElement('button'); box.id='meuPedido'; box.type='button'; box.setAttribute('data-acao','acompanhar');
+    var col=document.querySelector('.colMenu'); if(!col) return; col.insertBefore(box,col.firstChild); }
+  box.setAttribute('data-id',m.id);
+  box.innerHTML='<span aria-hidden="true">📍</span><span class="cresce"><b>Pedido '+esc(m.numero||'')+'</b> · '+
+    esc(m.etapa?textoEtapa(m.etapa,m.modo).t.toLowerCase():'toque para acompanhar')+'</span><span aria-hidden="true">›</span>';
+}
+function iniciarAcompanhamento(){
+  var q=/[?&]pedido=([0-9a-f-]{36})/i.exec(location.search);
+  if(q) abrirAcompanhamento(q[1]);
+  pintarMeuPedido();
+  /* atualiza a etapa do "meu pedido" em segundo plano */
+  var m=lerMeusPedidos()[0];
+  if(!q && m && sb && sb.rpc && Date.now()-(m.em||0)<48*3600*1000 && !/entregue|recusado|cancelado/.test(m.etapa||'')){
+    Promise.resolve(sb.rpc('acompanhar_pedido',{p_id:m.id})).then(function(r){
+      if(r && r.data){ m.etapa=r.data.etapa; var l=lerMeusPedidos(); l[0]=m;
+        try{ localStorage.setItem(CHAVE_MEUS, JSON.stringify(l)); }catch(e){} pintarMeuPedido(); }
+    },function(){});
+  }
+  window.addEventListener('popstate',function(){ if(ACOMP.id && !/[?&]pedido=/.test(location.search)) fecharAcompanhamento(); });
+}
+
 /*──────── INÍCIO ────────*/
 window.onload=function(){
   MASCOTE='data:image/png;base64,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'; LOGO='data:image/png;base64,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';
@@ -4061,6 +4311,7 @@ window.onload=function(){
   pintarSacola();
   carregar();
   iniciarMedicao();                       /* V6.0: funil do cardápio, anônimo */
+  iniciarAcompanhamento();                /* V6.7: link ?pedido=… e "meu pedido" no topo */
   $('#bvLogo').src=LOGO;
   $('#bvMascote').src=MASCOTE;
   $('#bvCupom').textContent=CUPOM_BOAS_VINDAS;
