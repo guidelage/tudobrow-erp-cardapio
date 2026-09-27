@@ -1042,6 +1042,20 @@ nav button{position:relative}
 .anlDia .anlDuo{flex:1 1 0;min-height:0;height:auto}   /* a barra não passa por cima da data */
 .anlDia .anlRot{display:block;min-height:14px;line-height:14px;overflow:visible}
 @media(prefers-reduced-motion:reduce){ .rfvCel{transition:none} }
+#app{overflow-x:clip}                 /* V7.2: nada empurra a página para o lado */
+.chipsCaixa{max-width:100%}
+/* V7.3 */
+@media(max-width:640px){ .funil{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;overflow:visible!important}
+  .funil .fase{min-width:0!important;width:auto!important;padding:8px 4px;font-size:12.5px;white-space:normal;line-height:1.2} }
+.prodDia .chips{flex-wrap:wrap}
+.atalhosLoja{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:8px}
+.atalho{display:flex;flex-direction:column;gap:2px;align-items:flex-start;text-align:left;background:var(--creme);border:0;border-radius:var(--r-m,16px);
+  padding:12px;box-shadow:var(--sombra);cursor:pointer;font:inherit;color:var(--marrom);min-height:92px}
+.atalho .atIc{font-size:22px}.atalho b{font-family:var(--titulo);font-size:14.5px}.atalho small{font-size:12px;color:var(--fraco);line-height:1.3}
+#avisoAjuste{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:60;display:none;gap:10px;align-items:center;
+  background:var(--marrom);color:#fff;border-radius:14px;padding:12px 14px;box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:560px;margin:auto}
+#avisoAjuste.on{display:flex}#avisoAjuste>div{flex:1;font-size:13.5px;line-height:1.35}
+#avisoAjuste .btn{flex:none;background:#fff;color:var(--marrom)}
 </style>
 </head>
 <body class="deslogado">
@@ -1071,7 +1085,7 @@ nav button{position:relative}
   <div>
     <div class="linhaTit">
       <span class="tit" id="hTit">TudoBrow!</span>
-      <span class="ver">v7.1</span>
+      <span class="ver">v7.3</span>
       <button class="pilula" id="hLoja" data-ir="loja_virtual" type="button"
               aria-label="Status da loja virtual" title="Abrir Loja Virtual"><i></i><span class="pTxt">Loja</span></button>
     </div>
@@ -2680,7 +2694,7 @@ var ABAS=[
   {v:'raiox',      ic:'📊', t:'Raio-X'},
   {v:'loja_virtual',ic:'🏪', t:'Loja'}
 ];
-var NAV_EXTRA=[{v:'analytics',ic:'📈',t:'Desempenho'},{v:'catalogo',ic:'📖',t:'Produtos'},{v:'precos',ic:'🏷️',t:'Preços'},
+var NAV_EXTRA=[{v:'analytics',ic:'📈',t:'Desempenho'},{v:'catalogo',ic:'📖',t:'Vitrine do cardápio'},{v:'precos',ic:'🏷️',t:'Preços'},
   {v:'metas',ic:'🎯',t:'Metas'},{v:'cadastros',ic:'🧾',t:'Cadastros'},{v:'ajustes',ic:'⚙️',t:'Ajustes'},
   {v:'dados',ic:'💾',t:'Relatórios e backup'},{v:'equipe',ic:'👥',t:'Equipe'}];
 var T={};                       // T.nomeDaTela = function(){ return html }
@@ -2883,7 +2897,7 @@ T.pdv=function(){
       esc(x.nome)+(pnum(x.taxa)?' · '+pct(pnum(x.taxa)):'')+'</button>'; }).join('');
 
   /* 1 · lista enxuta pra buscar e lançar */
-  var linhas=D.prods.map(function(p){
+  var linhas=prodsPorVenda().map(function(p){
     var q=qtdNoCarrinho(p.cod), e=pnum(D.estoque.saldos[p.cod])||0, pr=precoCanal(p,CANAL);
     var cat=(p.cat||'').trim();
     return '<button class="pdvItem'+(q?' ativo':'')+'" data-add="'+esc(p.cod)+'" data-busca="'+
@@ -3053,6 +3067,7 @@ function carregarPedidos(){
 function ligarPedidos(){
   if(PED.ligado || !supabaseClient) return; PED.ligado=true;
   setTimeout(ligarAvisoAvaliacoes,5000);         /* V7.1 · aviso a cada avaliação */
+  setTimeout(backupAutomatico,20000);            /* V7.3 · cópia semanal na nuvem */
   carregarPedidos();
   setInterval(carregarPedidos,30000);
   document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') carregarPedidos(); });
@@ -4182,16 +4197,9 @@ T.clientes=function(){
     '<h3>Todo mundo ('+lista.length+')</h3><div class="card">'+
       '<input id="cliBusca" type="search" class="cliBusca" placeholder="🔎 Pesquise por nome ou telefone" value="'+esc(CLI_BUSCA)+'" aria-label="Pesquisar clientes">'+
       '<p class="mini fraco" id="cliBuscaRes" style="margin:6px 2px 0"></p>'+
-      '<div class="lista" id="cliTodos">'+todos+'</div></div>';
+      '<div class="lista" id="cliTodos">'+todos+'</div>'+
+      '<button class="btn suave" id="cliMais" hidden style="margin-top:10px">Ver mais</button></div>';
 };
-function filtrarClientes(){
-  var q=chaveBusca(CLI_BUSCA).trim(), dg=so9(CLI_BUSCA), n=0, tot=0;
-  Array.prototype.forEach.call(document.querySelectorAll('#cliTodos [data-busca]'),function(el){
-    var b=el.getAttribute('data-busca'), ok=!q || b.indexOf(q)>-1 || (dg.length>=3 && b.indexOf(dg)>-1);
-    el.style.display=ok?'':'none'; tot++; if(ok) n++;
-  });
-  var r=$('#cliBuscaRes'); if(r) r.textContent=q?(n+' de '+tot+' cliente(s)'):'';
-}
 document.addEventListener('input',function(ev){
   if(!ev.target || ev.target.id!=='cliBusca') return;
   CLI_BUSCA=ev.target.value; filtrarClientes();
@@ -4234,7 +4242,7 @@ T.estoque=function(){
   var cat=catalogo(), L=livro();
   function linhaItem(cod,nome,unid,podeComprar){
     var s=pnum(D.estoque.saldos[cod])||0, m=pnum(D.estoque.minimos[cod])||0;
-    var baixo=m>0&&s<m;
+    var baixo=(m>0&&s<m)||s<-0.0001;          /* V7.2: negativo também é alerta */
     return '<div><div class="cresce"><div class="peq b corta">'+esc(nome)+'</div>'+
       '<div class="mini '+(baixo?'vermelho b':'fraco')+'">'+num(s,1)+' '+esc(unid)+
       (m?' · mínimo '+num(m,1):'')+'</div></div>'+
@@ -4244,7 +4252,7 @@ T.estoque=function(){
   var faltando=[];
   D.insumos.concat(D.embs).forEach(function(x){
     var s=pnum(D.estoque.saldos[x.cod])||0, m=pnum(D.estoque.minimos[x.cod])||0;
-    if(m>0&&s<m) faltando.push({cod:x.cod,nome:x.nome,falta:m-s,unid:(cat[x.cod]||{}).unid||'un'});
+    if((m>0&&s<m)||s<-0.0001) faltando.push({cod:x.cod,nome:x.nome,falta:m-s,unid:(cat[x.cod]||{}).unid||'un'});
   });
   var compras=faltando.map(function(f){
     return '<div><div class="cresce peq">'+esc(f.nome)+'</div>'+
@@ -4291,7 +4299,7 @@ T.estoque=function(){
   var quebraMes=-L.ajustes.reduce(function(s,a){return s+pnum(a.custoDif);},0);
 
   return (compras? '<div class="card laranja"><h2>🛒 Lista de compras</h2>'+
-      '<p class="dica">O que está abaixo do mínimo que você marcou.</p>'+
+      '<p class="dica">O que está abaixo do mínimo que você marcou ou ficou negativo. Negativo quase sempre é compra ou contagem que faltou lançar.</p>'+
       '<div class="lista">'+compras+'</div></div>'
     : '<div class="aviso azul"><span class="ico">👍</span><div>Nada abaixo do mínimo por enquanto.</div></div>')+
     '<button class="btn marrom" data-perda="">Registrar perda ou cortesia</button>'+
@@ -4475,6 +4483,7 @@ T.metas=function(){
   var linhas=D.prods.map(function(p){
     var r=calc(p), meta=pnum(p.meta)||0;
     var rec=meta*(r.praticado||0);
+    if(meta>0 && !(r.praticado>0)) METAS_SEM_PRECO.push(p.nome);   /* V7.2 */
     var mc=meta*((r.praticado||0)*(1-pnum(D.cfg.par.impostos))-r.varUn);
     var min=r.rend ? meta*pnum(p.tempo)/r.rend : 0;
     totRec+=rec; totMC+=mc; totMin+=min;
@@ -4676,7 +4685,7 @@ T.dados=function(){
         'que também entrega .xlsx de verdade.')+'</p></div>'+
     '<div class="card '+(D.meta.backupEm?'':'laranja')+'"><h2>💾 Backup</h2>'+
       '<p class="dica">'+(D.meta.backupEm? 'Último backup: <b>'+esc(D.meta.backupEm)+'</b>.'
-        : 'Você ainda não fez nenhum. Os dados vivem só neste navegador — se limpar o cache, some tudo.')+'</p>'+
+        : 'Seus dados já ficam na nuvem (Supabase). Este backup é uma cópia extra e sua, fora do sistema: vale baixar uma vez por mês.')+'</p>'+
       '<button class="btn" data-bk="baixar">Baixar backup agora</button><div style="height:10px"></div>'+
       '<button class="btn suave" data-bk="restaurar">Restaurar de um arquivo</button>'+
       '<input type="file" id="arqImp" accept="application/json,.json" style="display:none">'+
@@ -4924,7 +4933,7 @@ function modalPagamento(){
 /*═════ Fornada (aceita meia fornada) ═════*/
 function modalFornada(cod){
   var p=prodDe(cod); if(!p) return;
-  var lotes=1, unidades=null;
+  var lotes=LOTES_SUGERIDOS[cod]||1, unidades=null; delete LOTES_SUGERIDOS[cod];   /* V7.3: vem das encomendas */
   function pinta(){
     var cat=catalogo(), c=consumo(p,lotes), r=calc(p), falta=[];
     var teorico=Math.round(r.rend*lotes);
@@ -6326,7 +6335,7 @@ function lojaBlocoBairros(){
    Status, que é onde se vê num relance se a loja está aberta. Durante a mesma
    sessão os chips continuam trocando de sub-aba normalmente. */
 var LOJA_ABA = 'status';
-var ABAS_LOJA=[['status','🟢','Status'],['produtos','📖','Produtos'],['adicionais','➕','Adicionais'],
+var ABAS_LOJA=[['status','🟢','Status'],['produtos','📖','Vitrine'],['adicionais','➕','Adicionais'],
                ['box','🎁','Box montado'],['agenda','📅','Agendamento'],
                ['entrega','🛵','Entrega'],['pagamentos','💳','Pagamentos'],['cupons','🎟️','Cupons'],['fidelidade','🎁','Fidelidade'],
                ['infos','🏪','Loja e divulgação'],['textos','✏️','Textos e opções']];
@@ -8339,6 +8348,7 @@ function modalCliente(id){
       '<div class="val">'+money(c.gasto)+'</div></div>'+
       '<div class="kpi"><div class="rot">Pedidos</div><div class="val">'+(c.pedidos||0)+'</div></div></div>')+
     (novo?'':htmlFidCliente(c))+
+    (novo?'':'<button class="btn suave" data-v73="repetir:'+c.id+'" style="margin:0 0 10px">🔁 Repetir o último pedido no Vender</button>')+
     campos(fs)+
     (d!=null?'<div class="aviso azul"><span class="ico">🎂</span><div>'+
       (d===0?'É hoje!':d===1?'É amanhã!':'Faltam '+d+' dias pro aniversário.')+'</div></div>':'')+
@@ -8662,6 +8672,8 @@ function htmlCrm(perfis){
         '<textarea id="crmMsg" rows="3" data-crmmsg="'+sel.k+'">'+esc(modelo)+'</textarea></label>'+
       (modelo.indexOf('{cupom}')>-1?'<label class="f"><span>Cupom para trazer de volta</span><input data-crmcfg="cupom" value="'+esc(km.cupom||'')+
         '" placeholder="Ex.: VOLTA10 (crie em Loja › Cupons)"></label>':'')+
+      (membros.filter(function(x){ return so9(x.c.tel); }).length>1?'<button class="btn" data-v73="fila:'+sel.k+'" style="margin:4px 0 10px">▶️ Enviar para o grupo, um por um ('+
+        membros.filter(function(x){ return so9(x.c.tel); }).length+')</button>':'')+
       (membros.length?'<div class="lista">'+membros.map(function(x){
         return '<div><div class="cresce"><div class="peq b corta">'+esc(x.c.nome)+
             (x.R?' <span class="tag rfvNotas" title="Recência, Frequência e Valor">R'+x.R+' F'+x.F+' V'+x.V+'</span>':'')+'</div>'+
@@ -9550,6 +9562,395 @@ function botaoDestaque(a){
   return '<button class="btn '+(on?'':'suave ')+'p" style="margin-top:6px" data-aval71="destacar:'+a.pedido_id+'">'+(on?'📌 No cardápio ✓':'📌 Mostrar no cardápio')+'</button>';
 }
 
+
+/*═══════ V7.2 · VARREDURA: ACESSIBILIDADE, METAS E LARGURA ═══════*/
+var METAS_SEM_PRECO=[];
+(function(){
+  var orig=T.metas;
+  T.metas=function(){
+    METAS_SEM_PRECO=[]; var h=orig.apply(this,arguments);
+    if(!METAS_SEM_PRECO.length) return h;
+    return '<div class="aviso laranja"><span class="ico">🏷️</span><div><b>'+METAS_SEM_PRECO.length+' produto(s) com meta e sem preço:</b> '+
+      esc(METAS_SEM_PRECO.slice(0,4).join(', '))+(METAS_SEM_PRECO.length>4?'…':'')+
+      '. A receita deles aparece zerada até você definir o preço em Preços.</div></div>'+h;
+  };
+})();
+/* todo campo sem rótulo ganha um nome acessível tirado da própria linha (leitor de
+   tela e preenchimento automático passam a saber o que é cada caixinha) */
+function rotularCampos(raiz){
+  raiz=raiz||document.getElementById('app'); if(!raiz) return;
+  Array.prototype.forEach.call(raiz.querySelectorAll('input:not([type=hidden]):not([aria-label]),textarea:not([aria-label]),select:not([aria-label])'),function(i){
+    if(i.closest('label') || (i.id && document.querySelector('label[for="'+i.id+'"]'))) return;
+    var linha=i.closest('tr,.lista>div,.f,.card>div')||i.parentNode, t='';
+    if(linha && linha.tagName==='TR' && linha.cells && linha.cells[0]) t=(linha.cells[0].textContent||'').replace(/\s+/g,' ').trim();
+    else if(linha){ var c=linha.cloneNode(true); Array.prototype.forEach.call(c.querySelectorAll('input,select,textarea,button'),function(x){ x.remove(); });
+      t=(c.textContent||'').replace(/\s+/g,' ').trim(); }
+    if(!t) t=i.placeholder||'';
+    if(t) i.setAttribute('aria-label',t.slice(0,80));
+  });
+}
+(function(){
+  var orig=desenhar;
+  desenhar=function(){ var r=orig.apply(this,arguments); try{ rotularCampos(); }catch(e){} return r; };
+})();
+
+
+/*═══════════════════════════════════════════════════════════════════════════
+  V7.3 · MELHORIAS DE USO (varredura tela por tela)
+    Encomendas: fases cabem na tela + “o que produzir” (hoje, amanhã, 7 dias)
+    Produzir: fornada já vem preenchida com o que as encomendas pedem
+    Clientes: lista de 30 em 30 · fila de envio para um grupo da RFV
+    Vender: mais vendidos primeiro · repetir o último pedido do cliente
+    Estoque: mínimo sugerido pelo consumo · Preços: sugerido em todos + alerta
+    Metas: repetir o mês passado · Ajustes: prévia, histórico e desfazer
+    Dados: backup automático semanal na nuvem · Raio-X: por que o lucro mudou
+    Loja: atalhos em cartões e nomes sem ambiguidade
+═══════════════════════════════════════════════════════════════════════════*/
+function isoDiaV73(d){ return new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10); }
+function diaMais(n){ var d=new Date(); d.setHours(12,0,0,0); return isoDiaV73(new Date(d.getTime()+n*864e5)); }
+
+/*── 1. o que produzir, somado das encomendas ──*/
+var PROD_DIA='amanha', LOTES_SUGERIDOS={};
+function necessidadeEncomendas(ate,de){
+  var soma={}, n=0;
+  (D.encomendas||[]).forEach(function(e){
+    if(e.status==='entregue' || !e.entrega || e.entrega<de || e.entrega>ate) return;
+    if(e.status==='pronto') return;                         /* já está feito */
+    n++;
+    (e.itens||[]).forEach(function(l){
+      var q=pnum(l.qtd)||0;
+      if((l.montagem||[]).length) l.montagem.forEach(function(m){ soma[m.cod]=(soma[m.cod]||0)+pnum(m.qtd)*q; });
+      else soma[l.cod]=(soma[l.cod]||0)+q;
+    });
+  });
+  return {soma:soma, encomendas:n};
+}
+function htmlProducaoDia(compacto){
+  var hj=diaMais(0), faixa={hoje:[hj,hj], amanha:[diaMais(1),diaMais(1)], semana:[hj,diaMais(6)]}[PROD_DIA];
+  var N=necessidadeEncomendas(faixa[1],faixa[0]);
+  var cods=Object.keys(N.soma).filter(function(c){ return prodDe(c); })
+    .sort(function(a,b){ return N.soma[b]-N.soma[a]; });
+  var chips=[['hoje','Hoje'],['amanha','Amanhã'],['semana','Próximos 7 dias']].map(function(x){
+    return '<button class="chip'+(PROD_DIA===x[0]?' on':'')+'" data-prodia="'+x[0]+'">'+x[1]+'</button>'; }).join('');
+  var linhas=cods.map(function(c){
+    var p=prodDe(c), r=calc(p), q=Math.ceil(N.soma[c]), est=Math.max(0,pnum(D.estoque.saldos[c])||0), falta=Math.max(0,q-est);
+    var lotes=r.rend>0?Math.max(0.5,Math.ceil(falta/r.rend*2)/2):1;
+    return '<div><div class="cresce"><div class="peq b corta">'+esc(p.nome)+'</div>'+
+      '<div class="mini fraco">'+q+' un pedidas'+(est?' · '+num(est,0)+' prontas':'')+
+        (falta&&r.rend?' · ≈ '+num(lotes,1)+' fornada'+(lotes>1?'s':''):'')+'</div></div>'+
+      (falta?'<button class="btn p" data-prodfaz="'+esc(c)+':'+lotes+'">👩‍🍳 Produzir</button>':'<span class="tag verde">coberto</span>')+'</div>';
+  }).join('');
+  return '<div class="card prodDia"><div class="entre"><h2 style="margin:0">🧁 O que produzir</h2><span class="mini fraco">'+N.encomendas+' encomenda(s)</span></div>'+
+    '<div class="chips" style="margin:8px 0">'+chips+'</div>'+
+    (linhas?'<div class="lista">'+linhas+'</div>':semNada('Nenhuma encomenda em aberto '+({hoje:'para hoje',amanha:'para amanhã',semana:'nos próximos 7 dias'}[PROD_DIA])+'.'))+
+    (compacto?'':'<p class="mini fraco" style="margin:8px 0 0">Soma os sabores das caixas montadas e desconta o que já está pronto no estoque. Encomendas já marcadas como “pronto” ficam de fora.</p>')+'</div>';
+}
+document.addEventListener('click',function(ev){
+  var b=ev.target.closest && ev.target.closest('[data-prodia],[data-prodfaz]'); if(!b) return;
+  if(b.hasAttribute('data-prodia')){ PROD_DIA=b.getAttribute('data-prodia'); return redesenharMantendo(); }
+  var q=b.getAttribute('data-prodfaz').split(':'); LOTES_SUGERIDOS[q[0]]=pnum(q[1])||1; modalFornada(q[0]);
+});
+(function(){
+  var oE=T.encomendas;
+  T.encomendas=function(){ var h=oE.apply(this,arguments), i=h.indexOf('<h3>Funil</h3>');
+    return i>-1 ? h.slice(0,i)+htmlProducaoDia(false)+h.slice(i) : htmlProducaoDia(false)+h; };
+  var oP=T.producao;
+  T.producao=function(){ return htmlProducaoDia(true)+oP.apply(this,arguments); };
+})();
+
+/*── 2. clientes: lista de 30 em 30 e fila de envio ──*/
+var CLI_LIMITE=30;
+function filtrarClientes(){
+  var q=chaveBusca(CLI_BUSCA).trim(), dg=so9(CLI_BUSCA), n=0, tot=0, mostrados=0;
+  Array.prototype.forEach.call(document.querySelectorAll('#cliTodos [data-busca]'),function(el){
+    var b=el.getAttribute('data-busca'), ok=!q || b.indexOf(q)>-1 || (dg.length>=3 && b.indexOf(dg)>-1);
+    tot++; if(ok) n++;
+    var ve=ok && (q || mostrados<CLI_LIMITE); if(ve) mostrados++;
+    el.style.display=ve?'':'none';
+  });
+  var r=$('#cliBuscaRes'); if(r) r.textContent=q?(n+' de '+tot+' cliente(s)'):'';
+  var m=$('#cliMais'); if(m){ var resta=q?0:n-mostrados; m.hidden=!(resta>0); m.textContent='Ver mais '+Math.min(30,resta)+' (faltam '+resta+')'; }
+}
+document.addEventListener('click',function(ev){
+  if(ev.target && ev.target.id==='cliMais'){ CLI_LIMITE+=30; filtrarClientes(); }
+});
+var FILA=null;
+function iniciarFila(k){
+  var membros=perfilClientes().filter(function(x){ return x.seg===k && so9(x.c.tel); }).sort(function(a,b){ return b.gasto-a.gasto; });
+  if(!membros.length) return toast('Ninguém com WhatsApp neste grupo');
+  FILA={k:k, ids:membros.map(function(x){ return x.c.id; }), i:0, enviados:0};
+  pintarFila();
+}
+function pintarFila(){
+  if(!FILA) return;
+  if(FILA.i>=FILA.ids.length){ var n=FILA.enviados; FILA=null; fechar(); return toast('Fila terminada: '+n+' mensagem(ns) aberta(s) ✅'); }
+  var c=clienteDe(FILA.ids[FILA.i]), s=segInfo(FILA.k);
+  var msg=c?msgCrm(FILA.k,c):'';
+  abrir('<h2>'+s.ic+' Fila de envio · '+esc(s.t)+'</h2>'+
+    '<div class="barra" style="margin:6px 0 10px"><i style="width:'+(FILA.i/FILA.ids.length*100).toFixed(0)+'%"></i></div>'+
+    '<p class="mini fraco">'+(FILA.i+1)+' de '+FILA.ids.length+' · '+FILA.enviados+' enviada(s)</p>'+
+    '<div class="card" style="margin:8px 0"><b>'+esc(c?c.nome:'')+'</b><div class="mini fraco">'+esc(c?c.tel:'')+'</div>'+
+      '<p class="peq" style="margin:8px 0 0;white-space:pre-wrap">'+esc(msg)+'</p></div>'+
+    '<p class="dica">Toque em Enviar: o WhatsApp abre com a mensagem pronta. Mande por lá e volte aqui para o próximo.</p>'+
+    '<div class="f2"><button class="btn suave" data-m="pular">Pular</button><button class="btn" data-m="enviar">💬 Enviar e ir para o próximo</button></div>'+
+    '<button class="btn suave" data-m="parar" style="margin-top:8px">Parar a fila</button>',
+    function(a){
+      if(a==='parar'){ FILA=null; return fechar(); }
+      if(a==='enviar'){ if(c) acaoCrm('zap:'+c.id); FILA.enviados++; }
+      if(a==='enviar'||a==='pular'){ FILA.i++; setTimeout(pintarFila,a==='enviar'?400:0); }
+    });
+}
+function msgCrmSeguro(c,m){ try{ return msgCrm(c,m); }catch(e){ return m; } }
+
+/*── 3. vender: mais vendidos primeiro e repetir o último pedido ──*/
+var ORDEM_PDV={em:0, rank:{}};
+function vendidos30(){
+  if(Date.now()-ORDEM_PDV.em<120000) return ORDEM_PDV.rank;
+  var de=diaMais(-29), rank={};
+  Object.keys(D.mov||{}).forEach(function(m){ var M=D.mov[m]; if(!M||M.arquivado) return;
+    (M.vendas||[]).forEach(function(v){ if(v.data<de) return; (v.itens||[]).forEach(function(l){ rank[l.cod]=(rank[l.cod]||0)+pnum(l.qtd); }); }); });
+  ORDEM_PDV={em:Date.now(), rank:rank}; return rank;
+}
+function prodsPorVenda(){
+  var r=vendidos30();
+  return D.prods.map(function(p,i){ return {p:p,i:i}; })
+    .sort(function(a,b){ return (pnum(r[b.p.cod])-pnum(r[a.p.cod])) || (a.i-b.i); }).map(function(x){ return x.p; });
+}
+function topVendidos(){ var r=vendidos30(); return Object.keys(r).sort(function(a,b){ return r[b]-r[a]; }).filter(function(c){ return r[c]>0; }).slice(0,3); }
+function ultimaVendaDe(c){
+  var alvo=chaveBusca(c.nome).trim(), nomes=[alvo].concat((c.nomes||[]).map(function(n){ return chaveBusca(n).trim(); })), ult=null;
+  Object.keys(D.mov||{}).forEach(function(m){ var M=D.mov[m]; if(!M||M.arquivado) return;
+    (M.vendas||[]).forEach(function(v){ if(!v.cliente || nomes.indexOf(chaveBusca(v.cliente).trim())<0) return;
+      if(!ult || (v.data+(v.hora||''))>(ult.data+(ult.hora||''))) ult=v; }); });
+  return ult;
+}
+function repetirPedido(cliId){
+  var c=clienteDe(cliId); if(!c) return;
+  var v=ultimaVendaDe(c); if(!v || !(v.itens||[]).length) return toast('Ainda não achei uma venda no nome de '+c.nome);
+  CARRINHO=[]; var fora=0;
+  v.itens.forEach(function(l){ if(prodDe(l.cod)) CARRINHO.push({cod:l.cod, qtd:pnum(l.qtd)}); else fora++; });
+  fechar(); ir('pdv'); toast('Último pedido de '+c.nome.split(' ')[0]+' ('+dataBR(v.data)+') na sacola'+(fora?' · '+fora+' item(ns) não existem mais':'')+'. Confira e escolha o cliente ao fechar.');
+}
+
+/*── 4. estoque: mínimo sugerido pelo consumo das fornadas ──*/
+function sugerirMinimos(){
+  var de=diaMais(-29), uso={};
+  Object.keys(D.mov||{}).forEach(function(m){ var M=D.mov[m]; if(!M||M.arquivado) return;
+    (M.fornadas||[]).forEach(function(f){ if(f.data<de) return; var c=f.consumo || (prodDe(f.prod)?consumo(prodDe(f.prod),pnum(f.lotes)||1):null); if(!c) return; Object.keys(c).forEach(function(k){ uso[k]=(uso[k]||0)+pnum(c[k]); }); }); });
+  var cat=catalogo(), itens=Object.keys(uso).filter(function(k){ return uso[k]>0; }).map(function(k){
+    var semana=uso[k]/30*7, unid=(cat[k]||{}).unid||'';
+    var arred=semana>=1000?Math.ceil(semana/100)*100:semana>=100?Math.ceil(semana/10)*10:Math.ceil(semana);
+    return {cod:k, nome:(cat[k]||{}).nome||k, unid:unid, atual:pnum(D.estoque.minimos[k]), sug:arred};
+  }).sort(function(a,b){ return a.nome.localeCompare(b.nome); });
+  if(!itens.length) return toast('Preciso de fornadas nos últimos 30 dias para calcular o consumo.');
+  abrir('<h2>✨ Mínimo sugerido</h2><p class="dica">Quanto você gasta em <b>uma semana</b>, pelas fornadas dos últimos 30 dias. '+
+      'Com esse mínimo, a lista de compras avisa com uma semana de folga.</p>'+
+    '<div class="rolax"><table><thead><tr><th>Insumo</th><th class="n">Hoje</th><th class="n">Sugerido</th></tr></thead><tbody>'+
+    itens.map(function(x){ return '<tr><td class="peq">'+esc(x.nome)+'</td><td class="n">'+(x.atual?num(x.atual,0)+' '+esc(x.unid):'—')+'</td>'+
+      '<td class="n b">'+num(x.sug,0)+' '+esc(x.unid)+'</td></tr>'; }).join('')+'</tbody></table></div>'+
+    '<div class="f2" style="margin-top:12px"><button class="btn suave" data-m="fechar">Cancelar</button><button class="btn" data-m="ok">Usar os sugeridos</button></div>',
+    function(a){ if(a!=='ok') return;
+      itens.forEach(function(x){ D.estoque.minimos[x.cod]=x.sug; });
+      salvar(true); try{ nvEstoque(itens.map(function(x){ return x.cod; })); }catch(e){}
+      fechar(); desenhar(); toast('Mínimos atualizados em '+itens.length+' insumos ✅'); });
+}
+(function(){
+  var oS=T.estoque;
+  T.estoque=function(){ return oS.apply(this,arguments)+'<button class="btn suave" data-v73="minimos" style="margin-top:10px">✨ Sugerir mínimos pelo consumo</button>'; };
+})();
+
+/*── 5. preços: sugerido em todos e quem está abaixo do mínimo ──*/
+(function(){
+  var oP=T.precos;
+  T.precos=function(){
+    var abaixo=D.prods.filter(function(p){ var r=calc(p); return r.praticado>0 && r.minimo>0 && r.praticado<r.minimo-0.005; });
+    var manuais=D.prods.filter(function(p){ return pnum(p.preco)>0; }).length;
+    return (abaixo.length?'<div class="aviso vermelho"><span class="ico">📉</span><div><b>'+abaixo.length+' produto(s) abaixo do preço mínimo</b> (cada venda dá prejuízo): '+
+        esc(abaixo.slice(0,4).map(function(p){ var r=calc(p); return p.nome+' '+money(r.praticado)+' < '+money(r.minimo); }).join(' · '))+'</div></div>':'')+
+      oP.apply(this,arguments)+
+      (manuais?'<button class="btn suave" data-v73="sugerido" style="margin-top:10px">Usar o preço sugerido no balcão em todos ('+manuais+' com preço manual)</button>':'');
+  };
+})();
+function usarSugeridoTodos(){
+  var lista=D.prods.filter(function(p){ return pnum(p.preco)>0; });
+  confirmar('Usar o preço sugerido em '+lista.length+' produto(s)?','O preço de balcão digitado some e passa a valer o sugerido pela sua margem. '+
+    'Os preços dos canais (iFood etc.) não mudam. Dá para desfazer em Ajustes › Histórico.','Usar o sugerido',function(){
+      lista.forEach(function(p){ registrarHist('prod:'+p.cod+':preco','Preço de '+p.nome,pnum(p.preco),0); p.preco=0; });
+      salvar(true); desenhar(); toast('Pronto: todos seguem o preço sugerido');
+    });
+}
+
+/*── 6. metas: repetir o mês passado ──*/
+function mesAnterior(m){ var a=+m.slice(0,4), b=+m.slice(5,7)-1; if(b<1){ b=12; a--; } return a+'-'+('0'+b).slice(-2); }
+function repetirMetas(){
+  var ant=mesAnterior(MES), M=D.mov[ant];
+  if(!M || M.arquivado || !(M.vendas||[]).length) return toast('Sem vendas detalhadas de '+ant.slice(5)+'/'+ant.slice(0,4)+' para copiar.');
+  var q={}; M.vendas.forEach(function(v){ (v.itens||[]).forEach(function(l){ q[l.cod]=(q[l.cod]||0)+pnum(l.qtd); }); });
+  confirmar('Usar as vendas de '+ant.slice(5)+'/'+ant.slice(0,4)+' como meta?','Cada produto recebe como meta o que vendeu no mês passado. Depois é só ajustar.','Usar',function(){
+    D.prods.forEach(function(p){ p.meta=Math.round(q[p.cod]||0); }); salvar(true); desenhar(); toast('Metas copiadas do mês passado ✅'); });
+}
+(function(){
+  var oM=T.metas;
+  T.metas=function(){ return '<button class="btn suave" data-v73="metas" style="margin-bottom:10px">🔁 Repetir as vendas do mês passado como meta</button>'+oM.apply(this,arguments); };
+})();
+
+/*── 7. ajustes: prévia do impacto, histórico e desfazer ──*/
+var ROTULO_AJ={margem:'Margem',impostos:'Impostos',capacidade:'Capacidade'};
+function lerCaminhoC(c){
+  var s=c.split(':');
+  try{
+    if(s[0]==='pct') return pnum(D.cfg.par[s[1]])*100;
+    if(s[0]==='par'||s[0]==='txt') return D.cfg.par[s[1]];
+    if(s[0]==='gram') return (D.cfg.gram||{})[s[1]];
+    if(s[0]==='prod'){ var p=prodDe(s[1]); return p?p[s[2]]:undefined; }
+    if(s[0]==='fixo') return D.custos.fixos[+s[1]][s[2]];
+    if(s[0]==='eq') return D.custos.equipe[+s[1]][s[2]];
+    if(s[0]==='canal') return pnum(D.cfg.canais[+s[1]][s[2]])*100;
+    if(s[0]==='meio') return pnum(D.cfg.meios[+s[1]][s[2]])*100;
+  }catch(e){}
+  return undefined;
+}
+function registrarHist(c,rot,antes,depois){
+  D.meta.histAjustes=[{id:uid(), c:c, rot:String(rot||c).slice(0,80), antes:antes, depois:depois, em:new Date().toISOString()}]
+    .concat(D.meta.histAjustes||[]).slice(0,40);
+}
+function sugeridos(){ var o={}; D.prods.forEach(function(p){ try{ o[p.cod]=calc(p).sugerido; }catch(e){} }); return o; }
+function rotuloCampo(el,c){
+  var l=el.closest('label'), s=l&&l.querySelector('span'); if(s&&s.textContent.trim()) return s.textContent.trim();
+  return el.getAttribute('aria-label')||c;
+}
+var AJ_PRE=null;
+document.addEventListener('focusin',function(ev){
+  var el=ev.target, c=el&&el.getAttribute&&el.getAttribute('data-c'); if(!c) return;
+  AJ_PRE={c:c, antes:lerCaminhoC(c), sug:sugeridos()};
+},true);
+document.addEventListener('change',function(ev){
+  var el=ev.target, c=el&&el.getAttribute&&el.getAttribute('data-c'); if(!c || /^prod:[^:]+:meta$/.test(c)) return;
+  var pre=(AJ_PRE&&AJ_PRE.c===c)?AJ_PRE:{c:c, antes:lerCaminhoC(c), sug:sugeridos()}, rot=rotuloCampo(el,c);
+  setTimeout(function(){                                   /* depois que o tratador principal gravou */
+    var depois=lerCaminhoC(c); if(String(depois)===String(pre.antes)) return;
+    registrarHist(c,rot,pre.antes,depois); salvar(true);
+    var agora=sugeridos(), mud=Object.keys(agora).filter(function(k){ return Math.abs(pnum(agora[k])-pnum(pre.sug[k]))>0.009; });
+    avisoAjuste(rot,pre.antes,depois,mud,pre.sug,agora,c);
+  },0);
+});
+function avisoAjuste(rot,antes,depois,mud,a,b,c){
+  var el=$('#avisoAjuste'); if(!el){ el=document.createElement('div'); el.id='avisoAjuste'; el.setAttribute('role','status'); document.body.appendChild(el); }
+  var ex=mud[0]?prodDe(mud[0]):null;
+  el.innerHTML='<div><b>'+esc(rot)+'</b>: '+esc(String(antes==null?'—':num(pnum(antes),2)))+' → '+esc(String(num(pnum(depois),2)))+
+    (mud.length?'<br><span class="mini">O preço sugerido de <b>'+mud.length+' produto(s)</b> mudou'+(ex?' (ex.: '+esc(ex.nome.split('—').pop().trim())+' '+money(a[mud[0]])+' → '+money(b[mud[0]])+')':'')+'.</span>':'')+'</div>'+
+    '<button class="btn p suave" data-v73="desfazerUltimo">Desfazer</button>';
+  el.className='on'; clearTimeout(el._t); el._t=setTimeout(function(){ el.className=''; },12000);
+}
+function aplicarCaminhoC(c,v){
+  var s=c.split(':');
+  if(s[0]==='pct') D.cfg.par[s[1]]=pnum(v)/100;
+  else if(s[0]==='par') D.cfg.par[s[1]]=pnum(v);
+  else if(s[0]==='txt') D.cfg.par[s[1]]=v;
+  else if(s[0]==='gram'){ D.cfg.gram=D.cfg.gram||{}; D.cfg.gram[s[1]]=pnum(v); }
+  else if(s[0]==='prod'){ var p=prodDe(s[1]); if(p) p[s[2]]=v; }
+  else if(s[0]==='fixo') D.custos.fixos[+s[1]][s[2]]=v;
+  else if(s[0]==='eq') D.custos.equipe[+s[1]][s[2]]=v;
+  else if(s[0]==='canal') D.cfg.canais[+s[1]][s[2]]=pnum(v)/100;
+  else if(s[0]==='meio') D.cfg.meios[+s[1]][s[2]]=pnum(v)/100;
+}
+function desfazerHist(id){
+  var h=(D.meta.histAjustes||[]).filter(function(x){ return x.id===id; })[0]; if(!h) return;
+  try{ aplicarCaminhoC(h.c,h.antes); }catch(e){ return toast('Esse item não existe mais'); }
+  registrarHist(h.c,h.rot+' (desfeito)',h.depois,h.antes);
+  salvar(true); var a=$('#avisoAjuste'); if(a) a.className=''; desenhar(); toast('Desfeito: '+h.rot);
+}
+(function(){
+  var oA=T.ajustes;
+  T.ajustes=function(){
+    var h=(D.meta.histAjustes||[]).slice(0,15);
+    return oA.apply(this,arguments)+'<h3>Histórico de alterações</h3><div class="card">'+(h.length?'<div class="lista">'+h.map(function(x){
+      return '<div><div class="cresce"><div class="peq b corta">'+esc(x.rot)+'</div><div class="mini fraco">'+
+        esc(String(x.antes==null?'—':x.antes))+' → '+esc(String(x.depois))+' · '+new Date(x.em).toLocaleString('pt-BR').slice(0,16)+'</div></div>'+
+        '<button class="btn suave p" data-v73="desfazer:'+x.id+'">Desfazer</button></div>'; }).join('')+'</div>'
+      :semNada('Nada alterado ainda. Cada mudança aqui fica registrada e pode ser desfeita.'))+'</div>';
+  };
+})();
+
+/*── 8. dados: backup automático semanal na nuvem (4 cópias que se revezam) ──*/
+function backupAutomatico(){
+  if(!supabaseClient || EMERGENCIA || BLOQUEADO) return;
+  var ult=D.meta.autoBackupEm?Date.parse(D.meta.autoBackupEm):0;
+  if(ult && Date.now()-ult<7*864e5) return;
+  var n=((pnum(D.meta.autoBackupN)||0)%4)+1, em=new Date().toISOString();
+  Promise.resolve(supabaseClient.from('configuracoes').upsert({chave:'backup_auto_'+n, dados:{em:em, versao:VERSAO_ERP, D:D}},{onConflict:'chave'}))
+    .then(function(r){ if(r && r.error) return; D.meta.autoBackupEm=em; D.meta.autoBackupN=n; salvar(true); }).catch(function(){});
+}
+function baixarBackupNuvem(){
+  if(!supabaseClient) return toast('Sem conexão com a nuvem agora');
+  Promise.resolve(supabaseClient.from('configuracoes').select('chave,dados').in('chave',['backup_auto_1','backup_auto_2','backup_auto_3','backup_auto_4'])).then(function(r){
+    var l=((r&&r.data)||[]).filter(function(x){ return x.dados&&x.dados.em; }).sort(function(a,b){ return String(b.dados.em).localeCompare(String(a.dados.em)); });
+    if(!l.length) return toast('Ainda não há cópia automática. A primeira sai nesta semana.');
+    abrir('<h2>☁️ Cópias automáticas</h2><p class="dica">Uma por semana, as 4 mais recentes. Baixe e use “Restaurar” se precisar voltar no tempo.</p>'+
+      '<div class="lista">'+l.map(function(x,i){ return '<div><div class="cresce peq b">'+new Date(x.dados.em).toLocaleString('pt-BR').slice(0,16)+
+        ' <span class="mini fraco">v'+esc(x.dados.versao||'')+'</span></div><button class="btn suave p" data-m="b:'+i+'">⬇️ Baixar</button></div>'; }).join('')+'</div>'+
+      '<button class="btn suave" data-m="fechar" style="margin-top:10px">Fechar</button>',
+      function(a){ var m=/^b:(\d+)$/.exec(a); if(!m) return; var x=l[+m[1]];
+        baixarArquivo(new Blob([JSON.stringify(x.dados.D,null,1)],{type:'application/json'}),'tudobrow-backup-auto-'+String(x.dados.em).slice(0,10)+'.json'); });
+  }).catch(function(){ toast('Não consegui buscar as cópias agora'); });
+}
+(function(){
+  var oD=T.dados;
+  T.dados=function(){
+    var h=oD.apply(this,arguments);
+    var auto=D.meta.autoBackupEm?'Última cópia automática: <b>'+new Date(D.meta.autoBackupEm).toLocaleString('pt-BR').slice(0,16)+'</b>.':'A primeira cópia automática sai nesta semana.';
+    return h+'<div class="card"><h2>☁️ Backup automático</h2><p class="dica">Toda semana o ERP guarda sozinho uma cópia completa na nuvem, '+
+      'com as 4 mais recentes se revezando. '+auto+'</p><button class="btn suave" data-v73="nuvem">Ver e baixar as cópias</button></div>';
+  };
+})();
+
+/*── 9. raio-x: por que o lucro mudou ──*/
+function htmlPorqueLucro(){
+  var ant=mesAnterior(MES); if(!D.mov[ant]) return '';
+  var a, b; try{ a=raioX(MES); b=raioX(ant); }catch(e){ return ''; }
+  if(!b || !(b.fat>0)) return '';
+  var itens=[['fat','Faturamento',1],['cvar','Custo dos produtos',-1],['taxas','Taxas de canais e maquininha',-1],['imp','Impostos',-1],
+    ['fix','Custos fixos',-1],['perdas','Perdas e cortesias',-1],['quebras','Quebras de estoque',-1]]
+    .map(function(x){ var d=(pnum(a[x[0]])-pnum(b[x[0]]))*x[2]; return {rot:x[1], efeito:d, k:x[0], de:pnum(b[x[0]]), para:pnum(a[x[0]])}; })
+    .filter(function(x){ return Math.abs(x.efeito)>=1; }).sort(function(x,y){ return Math.abs(y.efeito)-Math.abs(x.efeito); }).slice(0,3);
+  var dl=pnum(a.lucro)-pnum(b.lucro);
+  if(!itens.length) return '';
+  return '<div class="card"><h2>🔍 Por que o lucro '+(dl>=0?'subiu':'caiu')+' <span class="num '+(dl>=0?'verde':'vermelho')+'">'+(dl>=0?'+':'−')+money(Math.abs(dl))+'</span></h2>'+
+    '<p class="dica" style="margin:4px 0 8px">Comparado com '+ant.slice(5)+'/'+ant.slice(0,4)+'. O que mais pesou:</p><div class="lista">'+
+    itens.map(function(x){ return '<div><div class="cresce"><div class="peq b">'+esc(x.rot)+'</div><div class="mini fraco">'+money(x.de)+' → '+money(x.para)+'</div></div>'+
+      '<div class="num peq b '+(x.efeito>=0?'verde':'vermelho')+'">'+(x.efeito>=0?'+':'−')+money(Math.abs(x.efeito))+' no lucro</div></div>'; }).join('')+
+    '</div>'+(MES===hoje().slice(0,7)?'<p class="mini fraco" style="margin:8px 0 0">O mês atual ainda não terminou: a comparação fica justa no fim do mês.</p>':'')+'</div>';
+}
+(function(){
+  var oR=T.raiox;
+  T.raiox=function(){ var h=oR.apply(this,arguments), p=htmlPorqueLucro(), i=h.indexOf('<h3>');
+    return !p ? h : (i>-1 ? h.slice(0,i)+p+h.slice(i) : h+p); };
+})();
+
+/*── 10. loja: atalhos em cartões na aba Status ──*/
+var DESC_LOJA={status:'Abrir, fechar e horário',produtos:'O que aparece no cardápio e as fotos',adicionais:'Extras cobrados à parte',
+  box:'Caixas com sabores à escolha',agenda:'Pedidos para outro dia',entrega:'Área, bairros e taxa',pagamentos:'Pix, cartão e dinheiro',
+  cupons:'Descontos por código',fidelidade:'Pontos e recompensas',infos:'Nome, WhatsApp, link e QR',textos:'Mensagens, CPF, cancelamento'};
+function htmlAtalhosLoja(){
+  return '<h3>O que você quer ajustar?</h3><div class="atalhosLoja">'+ABAS_LOJA.filter(function(a){ return a[0]!=='status'; }).map(function(a){
+    return '<button class="atalho" data-lojaaba="'+a[0]+'"><span class="atIc" aria-hidden="true">'+a[1]+'</span><b>'+esc(a[2])+'</b><small>'+esc(DESC_LOJA[a[0]]||'')+'</small></button>'; }).join('')+'</div>';
+}
+
+document.addEventListener('click',function(ev){
+  var b=ev.target.closest && ev.target.closest('[data-v73]'); if(!b) return;
+  var q=b.getAttribute('data-v73').split(':');
+  if(q[0]==='minimos') return sugerirMinimos();
+  if(q[0]==='sugerido') return usarSugeridoTodos();
+  if(q[0]==='metas') return repetirMetas();
+  if(q[0]==='desfazer') return desfazerHist(q.slice(1).join(':'));
+  if(q[0]==='desfazerUltimo'){ var h=(D.meta.histAjustes||[])[0]; return h&&desfazerHist(h.id); }
+  if(q[0]==='nuvem') return baixarBackupNuvem();
+  if(q[0]==='fila') return iniciarFila(q[1]);
+  if(q[0]==='repetir') return repetirPedido(q[1]);
+});
+
+(function(){ var o=lojaSecaoStatus; lojaSecaoStatus=function(){ return o.apply(this,arguments)+htmlAtalhosLoja(); }; })();
+
 /*───────────────────────── EVENTOS ─────────────────────────*/
 /* V6.6 · renomeia o produto do box quando ele passou a aceitar os dois tamanhos */
 document.addEventListener('click',function(ev){
@@ -9838,7 +10239,7 @@ $('#bMais').addEventListener('click',function(){
     '<p class="dica">Preços, cadastros, ajustes e relatórios estão trancados. '+
     'Toque no cadeado lá em cima e digite o PIN pra liberar.</p>'+
     '<button class="btn" data-m="fechar">Entendi</button>');
-  var itens=[['catalogo','📖','Gestão de Catálogo','fotos, preços e o que está no ar no cardápio'],
+  var itens=[['catalogo','📖','Vitrine do cardápio','fotos, preços e o que está no ar no cardápio'],
     ['loja_virtual','🏪','Loja Virtual','status, horário e formas de entrega'],
     ['precos','🏷️','Preços','custo, balcão, iFood e 99Food'],
     ['metas','🎯','Metas de produção','quanto vender e se cabe no seu tempo'],
@@ -9973,7 +10374,7 @@ setInterval(pulsoDeRede, 20000);
   e continua publicando o cardápio no formato antigo. Foi assim que o box
   apareceu com R$ 6,00. Agora o ERP confere a cada 5 minutos (e sempre que
   você volta para a aba) se existe versão nova e mostra o botão de atualizar. */
-var VERSAO_ERP='7.1';
+var VERSAO_ERP='7.3';
 function conferirVersaoErp(){
   if(!/^https?:$/.test(location.protocol) || !window.fetch) return;
   fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){ return r.ok?r.text():''; }).then(function(t){
