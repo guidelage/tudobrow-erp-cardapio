@@ -3177,6 +3177,7 @@ function aplicarSnapshot(s){
   CARD.linkGoogle = (s.avaliacoes && s.avaliacoes.linkGoogle) || '';
   CARD.cancelamento = s.cancelamento || {janelaMin:5};
   pintarNotaLoja(); buscarMeusPontos();
+  CARD.rastreio = s.rastreio || {}; ligarRastreio();   /* V7.4 */
   if(s.boasVindas){ CARD.boasVindas=s.boasVindas; CUPOM_BOAS_VINDAS=s.boasVindas.codigo||CUPOM_BOAS_VINDAS;
     var bv=$('#bvCupom'); if(bv) bv.textContent=CUPOM_BOAS_VINDAS; }
   var l=s.loja||{};
@@ -4994,6 +4995,41 @@ document.addEventListener('click',function(ev){
   var img=t.closest && t.closest('.prodFoto img'); if(img && img.src){ ev.preventDefault(); abrirZoom(img.currentSrc||img.src, img.alt); }
 });
 document.addEventListener('keydown',function(e){ if(e.key==='Escape') fecharZoom(); });
+
+/*════════ V7.4 · PIXEL DA META E GOOGLE ANALYTICS ════════
+  Só carrega algo de fora se você colocou o ID no ERP (Loja › Loja e
+  divulgação › Anúncios e medição). Os eventos seguem o funil do medir().  */
+var RASTREIO_LIGADO={px:'',ga:''};
+function ligarRastreio(){
+  var r=CARD.rastreio||{};
+  if(r.metaPixel && RASTREIO_LIGADO.px!==r.metaPixel && /^\d{10,20}$/.test(r.metaPixel)){
+    RASTREIO_LIGADO.px=r.metaPixel;
+    !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+      if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;
+      s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+    fbq('init',r.metaPixel); fbq('track','PageView');
+  }
+  if(r.ga4 && RASTREIO_LIGADO.ga!==r.ga4 && /^G-[A-Z0-9]{4,15}$/.test(r.ga4)){
+    RASTREIO_LIGADO.ga=r.ga4;
+    var sc=document.createElement('script'); sc.async=true; sc.src='https://www.googletagmanager.com/gtag/js?id='+encodeURIComponent(r.ga4); document.head.appendChild(sc);
+    window.dataLayer=window.dataLayer||[]; window.gtag=function(){ window.dataLayer.push(arguments); };
+    gtag('js',new Date()); gtag('config',r.ga4);
+  }
+}
+var ULT_EVENTO={k:'',t:0};
+function eventoAnuncio(tipo,item){
+  try{
+    var chave=tipo; if(chave===ULT_EVENTO.k && Date.now()-ULT_EVENTO.t<1500) return;   /* o mesmo clique não conta 2× */
+    ULT_EVENTO={k:chave,t:Date.now()};
+    var val=n2(item&&(item.valor||item.preco))||0, cod=item&&item.cod, nome=item&&item.nome;
+    if(tipo==='checkout'||tipo==='pedido'){ try{ val=Math.max(val,subtotal()-desconto()); }catch(e){} }
+    var mapa={produto:['ViewContent','view_item'], sacola:['AddToCart','add_to_cart'], checkout:['InitiateCheckout','begin_checkout'], pedido:['Purchase','purchase']}[tipo];
+    if(!mapa) return;
+    if(window.fbq && RASTREIO_LIGADO.px) fbq('track',mapa[0],{currency:'BRL', value:val, content_ids:cod?[cod]:undefined, content_name:nome, content_type:'product'});
+    if(window.gtag && RASTREIO_LIGADO.ga) gtag('event',mapa[1],{currency:'BRL', value:val, items:cod?[{item_id:cod, item_name:nome, price:val}]:undefined});
+  }catch(e){}
+}
+(function(){ var o=medir; medir=function(tipo,item){ var r=o.apply(this,arguments); eventoAnuncio(tipo,item); return r; }; })();
 
 /*──────── INÍCIO ────────*/
 window.onload=function(){
