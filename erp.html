@@ -976,6 +976,72 @@ nav button{position:relative}
 .horDatas{margin-top:12px}
 .horDatas summary{cursor:pointer;font-weight:600;font-size:13px;color:var(--laranja-esc)}
 .linkzinho{background:none;border:0;padding:0;font:inherit;font-size:12.5px;font-weight:600;color:var(--laranja-esc);cursor:pointer;text-decoration:underline}
+
+/*──────── V7.0 · RFV, fidelidade, avaliações, descontos e cancelamentos ────────*/
+.seg-campeao{--c:#1f7a44;--bg:#5fcf8e} .seg-fiel{--c:#2e9d5c;--bg:#a5e3bd} .seg-potencial{--c:#4caf50;--bg:#d3f1dd}
+.seg-promissor{--c:#7cc68c;--bg:#e6f7ea} .seg-novo{--c:#26c1ff;--bg:#def3fc} .seg-atencao{--c:#e0a100;--bg:#fde8a9}
+.seg-dormente{--c:#f39c12;--bg:#fbdcb9} .seg-risco{--c:#f9451b;--bg:#fbd0cf} .seg-naoperder{--c:#b0243f;--bg:#f7e2e6}
+.seg-hibernando{--c:#c0301a;--bg:#f4a3a4} .seg-perdido{--c:#8f1d10;--bg:#ec7f81} .seg-sem{--c:#bbb;--bg:#eee}
+.rfvCaixa{display:grid;grid-template-columns:16px 14px minmax(0,1fr);gap:0 5px;margin:8px 0 12px}
+.rfvEixoY{grid-row:1;grid-column:1;writing-mode:vertical-rl;transform:rotate(180deg);font-size:11px;font-weight:600;color:var(--fraco);text-align:center}
+.rfvNumsY{grid-row:1;grid-column:2;display:grid;grid-template-rows:repeat(5,1fr);font-size:11px;color:var(--fraco);align-items:center;text-align:right}
+.rfvGrade{grid-row:1;grid-column:3;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(5,minmax(60px,auto));border-radius:14px;overflow:hidden}
+.rfvCel{position:relative;background:var(--bg);border:0 solid var(--creme);cursor:pointer;min-width:0;transition:opacity .15s}
+.rfvCel.bt{border-top-width:2px}.rfvCel.bb{border-bottom-width:2px}.rfvCel.bl{border-left-width:2px}.rfvCel.br{border-right-width:2px}
+.rfvRot{position:absolute;left:6px;right:5px;top:5px;z-index:1;font-size:11px;line-height:1.2;pointer-events:none;color:var(--marrom)}
+.rfvRot.larga{right:calc(-100% + 8px)}
+.rfvRot b{display:block;font-family:var(--titulo);font-weight:600;font-size:12.5px;line-height:1.15}
+.rfvRot{overflow-wrap:normal;word-break:normal;hyphens:manual}
+.rfvCel{outline:1px solid var(--bg);outline-offset:0}
+.rfvC{display:none}
+@media(max-width:400px){ .rfvRot b{font-size:10.3px!important} .rfvRot{font-size:9.5px!important} }
+@media(max-width:560px){ .rfvL{display:none} .rfvC{display:inline} .rfvRot{font-size:10.5px;left:4px;right:3px;top:4px} .rfvRot b{font-size:11.5px} .rfvGrade{grid-template-rows:repeat(5,minmax(64px,auto))} }
+.rfvGrade .rfvCel:hover{filter:brightness(.96)}
+.rfvCaixa.filtrando .rfvCel:not(.on){opacity:.35}
+.rfvNumsX{grid-row:2;grid-column:3;display:grid;grid-template-columns:repeat(5,1fr);font-size:11px;color:var(--fraco);text-align:center;margin-top:3px}
+.rfvEixoX{grid-row:3;grid-column:3;text-align:center;font-size:11px;font-weight:600;color:var(--fraco)}
+.crmSeg{border-left-color:var(--c,#ccc)}
+.rfvNotas{font-size:10px;padding:1px 6px;background:rgba(89,45,23,.07);font-variant-numeric:tabular-nums}
+.rfvCols{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.rfvColT{font-family:var(--titulo);font-size:15px}
+.rfvCol p{margin:2px 0 8px}
+.rfvLinha{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+.rfvNota{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13px}
+.rfvNota.n5{background:#5fcf8e}.rfvNota.n4{background:#a5e3bd}.rfvNota.n3{background:#fde8a9}.rfvNota.n2{background:#fbd0cf}.rfvNota.n1{background:#ec7f81}
+.rfvFx{flex:1;display:flex;align-items:center;flex-wrap:wrap;gap:4px;font-size:13px;border:1px solid var(--linha);border-radius:10px;padding:5px 8px;min-height:38px}
+.rfvIn{width:66px!important;padding:5px 7px!important;min-height:0!important}
+.cliBusca{width:100%;padding:11px 14px;border-radius:12px;border:1px solid var(--linha);background:#fff}
+.fidRec{display:grid;grid-template-columns:minmax(0,1fr) 90px 110px auto;gap:8px;align-items:end;border-bottom:1px dashed var(--linha);padding-bottom:6px;margin-bottom:8px}
+.fidRec .f{margin:0}
+@media(max-width:520px){ .fidRec{grid-template-columns:1fr 1fr auto} .fidRec .f:first-child{grid-column:1 / -1} }
+.fidCli{background:#fff5ec;margin:10px 0}
+.algAtalhos{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:-4px 0 12px}
+.algAtalhos .chip{padding:5px 10px;font-size:12.5px}
+.motChips{flex-wrap:wrap}
+.estrelas{color:#f5a623;letter-spacing:1px;font-size:14px;white-space:nowrap}
+.estrelas i{font-style:normal;color:rgba(89,45,23,.18)}
+.anlKpi .estrelas{display:block;font-size:13px;color:#f5a623}
+.avDist{display:grid;grid-template-columns:34px minmax(0,1fr) 34px;gap:8px;align-items:center;margin:6px 0}
+.avDist .funilBarra{margin:0}
+.avItem{padding:10px 0;border-bottom:1px solid var(--linha)}
+.avItem:last-child{border-bottom:0}
+.avItem.pendente{background:linear-gradient(90deg,rgba(192,48,26,.07),transparent);border-radius:10px;padding:10px}
+.tempos{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.tempoItem{display:flex;gap:10px;align-items:flex-start;background:var(--creme2);border-radius:var(--r-p);padding:10px 12px}
+.tempoIc{font-size:20px;line-height:1}
+.tempoItem b{display:block;font-family:var(--titulo);font-size:20px;line-height:1.15;margin:2px 0}
+.tempoItem .mini{display:block}
+.tempoItem .var,.tempoItem .varZero{display:block;line-height:1.3}
+.cancGrade{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.cancTab{flex:1 1 300px;min-width:0}
+.cancTab td:first-child{min-width:130px}
+.rosca{width:150px;height:150px;border-radius:50%;flex:none;display:grid;place-items:center;margin:auto}
+.rosca span{width:84px;height:84px;border-radius:50%;background:var(--creme)}
+.pontoCor{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:0}
+.anlAbas{margin-bottom:6px}
+.anlDia .anlDuo{flex:1 1 0;min-height:0;height:auto}   /* a barra não passa por cima da data */
+.anlDia .anlRot{display:block;min-height:14px;line-height:14px;overflow:visible}
+@media(prefers-reduced-motion:reduce){ .rfvCel{transition:none} }
 </style>
 </head>
 <body class="deslogado">
@@ -1005,7 +1071,7 @@ nav button{position:relative}
   <div>
     <div class="linhaTit">
       <span class="tit" id="hTit">TudoBrow!</span>
-      <span class="ver">v6.9</span>
+      <span class="ver">v7.0</span>
       <button class="pilula" id="hLoja" data-ir="loja_virtual" type="button"
               aria-label="Status da loja virtual" title="Abrir Loja Virtual"><i></i><span class="pTxt">Loja</span></button>
     </div>
@@ -1480,6 +1546,7 @@ function linhaCliente(c){
   var l={ id:c.id, nome:c.nome||'', tel:c.tel||'', nasc:c.nasc||null, obs:c.obs||'',
            pedidos:pnum(c.pedidos), gasto:pnum(c.gasto), ultima_compra:c.ultimaCompra||null };
   if(CLI_NOMES_OK) l.nomes=(c.nomes||[]).slice(0,20);
+  if(CLI_PONTOS_OK){ l.pontos=pnum(c.pontos); l.pontos_log=(c.pontosLog||[]).slice(0,30); }   /* V7.0 */
   return l;
 }
 function nvCliente(c){
@@ -1646,10 +1713,13 @@ function montarD(L){
   /* V6.8: a coluna "nomes" (nomes anteriores do cliente) só existe depois do
      SQL 6.8. Enquanto ela não existir, o ERP não tenta gravá-la. */
   if(L.cli.length) CLI_NOMES_OK = Object.prototype.hasOwnProperty.call(L.cli[0],'nomes');
+  /* V7.0: pontos de fidelidade só existem depois do SQL 7.0 (sem clientes, pergunta ao banco) */
+  if(L.cli.length) CLI_PONTOS_OK = Object.prototype.hasOwnProperty.call(L.cli[0],'pontos');
+  else setTimeout(sondarColunaPontos,0);
   L.cli.forEach(function(r){
     novo.clientes.push({ id:r.id, nome:r.nome, tel:r.tel||'', nasc:r.nasc||'', obs:r.obs||'',
       pedidos:pnum(r.pedidos), gasto:pnum(r.gasto), ultimaCompra:r.ultima_compra||'',
-      nomes:Array.isArray(r.nomes)?r.nomes:[] });
+      nomes:Array.isArray(r.nomes)?r.nomes:[], pontos:pnum(r.pontos), pontosLog:Array.isArray(r.pontos_log)?r.pontos_log:[] });
   });
   L.enc.forEach(function(r){
     var e=r.dados||{}; e.id=r.id; e.status=r.status||e.status||'agendado';
@@ -1730,7 +1800,9 @@ function normalizarD(){
     if(c.nasc===undefined) c.nasc='';
     if(c.obs===undefined) c.obs='';
     if(c.gasto===undefined) c.gasto=0;
-    if(c.pedidos===undefined) c.pedidos=0; });
+    if(c.pedidos===undefined) c.pedidos=0;
+    if(c.pontos===undefined) c.pontos=0;
+    if(!Array.isArray(c.pontosLog)) c.pontosLog=[]; });
 }
 
 /* A nuvem respondeu: tira o app do modo de emergência e reenvia o estado, se ficou sujo */
@@ -2168,6 +2240,7 @@ function lancarVenda(itens,canal,pagamentos,origem,cliente,extra){
     qtd:itens.reduce(function(s,it){ return s+pnum(it.qtd); },0),
     subtotal:subtotal, desconto:desconto, descontoTipo:extra.descontoTipo||'reais',
     descontoPct:pnum(extra.descontoPct), frete:frete,
+    cupom:extra.cupom||'', descPontos:Math.min(desconto,pnum(extra.descPontos)),   /* V7.0 · análise de descontos */
     valorPedido:totalPedido, adiantado:adiantado,
     total:recebidoAgora, receita:receitaAgora,
     taxaCanal:txCanal, taxaRS:taxaRS, custoVar:custoVar };
@@ -2979,6 +3052,7 @@ function carregarPedidos(){
 }
 function ligarPedidos(){
   if(PED.ligado || !supabaseClient) return; PED.ligado=true;
+  setTimeout(carregarAvaliacoes,8000);          /* V7.0 */
   carregarPedidos();
   setInterval(carregarPedidos,30000);
   document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') carregarPedidos(); });
@@ -3057,7 +3131,7 @@ function htmlPedidosOnline(){
         '<div class="mini fraco">'+esc(d.pagamentoNome||'')+'</div></div></div>'+
       '<div class="peq" style="margin:8px 0">'+esc(itensPedidoTxt(d))+'</div>'+
       (d.modo==='delivery'&&en.endereco?'<div class="mini">📍 '+esc(en.endereco)+'</div>':'')+
-      (d.obs?'<div class="mini fraco">📝 '+esc(d.obs)+'</div>':'')+
+      (d.obs?'<div class="mini fraco">📝 '+esc(d.obs)+'</div>':'')+linhasPedidoV7(d)+
       /* V6.7 · o servidor conferiu o cupom pelo WhatsApp do cliente */
       (recusa
         ? '<div class="aviso vermelho" style="margin:8px 0 0"><span class="ico">🎟️</span><div>O cliente usou o cupom <b>'+esc(d.cupom)+'</b>'+
@@ -3225,6 +3299,7 @@ function aceitarPedido(id,marcarPago,semCupom){
     obs:[d.obs, d.pagamentoNome?'Pagamento: '+d.pagamentoNome:'',
          d.cupom?(semCupom?'Cupom '+d.cupom+' NÃO aplicado ('+(MOTIVO_CUPOM[d.cupomRecusado]||'inválido')+')':'Cupom '+d.cupom):''].filter(Boolean).join(' · '),
     origem:'cardapio', pedidoNum:'#'+p.numero, pedidoId:p.id,
+    cupom:(!semCupom && d.cupom)?String(d.cupom).toUpperCase():'', cpf:d.cpf||'', querPontos:!!d.querPontos,
     modoEntrega:d.modo||'retirada', endereco:d.modo==='delivery'?(en.endereco||''):''};
   D.encomendas.push(e); salvar(true); nvEncomenda(e);
   /* V6.1: quando você confirma que o PIX caiu, o valor entra como adiantamento
@@ -3243,17 +3318,6 @@ function aceitarPedido(id,marcarPago,semCupom){
       : 'Pedido #'+p.numero+' virou encomenda ✅'+
         (d.pagamento==='pix'||d.pagamento==='cartao'?' Lance o pagamento quando confirmar.':''));
   }).catch(function(){ toast('Encomenda criada, mas não consegui marcar o pedido como aceito. Tente de novo.'); redesenharMantendo(); });
-}
-function recusarPedido(id){
-  var p=pedidoDe(id); if(!p) return;
-  var cli=(p.dados||{}).cliente||{};
-  confirmar('Recusar o pedido #'+p.numero+'?','Ele fica no histórico como recusado.'+(so9(cli.tel)?' Em seguida abro o WhatsApp para você avisar o cliente.':''),'Recusar',function(){
-    marcarPedido(p,'recusado').then(function(){
-      pintarBadgePedidos(); redesenharMantendo(); toast('Pedido #'+p.numero+' recusado');
-      if(so9(cli.tel)) try{ window.open(urlZap(cli.tel,'Oi '+(cli.nome||'')+'! Aqui é da '+(D.cfg.par.negocio||'TudoBrow!')+
-        '. Infelizmente não vamos conseguir atender o pedido #'+p.numero+' agora 😔 Posso te ajudar com outra opção?'),'_blank'); }catch(e){}
-    }).catch(function(){ toast('Não consegui recusar agora. Confira a internet.'); });
-  });
 }
 function acaoPedido(a){
   var q=a.split(':'), id=q.slice(1).join(':');
@@ -3330,7 +3394,7 @@ T.encomendas=function(){
     return '<div class="card" style="padding:14px" data-enc-card="'+esc(e.id)+'">'+
       '<div class="entre" style="align-items:flex-start">'+
         '<div class="cresce"><div class="b" style="font-family:var(--titulo);font-size:16px">'+
-          esc(e.cliente||'Sem nome')+' '+quando+(e.pedidoNum?' <span class="tag azul">'+esc(e.pedidoNum)+'</span>':'')+'</div>'+
+          esc(e.cliente||'Sem nome')+' '+quando+(e.pedidoNum?' <span class="tag azul">'+esc(e.pedidoNum)+'</span>':'')+tagsEncomendaV7(e)+'</div>'+
         '<div class="mini fraco" style="margin-top:2px">'+fi.ic+' '+fi.t+' · entrega '+dataBR(e.entrega)+(e.hora?' às '+esc(e.hora):'')+
         ' · '+esc(e.canal||'')+'</div></div>'+
         '<div style="text-align:right"><div class="num b">'+money(tot)+'</div>'+
@@ -3340,7 +3404,7 @@ T.encomendas=function(){
         (pnum(e.frete)?'<div class="mini fraco">+ entrega '+money(e.frete)+'</div>':'')+
         (pnum(e.desconto)?'<div class="mini fraco">− desconto '+money(e.desconto)+'</div>':'')+
         (e.endereco?'<div class="mini" style="margin-top:4px">📍 '+esc(e.endereco)+'</div>':'')+
-        (e.obs?'<div class="mini fraco" style="margin-top:4px">📝 '+esc(e.obs)+'</div>':'')+'</div>'+
+        (e.obs?'<div class="mini fraco" style="margin-top:4px">📝 '+esc(e.obs)+'</div>':'')+detalhesEncomendaV7(e)+'</div>'+
       (pagos?'<div class="lista" style="margin-bottom:10px">'+pagos+'</div>':'')+
       '<div class="envolve">'+
         (prox?'<button class="btn p" data-fase-ok="'+e.id+':'+prox+'">'+rotProx+'</button>':'')+
@@ -3349,7 +3413,7 @@ T.encomendas=function(){
         (so9(e.tel)?'<button class="btn suave p" data-zap="'+e.id+'">💬 WhatsApp</button>':'')+
         /* V6.1: o comprovante da encomenda já existia pronto (textoReciboEncomenda)
            e nunca teve botão. Agora imprime na térmica ou vai no WhatsApp. */
-        '<button class="btn suave p" data-rec-enc="'+e.id+'">🧾 Extrato</button>'+
+        botoesEncomendaV7(e)+'<button class="btn suave p" data-rec-enc="'+e.id+'">🧾 Extrato</button>'+
         '<button class="btn suave p" data-enc-edit="'+e.id+'">Editar</button>'+
         '<button class="ibtn" data-enc-del="'+e.id+'" title="Excluir">🗑️</button>'+
       '</div></div>';
@@ -3380,27 +3444,35 @@ T.encomendas=function(){
   grandes varejos, com critérios que você ajusta aqui mesmo (Clientes › Critérios).
   O histórico vem das vendas de todos os meses; o que foi lançado sem nome de
   cliente não entra (por isso vale sempre pôr o nome na venda e na encomenda).    */
-var CRM_PADRAO={ativo:30, risco:60, perdido:120, fiel:4, vipPct:20, cupom:''};
+var CRM_PADRAO={cupom:''};
 function cfgCrm(){ D.cfg.crm=mesclarPadrao(D.cfg.crm,CRM_PADRAO); return D.cfg.crm; }
+/* V7.0 · os 11 grupos da matriz RFV (+ quem nunca comprou). A mensagem de cada
+   grupo é sua: edite no próprio grupo. {nome} {cupom} {pontos} {loja} viram dados do cliente. */
 var SEG_CRM=[
-  {k:'campeao',   ic:'🏆', t:'Campeões',           d:'Compram sempre, gastam muito e compraram há pouco.',       acao:'Trate como VIP: novidade em primeira mão, mimo no pedido.',
+  {k:'campeao',   ic:'🏆', t:'Campeões',            d:'Compraram há pouco, compram sempre e gastam bem.',            acao:'Trate como VIP: novidade em primeira mão e um mimo no pedido.',
    msg:'Oi {nome}! Você é um dos nossos clientes mais especiais 🧡 Chegou sabor novo e queria que você provasse primeiro. Posso separar o seu?'},
-  {k:'fiel',      ic:'💛', t:'Fiéis',              d:'Muitos pedidos e ainda compram com frequência.',             acao:'Mantenha por perto: lembrete de novidades e programa de pontos.',
+  {k:'fiel',      ic:'💛', t:'Fiéis',               d:'Compram com frequência e com bom ticket.',                     acao:'Mantenha por perto: lembrete de novidade e programa de pontos.',
    msg:'Oi {nome}! Obrigada por estar sempre com a gente 🍫 Essa semana saiu fornada nova, quer que eu reserve?'},
-  {k:'promissor', ic:'🌱', t:'Promissores',        d:'Já voltaram a comprar (2 ou mais pedidos) e compraram há pouco.', acao:'Empurre para virar fiel: combo, kit ou indicação.',
-   msg:'Oi {nome}! Que bom que você voltou 🧡 Já provou nosso kit presente? Faz sucesso em aniversário.'},
-  {k:'novo',      ic:'✨', t:'Novos',              d:'Fizeram a primeira compra há pouco.',                         acao:'Garanta a segunda compra: peça opinião e ofereça um motivo pra voltar.',
-   msg:'Oi {nome}! Aqui é da TudoBrow! O que achou do seu brownie? Sua opinião ajuda muito 🍫'},
-  {k:'atencao',   ic:'⏳', t:'Precisam de atenção', d:'Não compram há um tempo, mas ainda não sumiram.',             acao:'Um lembrete simpático antes que esfriem.',
+  {k:'potencial', ic:'🚀', t:'Em potencial',        d:'Compraram há pouco e já mostram bom valor. Podem virar fiéis.', acao:'Dê um motivo para a próxima compra: combo, kit ou indicação.',
+   msg:'Oi {nome}! Que bom ter você por aqui 🧡 Já provou nosso kit presente? Faz sucesso em aniversário.'},
+  {k:'promissor', ic:'🌱', t:'Promissores',         d:'Compraram recentemente, ainda com pouca frequência e valor.',   acao:'Mostre o cardápio completo e o que mais sai.',
+   msg:'Oi {nome}! Aqui é da {loja} 🍫 Separei os sabores que mais saem pra você conhecer: é só pedir pelo link.'},
+  {k:'novo',      ic:'✨', t:'Novos',               d:'Primeiras compras, bem recentes e pequenas.',                  acao:'Garanta a segunda compra: peça opinião e ofereça um motivo pra voltar.',
+   msg:'Oi {nome}! Aqui é da {loja}. O que achou do seu brownie? Sua opinião ajuda muito 🍫'},
+  {k:'atencao',   ic:'⏳', t:'Precisam de atenção', d:'Medianos em tudo e começando a esfriar.',                      acao:'Um lembrete simpático antes que sumam.',
    msg:'Oi {nome}! Faz um tempinho que você não pede 🥺 Tem novidade no cardápio, quer ver?'},
-  {k:'risco',     ic:'⚠️', t:'Em risco',           d:'Eram bons clientes (2 ou mais pedidos) e estão sumindo.',     acao:'Prioridade: mensagem pessoal com um cupom de volta.',
+  {k:'dormente',  ic:'🥱', t:'Quase dormentes',     d:'Não compram há um tempo e compravam pouco.',                   acao:'Reative com uma oferta de entrada.',
+   msg:'Oi {nome}! Tá com saudade de brownie? 🍫 Tem condição especial pra você voltar: {cupom}'},
+  {k:'risco',     ic:'⚠️', t:'Em risco',            d:'Eram bons clientes e estão sumindo.',                          acao:'Prioridade: mensagem pessoal com um cupom de volta.',
    msg:'Oi {nome}, sentimos sua falta por aqui! 🍫 Pra matar a saudade, preparei um presente: {cupom}'},
-  {k:'hibernando',ic:'😴', t:'Hibernando',         d:'Compraram só uma vez e já faz tempo.',                        acao:'Tente reativar com uma oferta de entrada.',
-   msg:'Oi {nome}! Lembra da TudoBrow!? Estamos com sabores novos e condição especial pra você voltar: {cupom}'},
-  {k:'perdido',   ic:'💔', t:'Perdidos',           d:'Não compram há muito tempo.',                                 acao:'Última tentativa com a melhor oferta; se não voltar, tudo bem.',
+  {k:'naoperder', ic:'🚨', t:'Não posso perder',    d:'Seus melhores clientes, que pararam de comprar.',              acao:'Fale pessoalmente, pergunte o que houve e ofereça algo especial.',
+   msg:'Oi {nome}! Você sempre foi uma cliente especial pra gente 🧡 Aconteceu alguma coisa? Queria muito te ver de volta, tenho um presente: {cupom}'},
+  {k:'hibernando',ic:'😴', t:'Hibernando',          d:'Compravam pouco e já faz tempo.',                              acao:'Tente reativar com novidade e condição de entrada.',
+   msg:'Oi {nome}! Lembra da {loja}? Estamos com sabores novos e condição especial pra você voltar: {cupom}'},
+  {k:'perdido',   ic:'💔', t:'Perdidos',            d:'Não compram há muito tempo e compravam pouco.',                acao:'Última tentativa com a melhor oferta. Se não voltar, tudo bem.',
    msg:'Oi {nome}! Faz tempo, né? Se bater vontade de brownie, tem um presente te esperando: {cupom} 🧡'},
-  {k:'sem',       ic:'📇', t:'Sem compra registrada', d:'Estão no cadastro, mas nenhuma venda saiu no nome deles.', acao:'Convide para o primeiro pedido.',
-   msg:'Oi {nome}! Aqui é da TudoBrow! 🍫 Nosso cardápio está no link, faz seu pedido quando quiser.'}
+  {k:'sem',       ic:'📇', t:'Sem compra registrada', d:'Estão no cadastro, mas nenhuma venda saiu no nome deles.',   acao:'Convide para o primeiro pedido.',
+   msg:'Oi {nome}! Aqui é da {loja} 🍫 Nosso cardápio está no link, faz seu pedido quando quiser.'}
 ];
 function segInfo(k){ return SEG_CRM.filter(function(s){ return s.k===k; })[0]||SEG_CRM[SEG_CRM.length-1]; }
 function chaveNome(t){ return chaveBusca(String(t||'')).replace(/\s+/g,' ').trim(); }
@@ -3436,84 +3508,17 @@ function perfilClientes(){
       dias:diasEntre(ult), favorito:maisDe(H.prods), canal:maisDe(H.canais), n90:H.n90, t90:H.t90,
       endereco:enderecos[c.id]||''};
   });
-  /* VIP = os X% que mais gastaram (entre quem já comprou) */
-  var comGasto=lista.filter(function(x){ return x.gasto>0; }).map(function(x){ return x.gasto; }).sort(function(a,b){ return b-a; });
-  var corte=comGasto.length ? comGasto[Math.max(0,Math.ceil(comGasto.length*pnum(cfgCrm().vipPct)/100)-1)] : Infinity;
-  lista.forEach(function(x){ x.seg=segmentoDe(x,corte); });
+  lista.forEach(function(x){ x.seg=segmentoDe(x); });
   return lista;
 }
-function segmentoDe(x,corteVip){
-  var k=cfgCrm(), d=x.dias;
-  if(!(x.pedidos>0) || d==null) return 'sem';
-  if(d>pnum(k.perdido)) return 'perdido';
-  if(d>pnum(k.risco)) return x.pedidos>=2 ? 'risco' : 'hibernando';
-  if(d>pnum(k.ativo)) return x.pedidos>=pnum(k.fiel) ? 'fiel' : 'atencao';
-  if(x.pedidos>=pnum(k.fiel)) return x.gasto>=corteVip ? 'campeao' : 'fiel';
-  return x.pedidos>=2 ? 'promissor' : 'novo';
-}
+
 var CRM_FILTRO=lsGet('tb.crmFiltro')||'';
-function htmlCrm(perfis){
-  var k=cfgCrm(), tot=perfis.length, receita=perfis.reduce(function(s,x){ return s+x.gasto; },0);
-  var conta={}, rec={}; SEG_CRM.forEach(function(s){ conta[s.k]=0; rec[s.k]=0; });
-  perfis.forEach(function(x){ conta[x.seg]++; rec[x.seg]+=x.gasto; });
-  var compradores=perfis.filter(function(x){ return x.pedidos>0; });
-  var ativos=compradores.filter(function(x){ return x.dias!=null && x.dias<=pnum(k.risco); }).length;
-  var recompra=compradores.length ? compradores.filter(function(x){ return x.pedidos>=2; }).length/compradores.length : null;
-  var ticket=compradores.reduce(function(s,x){ return s+x.gasto; },0)/Math.max(1,compradores.reduce(function(s,x){ return s+x.pedidos; },0));
-  var ltv=compradores.length ? compradores.reduce(function(s,x){ return s+x.gasto; },0)/compradores.length : 0;
-  var kpis='<div class="crmKpis">'+
-    '<div><b class="num">'+tot+'</b><span>clientes no cadastro</span></div>'+
-    '<div><b class="num">'+ativos+'</b><span>ativos (compraram em até '+pnum(k.risco)+' dias)</span></div>'+
-    '<div><b class="num">'+(recompra==null?'—':pct(recompra))+'</b><span>voltaram a comprar</span></div>'+
-    '<div><b class="num">'+money(ticket||0)+'</b><span>ticket médio</span></div>'+
-    '<div><b class="num">'+money(ltv)+'</b><span>gasto médio por cliente</span></div></div>';
-  var linhas=SEG_CRM.map(function(s){
-    var n=conta[s.k], p=tot?n/tot:0, pr=receita?rec[s.k]/receita:0;
-    return '<button type="button" class="crmSeg seg-'+s.k+(CRM_FILTRO===s.k?' on':'')+(n?'':' zerado')+'" data-crm="filtro:'+s.k+'">'+
-      '<span class="crmIc" aria-hidden="true">'+s.ic+'</span>'+
-      '<span class="crmTxt"><b>'+s.t+'</b><small>'+s.d+'</small></span>'+
-      '<span class="crmNum"><b class="num">'+n+'</b><small class="num">'+pct(p)+'</small></span>'+
-      '<span class="crmBarra" aria-hidden="true"><i style="width:'+(p*100).toFixed(1)+'%"></i></span>'+
-      '<span class="crmRec mini fraco num">'+(rec[s.k]>0?money(rec[s.k])+' · '+pct(pr)+' do faturamento':'—')+'</span>'+
-    '</button>';
-  }).join('');
-  var sel=CRM_FILTRO?segInfo(CRM_FILTRO):null, grupo='';
-  if(sel){
-    var membros=perfis.filter(function(x){ return x.seg===sel.k; }).sort(function(a,b){ return b.gasto-a.gasto; });
-    var modelo=(k.msgs&&k.msgs[sel.k])||sel.msg;
-    grupo='<div class="card crmGrupo" id="crmGrupo"><div class="entre"><h2 style="margin:0">'+sel.ic+' '+sel.t+' ('+membros.length+')</h2>'+
-        '<button class="ibtn" data-crm="filtro:" aria-label="Fechar grupo">✕</button></div>'+
-      '<p class="dica" style="margin:6px 0 10px"><b>O que fazer:</b> '+esc(sel.acao)+'</p>'+
-      '<label class="f"><span>Mensagem para este grupo ({nome} vira o nome'+(modelo.indexOf('{cupom}')>-1?', {cupom} vira o cupom abaixo':'')+')</span>'+
-        '<textarea id="crmMsg" rows="3" data-crmmsg="'+sel.k+'">'+esc(modelo)+'</textarea></label>'+
-      (modelo.indexOf('{cupom}')>-1?'<label class="f"><span>Cupom para trazer de volta</span><input data-crmcfg="cupom" value="'+esc(k.cupom||'')+
-        '" placeholder="Ex.: VOLTA10 (crie em Loja › Cupons)"></label>':'')+
-      (membros.length?'<div class="lista">'+membros.map(function(x){
-        return '<div><div class="cresce"><div class="peq b corta">'+esc(x.c.nome)+'</div>'+
-          '<div class="mini fraco">'+x.pedidos+' pedido(s) · '+money(x.gasto)+(x.dias!=null?' · última há '+x.dias+' dia(s)':'')+
-            (x.favorito?' · gosta de '+esc(x.favorito):'')+'</div></div>'+
-          (so9(x.c.tel)?'<button class="btn suave p" data-crm="zap:'+x.c.id+'">💬 Enviar</button>':'<span class="mini fraco">sem telefone</span>')+
-          '<button class="ibtn" data-cli-edit="'+x.c.id+'" aria-label="Abrir '+esc(x.c.nome)+'">›</button></div>';
-      }).join('')+'</div>':semNada('Ninguém neste grupo agora.'))+
-    '</div>';
-  }
-  return '<h3>Seus clientes por grupo</h3><div class="card">'+kpis+
-      '<p class="dica" style="margin:12px 0 8px">Toque num grupo para ver quem está nele e mandar a mensagem certa. '+
-      'A porcentagem é sobre o total do cadastro.</p><div class="crmLista">'+linhas+'</div>'+
-      '<details class="crmCrit"><summary>Critérios dos grupos</summary><div class="grade2" style="margin-top:10px">'+
-        crmCampo('ativo','Cliente ativo: comprou em até (dias)')+crmCampo('risco','Começa a esfriar depois de (dias)')+
-        crmCampo('perdido','Perdido depois de (dias sem comprar)')+crmCampo('fiel','Fiel a partir de (pedidos)')+
-        crmCampo('vipPct','Campeões: os X% que mais gastam')+'</div></details>'+
-      '<button class="btn suave" data-crm="xlsx" style="width:100%;margin-top:12px">⬇️ Exportar todos os clientes (Excel)</button>'+
-    '</div>'+grupo;
-}
-function crmCampo(k,rot){
-  return '<label class="f"><span>'+rot+'</span><input class="n" inputmode="numeric" data-crmcfg="'+k+'" value="'+pnum(cfgCrm()[k])+'"></label>';
-}
+
 function msgCrm(seg,c){
   var k=cfgCrm(), m=(k.msgs&&k.msgs[seg])||segInfo(seg).msg;
   var primeiro=String(c.nome||'').trim().split(/\s+/)[0]||'';
-  return m.replace(/\{nome\}/g,primeiro).replace(/\{cupom\}/g, k.cupom?'cupom '+k.cupom:'um mimo no seu próximo pedido');
+  return m.replace(/\{nome\}/g,primeiro).replace(/\{cupom\}/g, k.cupom?'cupom '+k.cupom:'um mimo no seu próximo pedido')
+    .replace(/\{pontos\}/g, num(pnum(c.pontos),0)+' pontos').replace(/\{loja\}/g, D.cfg.par.negocio||'TudoBrow!');
 }
 function acaoCrm(a){
   var q=a.split(':'), v=q.slice(1).join(':');
@@ -3524,6 +3529,7 @@ function acaoCrm(a){
     try{ window.open(urlZap(c.tel,msgCrm(perf?perf.seg:CRM_FILTRO,c)),'_blank'); }catch(e){}
     c.ultimoContato=hoje(); salvar(); return; }
   if(q[0]==='xlsx') return exportarClientes();
+  if(q[0]==='rfv') return modalRfv();
 }
 function exportarClientes(){
   var perfis=perfilClientes(), hj=hoje();
@@ -3531,13 +3537,13 @@ function exportarClientes(){
   function br(iso){ if(!iso) return ''; var p=String(iso).slice(0,10).split('-'); return p.length===3?p[2]+'/'+p[1]+'/'+p[0]:iso; }
   function idade(n){ if(!n) return ''; var a=new Date(n+'T12:00'), h=new Date(); if(!isFinite(a)) return '';
     var i=h.getFullYear()-a.getFullYear(); if(h.getMonth()<a.getMonth()||(h.getMonth()===a.getMonth()&&h.getDate()<a.getDate())) i--; return i>0&&i<120?i:''; }
-  var cab=['Nome','WhatsApp','Link do WhatsApp','Grupo','O que fazer','Pedidos','Total gasto (R$)','Ticket médio (R$)',
+  var cab=['Nome','WhatsApp','Link do WhatsApp','Grupo','O que fazer','Recência (1-5)','Frequência (1-5)','Valor (1-5)','Pontos','Pedidos','Total gasto (R$)','Ticket médio (R$)',
     'Primeira compra','Última compra','Dias sem comprar','Pedidos nos últimos 90 dias','Gasto nos últimos 90 dias (R$)',
     'Produto favorito','Canal preferido','Aniversário','Idade','Dias até o aniversário','Endereço (última entrega)',
     'Último contato pelo CRM','Observações'];
   var linhas=perfis.sort(function(a,b){ return b.gasto-a.gasto; }).map(function(x){
     var c=x.c, s=segInfo(x.seg), t=so9(c.tel), dn=diasParaAniversario(c.nasc);
-    return [c.nome||'', c.tel||'', t?'https://wa.me/'+(t.length<=11?'55'+t:t):'', s.t, s.acao, x.pedidos,
+    return [c.nome||'', c.tel||'', t?'https://wa.me/'+(t.length<=11?'55'+t:t):'', s.t, s.acao, x.R||'', x.F||'', x.V||'', pnum(c.pontos), x.pedidos,
       Math.round(x.gasto*100)/100, Math.round(x.ticket*100)/100, br(x.primeira), br(x.ultima), x.dias==null?'':x.dias,
       x.n90, Math.round(x.t90*100)/100, x.favorito, x.canal, c.nasc?br(c.nasc).slice(0,5):'', idade(c.nasc),
       dn==null?'':dn, x.endereco, br(c.ultimoContato), c.obs||''];
@@ -3547,9 +3553,10 @@ function exportarClientes(){
     var m=perfis.filter(function(x){ return x.seg===s.k; }), r=m.reduce(function(a,x){ return a+x.gasto; },0);
     return [s.t, m.length, tot?Math.round(m.length/tot*1000)/10:0, Math.round(r*100)/100, receita?Math.round(r/receita*1000)/10:0, s.d, s.acao];
   }));
-  var k=cfgCrm();
-  resumo.push([]); resumo.push(['Critérios: ativo até '+k.ativo+' dias · esfria após '+k.risco+' · perdido após '+k.perdido+
-    ' · fiel a partir de '+k.fiel+' pedidos · campeões = '+k.vipPct+'% que mais gastam · gerado em '+br(hj)]);
+  var k=cfgRfv();
+  resumo.push([]); resumo.push(['Faixas RFV · Recência (dias): 5 até '+k.r[0]+', 4 até '+k.r[1]+', 3 até '+k.r[2]+', 2 até '+k.r[3]+', 1 acima'+
+    ' · Frequência (pedidos): 2 a partir de '+k.f[0]+', 3 de '+k.f[1]+', 4 de '+k.f[2]+', 5 de '+k.f[3]+
+    ' · Ticket médio (R$): 2 a partir de '+k.v[0]+', 3 de '+k.v[1]+', 4 de '+k.v[2]+', 5 de '+k.v[3]+' · gerado em '+br(hj)]);
   var r=exportarXLSX([{nome:'Clientes',linhas:[cab].concat(linhas)},{nome:'Resumo por grupo',linhas:resumo}],
     'clientes-'+(D.cfg.par.negocio||'tudobrow').replace(/\W+/g,'').toLowerCase()+'-'+hj+'.xlsx');
   toast(r==='falhou'?'Não consegui gerar a planilha':'Planilha com '+tot+' clientes baixada ⬇️');
@@ -3711,12 +3718,13 @@ var CODIGO_EQUIPE="// TudoBrow! · Edge Function \"equipe\" — cria e gerencia 
    a tabela e as funções abaixo, pôr na sacola não aparecia em lugar nenhum. */
 var SQL_MEDICAO="\n-- 4. MEDIÇÃO DO CARDÁPIO — a aba \"Desempenho\" do ERP (versão 6.5)\n--    Guarda só o caminho anônimo do visitante: entrou, abriu um produto, pôs\n--    na sacola, foi ao checkout, mandou o pedido. Nenhum nome, telefone ou\n--    endereço entra aqui.\ncreate table if not exists public.eventos_cardapio (\n  id        bigserial primary key,\n  criado_em timestamptz not null default now(),\n  sessao    text not null,\n  tipo      text not null check (tipo in ('visita','produto','sacola','checkout','pedido')),\n  cod       text,\n  nome      text,\n  valor     numeric(10,2),\n  novo      boolean not null default false\n);\ncreate index if not exists eventos_cardapio_data on public.eventos_cardapio (criado_em desc);\n\n-- Se a tabela já existia de uma versão anterior, garante que todas as colunas\n-- usadas pelas funções abaixo estão lá (não mexe nas que já existem).\nalter table public.eventos_cardapio add column if not exists criado_em timestamptz not null default now();\nalter table public.eventos_cardapio add column if not exists sessao    text;\nalter table public.eventos_cardapio add column if not exists tipo      text;\nalter table public.eventos_cardapio add column if not exists cod       text;\nalter table public.eventos_cardapio add column if not exists nome      text;\nalter table public.eventos_cardapio add column if not exists valor     numeric(10,2);\nalter table public.eventos_cardapio add column if not exists novo      boolean not null default false;\n\n-- Cada etapa conta UMA vez por sessão (e cada produto uma vez por sessão).\n-- Isso impede que recarregar a página infle os números e segura o tamanho da\n-- tabela. É o mesmo combinado que o cardápio já faz do lado do navegador.\n--\n-- ATENÇÃO: a versão anterior desta tabela não tinha essa trava, então quem já\n-- media tem linhas repetidas (cada recarga de página gravou outra \"visita\").\n-- Antes de criar o índice, apagamos as repetições guardando SEMPRE a primeira\n-- ocorrência de cada etapa — que é justamente a que interessa. Nada de valor\n-- se perde: o funil sempre contou visitante, não linha.\ndelete from public.eventos_cardapio\n where id in (\n   select id from (\n     select id, row_number() over (\n              partition by sessao, tipo, coalesce(cod,'')\n              order by criado_em, id) as n\n       from public.eventos_cardapio) t\n   where t.n > 1);\n\ncreate unique index if not exists eventos_cardapio_unico\n  on public.eventos_cardapio (sessao, tipo, coalesce(cod,''));\nalter table public.eventos_cardapio enable row level security;\n-- sem policy de leitura: ninguém lê a tabela direto, só pelas funções abaixo\n\n-- Versões antigas destas funções podem ter outra assinatura ou outro tipo de\n-- retorno — nesse caso \"create or replace\" falharia. Derruba o que existir.\ndo $guarda$\ndeclare r record;\nbegin\n  for r in select p.oid::regprocedure as f\n             from pg_proc p join pg_namespace n on n.oid = p.pronamespace\n            where n.nspname = 'public'\n              and p.proname in ('registrar_eventos','resumo_cardapio','diagnostico_cardapio')\n  loop\n    execute 'drop function if exists ' || r.f || ' cascade';\n  end loop;\nend $guarda$;\n\n-- o cardápio (sem login) só consegue GRAVAR evento, por esta função\ncreate or replace function public.registrar_eventos(p jsonb)\nreturns void\nlanguage plpgsql security definer set search_path = public as $$\ndeclare s text;\nbegin\n  s := left(coalesce(p->>'sessao',''), 64);\n  if s = '' then return; end if;\n  if jsonb_typeof(p->'itens') is distinct from 'array' then return; end if;\n  if jsonb_array_length(p->'itens') > 40 then return; end if;\n  insert into public.eventos_cardapio (criado_em, sessao, tipo, cod, nome, valor, novo)\n  select -- V6.5: evento que ficou guardado no aparelho e subiu depois mantém a hora\n         -- em que aconteceu (só vale se for dos últimos 3 dias e não do futuro)\n         case when (i->>'em') ~ '^\\d{4}-\\d{2}-\\d{2}T'\n               and (i->>'em')::timestamptz between now() - interval '3 days' and now() + interval '5 minutes'\n              then (i->>'em')::timestamptz else now() end,\n         s,\n         i->>'tipo',\n         left(nullif(i->>'cod',''),40),\n         left(nullif(i->>'nome',''),120),\n         case when (i->>'valor') ~ '^[0-9]+(\\.[0-9]+)?$' then (i->>'valor')::numeric else null end,\n         coalesce((i->>'novo')::boolean, false)\n    from jsonb_array_elements(p->'itens') i\n   where i->>'tipo' in ('visita','produto','sacola','checkout','pedido')\n  on conflict do nothing;\nend $$;\nrevoke all on function public.registrar_eventos(jsonb) from public;\ngrant execute on function public.registrar_eventos(jsonb) to anon, authenticated;\n\n-- o resumo que a aba Desempenho lê (só a equipe logada)\ncreate or replace function public.resumo_cardapio(p_de timestamptz, p_ate timestamptz)\nreturns jsonb\nlanguage sql security definer set search_path = public as $$\nwith ev as (\n  select e.sessao, e.tipo, e.cod, e.nome, e.novo,\n         (e.criado_em at time zone 'America/Sao_Paulo') as local\n    from public.eventos_cardapio e\n   where e.criado_em >= p_de and e.criado_em < p_ate\n),\nses as (   -- uma linha por visitante: até onde ele chegou\n  select sessao,\n         min(local)               as inicio,\n         bool_or(novo)            as novo,\n         bool_or(tipo='produto')  as viu,\n         bool_or(tipo='sacola')   as poz,\n         bool_or(tipo='checkout') as chk,\n         bool_or(tipo='pedido')   as ped\n    from ev group by sessao\n)\nselect jsonb_build_object(\n  'funil', (select jsonb_build_object(\n      'visitas',  count(*),\n      'produto',  count(*) filter (where viu),\n      'sacola',   count(*) filter (where poz),\n      'checkout', count(*) filter (where chk),\n      'pedido',   count(*) filter (where ped),\n      'novos',    count(*) filter (where novo),\n      'voltaram', count(*) filter (where not novo)\n    ) from ses),\n  'porDia', coalesce((select jsonb_agg(x order by x->>'dia') from (\n      select jsonb_build_object(\n               'dia',     to_char(inicio::date,'YYYY-MM-DD'),\n               'visitas', count(*),\n               'pedidos', count(*) filter (where ped)) as x\n        from ses group by inicio::date) d), '[]'::jsonb),\n  'porHora', coalesce((select jsonb_agg(x order by (x->>'h')::int) from (\n      select jsonb_build_object(\n               'h',       extract(hour from inicio)::int,\n               'visitas', count(*)) as x\n        from ses group by extract(hour from inicio)::int) h), '[]'::jsonb),\n  -- V6.5: quem pôs na sacola e não mandou o pedido, quanto valia e o quê\n  'abandono', (select jsonb_build_object(\n      'sessoes', (select count(*) from ses where poz and not ped),\n      'valor',   coalesce((select sum(e.valor) from public.eventos_cardapio e\n                            join ses on ses.sessao = e.sessao and ses.poz and not ses.ped\n                           where e.tipo = 'sacola' and e.cod is not null\n                             and e.criado_em >= p_de and e.criado_em < p_ate), 0),\n      'produtos', coalesce((select jsonb_agg(x order by (x->>'n')::int desc) from (\n          select jsonb_build_object('cod', e.cod, 'nome', max(e.nome), 'n', count(distinct e.sessao),\n                                    'valor', coalesce(sum(e.valor),0)) as x\n            from public.eventos_cardapio e\n            join ses on ses.sessao = e.sessao and ses.poz and not ses.ped\n           where e.tipo = 'sacola' and e.cod is not null\n             and e.criado_em >= p_de and e.criado_em < p_ate\n           group by e.cod order by count(distinct e.sessao) desc limit 8) a), '[]'::jsonb))),\n  'produtos', coalesce((select jsonb_agg(x order by (x->>'vistas')::int desc) from (\n      select jsonb_build_object(\n               'cod',    cod,\n               'nome',   max(nome),\n               'vistas', count(distinct sessao) filter (where tipo='produto'),\n               'sacola', count(distinct sessao) filter (where tipo='sacola')) as x\n        from ev where cod is not null group by cod) p), '[]'::jsonb)\n);\n$$;\nrevoke all on function public.resumo_cardapio(timestamptz,timestamptz) from public;\ngrant execute on function public.resumo_cardapio(timestamptz,timestamptz) to authenticated;\n\n-- conferência rápida: usada pelo botão \"Conferir medição\" da aba Desempenho\ncreate or replace function public.diagnostico_cardapio()\nreturns jsonb\nlanguage sql security definer set search_path = public as $$\n  select jsonb_build_object(\n    'total',    (select count(*) from public.eventos_cardapio),\n    'sessoes',  (select count(distinct sessao) from public.eventos_cardapio),\n    'recente',  coalesce((select jsonb_object_agg(tipo, n) from (\n                   select tipo, count(*) as n from public.eventos_cardapio\n                    where criado_em > now() - interval '2 hours' group by tipo) t), '{}'::jsonb),\n    'ultimo',   (select to_char(max(criado_em) at time zone 'America/Sao_Paulo','DD/MM HH24:MI')\n                   from public.eventos_cardapio)\n  );\n$$;\nrevoke all on function public.diagnostico_cardapio() from public;\ngrant execute on function public.diagnostico_cardapio() to authenticated;\n";
 var SQL_CLIENTES="\n-- 5. CLIENTES, CUPOM POR PESSOA E ACOMPANHAMENTO DO PEDIDO (versão 6.7)\n--    O WhatsApp (só dígitos, DDD + número) passa a ser a identidade do cliente:\n--    é por ele que o cupom de primeira compra sabe se a pessoa já comprou e\n--    que o mesmo cliente não vira dois no ERP.\ncreate or replace function public.so_tel(t text) returns text\nlanguage sql immutable as $$\n  select nullif(right(regexp_replace(coalesce(t,''),'\\D','','g'),11),'')\n$$;\ncreate index if not exists pedidos_online_tel on public.pedidos_online (cliente_tel);\n\n-- cupons: as duas travas novas (se a tabela ainda não existir, ela é criada)\ndo $cup$\nbegin\n  if to_regclass('public.cupoes') is null then\n    create table public.cupoes (\n      codigo text primary key, tipo text not null default 'percentual', valor numeric(10,2) not null default 0,\n      minimo numeric(10,2) not null default 0, validade date, usos_max integer, usos integer not null default 0,\n      ativo boolean not null default true);\n    alter table public.cupoes enable row level security;\n    create policy \"cupoes: equipe\" on public.cupoes for all to authenticated using (true) with check (true);\n  end if;\n  alter table public.cupoes add column if not exists primeira_compra boolean not null default false;\n  alter table public.cupoes add column if not exists um_por_cliente  boolean not null default false;\nend $cup$;\n\n-- quem já usou qual cupom (um registro por cupom + telefone)\ncreate table if not exists public.cupom_usos (\n  codigo    text not null,\n  tel       text not null,\n  pedido_id uuid,\n  criado_em timestamptz not null default now(),\n  primary key (codigo, tel)\n);\nalter table public.cupom_usos enable row level security;\ndrop policy if exists \"cupom_usos: equipe\" on public.cupom_usos;\ncreate policy \"cupom_usos: equipe\" on public.cupom_usos for all to authenticated using (true) with check (true);\n\n-- já comprou antes? pedido do cardápio (novo ou aceito) ou venda no ERP (tabela clientes)\ncreate or replace function public.cliente_ja_comprou(p_tel text)\nreturns boolean\nlanguage plpgsql stable security definer set search_path = public as $$\ndeclare t text := public.so_tel(p_tel); achou boolean := false;\nbegin\n  if t is null then return false; end if;\n  select exists(select 1 from public.pedidos_online\n                 where cliente_tel = t and status in ('novo','aceito')) into achou;\n  if achou then return true; end if;\n  begin\n    execute 'select exists(select 1 from public.clientes where public.so_tel(tel) = $1 and coalesce(pedidos,0) > 0)'\n      into achou using t;\n  exception when others then achou := false;\n  end;\n  return coalesce(achou,false);\nend $$;\nrevoke all on function public.cliente_ja_comprou(text) from public;\n\n-- o cardápio confere o cupom JÁ sabendo quem é o cliente\ncreate or replace function public.conferir_cupom(p_codigo text, p_tel text default null)\nreturns jsonb\nlanguage plpgsql stable security definer set search_path = public as $$\ndeclare c record; t text := public.so_tel(p_tel); usou boolean;\nbegin\n  select * into c from public.cupoes where upper(codigo) = upper(trim(coalesce(p_codigo,''))) limit 1;\n  if not found then return jsonb_build_object('ok',false,'motivo','nao_existe'); end if;\n  if c.ativo is false then return jsonb_build_object('ok',false,'motivo','inativo'); end if;\n  if nullif(c.validade::text,'') is not null and nullif(c.validade::text,'')::date < (now() at time zone 'America/Sao_Paulo')::date\n    then return jsonb_build_object('ok',false,'motivo','vencido'); end if;\n  if c.usos_max is not null and coalesce(c.usos,0) >= c.usos_max\n    then return jsonb_build_object('ok',false,'motivo','esgotado'); end if;\n  if (c.primeira_compra or c.um_por_cliente) and t is null\n    then return jsonb_build_object('ok',false,'motivo','precisa_tel'); end if;\n  if c.primeira_compra and public.cliente_ja_comprou(t)\n    then return jsonb_build_object('ok',false,'motivo','ja_comprou'); end if;\n  if c.um_por_cliente then\n    select exists(select 1 from public.cupom_usos u\n                    left join public.pedidos_online p on p.id = u.pedido_id\n                   where u.codigo = c.codigo and u.tel = t\n                     and coalesce(p.status,'aceito') in ('novo','aceito')) into usou;\n    if usou then return jsonb_build_object('ok',false,'motivo','ja_usou'); end if;\n  end if;\n  return jsonb_build_object('ok',true,'codigo',c.codigo,'tipo',c.tipo,'valor',c.valor,'minimo',c.minimo,\n                            'validade',c.validade,'primeira_compra',c.primeira_compra,'um_por_cliente',c.um_por_cliente);\nend $$;\nrevoke all on function public.conferir_cupom(text,text) from public;\ngrant execute on function public.conferir_cupom(text,text) to anon, authenticated;\n\n-- registrar_pedido v6.7: confere o cupom de novo no servidor (não dá pra burlar\n-- pelo navegador), marca o uso por telefone e conta o uso uma vez só\ncreate or replace function public.registrar_pedido(p jsonb)\nreturns table(pedido_id uuid, numero_pedido bigint)\nlanguage plpgsql security definer set search_path = public as $$\ndeclare r record; v jsonb; t text;\nbegin\n  if p is null or jsonb_typeof(p->'itens') is distinct from 'array' or jsonb_array_length(p->'itens') = 0 then\n    raise exception 'pedido vazio';\n  end if;\n  if length(p::text) > 30000 then raise exception 'pedido grande demais'; end if;\n  if coalesce(p->>'envio','') <> '' then\n    select po.id, po.numero into r from public.pedidos_online po where po.dados->>'envio' = p->>'envio' limit 1;\n    if found then pedido_id := r.id; numero_pedido := r.numero; return next; return; end if;\n  end if;\n  t := public.so_tel(coalesce(nullif(p->'cliente'->>'telDigitos',''), p->'cliente'->>'tel'));\n  if coalesce(p->>'cupom','') <> '' then\n    begin v := public.conferir_cupom(p->>'cupom', t); exception when others then v := null; end;\n    if v is not null and not coalesce((v->>'ok')::boolean,false) then\n      p := jsonb_set(p, '{cupomRecusado}', to_jsonb(v->>'motivo'));\n    elsif v is not null then\n      p := jsonb_set(p, '{cupomContado}', 'true'::jsonb);\n    end if;\n  end if;\n  insert into public.pedidos_online (cliente_nome, cliente_tel, modo, total, dados)\n  values (left(p->'cliente'->>'nome',120), t, left(p->>'modo',20),\n          case when (p->>'total') ~ '^[0-9]+(\\.[0-9]+)?$' then (p->>'total')::numeric else null end, p)\n  returning id, numero into r;\n  if coalesce((p->>'cupomContado')::boolean,false) then\n    if t is not null then\n      insert into public.cupom_usos (codigo, tel, pedido_id) values (v->>'codigo', t, r.id)\n      on conflict (codigo, tel) do update set pedido_id = excluded.pedido_id, criado_em = now();\n    end if;\n    update public.cupoes set usos = coalesce(usos,0) + 1 where codigo = v->>'codigo';\n  end if;\n  pedido_id := r.id; numero_pedido := r.numero; return next;\nend $$;\nrevoke all on function public.registrar_pedido(jsonb) from public;\ngrant execute on function public.registrar_pedido(jsonb) to anon, authenticated;\n\n-- página de acompanhamento: só quem tem o link (o id do pedido, impossível de\n-- adivinhar) vê o andamento. Não mostra telefone nem endereço.\ncreate or replace function public.acompanhar_pedido(p_id uuid)\nreturns jsonb\nlanguage plpgsql stable security definer set search_path = public as $$\ndeclare r record; st text; dia text; hr text; etapa text;\nbegin\n  select * into r from public.pedidos_online where id = p_id;\n  if not found then return null; end if;\n  etapa := case r.status when 'novo' then 'recebido' when 'recusado' then 'recusado'\n                         when 'cancelado' then 'cancelado' else 'agendado' end;\n  if r.status = 'aceito' and r.encomenda_id is not null then\n    begin\n      execute 'select status, dados->>''entrega'', dados->>''hora'' from public.encomendas where id = $1'\n        into st, dia, hr using r.encomenda_id;\n    exception when others then st := null;\n    end;\n    if st in ('agendado','preparo','pronto','entregue') then etapa := st; end if;\n  end if;\n  return jsonb_build_object(\n    'numero', r.numero, 'etapa', etapa, 'criado_em', r.criado_em, 'atualizado_em', r.atualizado_em,\n    'modo', r.modo, 'total', r.total, 'nome', split_part(coalesce(r.cliente_nome,''),' ',1),\n    'entrega', dia, 'hora', hr, 'agendado', r.dados->'agendado',\n    'pagamento', r.dados->>'pagamentoNome', 'totalTxt', r.dados->>'totalTxt',\n    'itens', coalesce((select jsonb_agg(jsonb_build_object('qtd', i->'qtd', 'nome', i->>'nome',\n                        'montagem', i->'montagem', 'extras', i->'extras'))\n                         from jsonb_array_elements(r.dados->'itens') i), '[]'::jsonb));\nend $$;\nrevoke all on function public.acompanhar_pedido(uuid) from public;\ngrant execute on function public.acompanhar_pedido(uuid) to anon, authenticated;\n\n-- 6. NOMES ANTERIORES DO CLIENTE (versão 6.8)\n--    Mesmo WhatsApp com nome novo: o cadastro usa o nome mais recente e guarda\n--    os anteriores aqui, para as vendas antigas continuarem no histórico dele.\ndo $nm$\nbegin\n  if to_regclass('public.clientes') is not null then\n    alter table public.clientes add column if not exists nomes jsonb not null default '[]'::jsonb;\n  end if;\nend $nm$;\n";
-var SQL_COMPLETO="-- ═══════════════════════════════════════════════════════════════════\n--  TudoBrow! · SQL da versão 6.9 — rode uma vez no Supabase (SQL Editor › New query › Run)\n--  Pode rodar de novo sem medo: tudo aqui é \"se não existir, cria\".\n-- ═══════════════════════════════════════════════════════════════════\n\n-- 1. FOTOS E BANNERS (bucket público \"cardapio\")\ninsert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)\nvalues ('cardapio','cardapio', true, 5242880, array['image/jpeg','image/png','image/webp'])\non conflict (id) do update set public = true;\ndrop policy if exists \"cardapio envio\"  on storage.objects;\ndrop policy if exists \"cardapio troca\"  on storage.objects;\ndrop policy if exists \"cardapio remove\" on storage.objects;\ncreate policy \"cardapio envio\"  on storage.objects for insert to authenticated with check (bucket_id = 'cardapio');\ncreate policy \"cardapio troca\"  on storage.objects for update to authenticated using (bucket_id = 'cardapio');\ncreate policy \"cardapio remove\" on storage.objects for delete to authenticated using (bucket_id = 'cardapio');\n\n-- 2. PEDIDOS DO CARDÁPIO (nenhum pedido se perde, cada um ganha número)\ncreate sequence if not exists public.pedidos_online_num start 1001;\ncreate table if not exists public.pedidos_online (\n  id            uuid primary key default gen_random_uuid(),\n  numero        bigint not null unique default nextval('public.pedidos_online_num'),\n  criado_em     timestamptz not null default now(),\n  atualizado_em timestamptz not null default now(),\n  status        text not null default 'novo' check (status in ('novo','aceito','recusado','cancelado')),\n  cliente_nome  text,\n  cliente_tel   text,\n  modo          text,\n  total         numeric(10,2),\n  encomenda_id  text,\n  dados         jsonb not null\n);\ncreate index if not exists pedidos_online_criado on public.pedidos_online (criado_em desc);\ncreate index if not exists pedidos_online_envio  on public.pedidos_online ((dados->>'envio'));\nalter table public.pedidos_online enable row level security;\n-- a equipe logada vê e atualiza; o público NÃO lê a tabela (dados de cliente)\ndrop policy if exists \"pedidos: equipe\" on public.pedidos_online;\ncreate policy \"pedidos: equipe\" on public.pedidos_online for all to authenticated using (true) with check (true);\n\n-- o cardápio (sem login) só consegue CRIAR pedido, por esta função\ncreate or replace function public.registrar_pedido(p jsonb)\nreturns table(pedido_id uuid, numero_pedido bigint)\nlanguage plpgsql security definer set search_path = public as $$\ndeclare r record;\nbegin\n  if p is null or jsonb_typeof(p->'itens') is distinct from 'array' or jsonb_array_length(p->'itens') = 0 then\n    raise exception 'pedido vazio';\n  end if;\n  if length(p::text) > 30000 then raise exception 'pedido grande demais'; end if;\n  -- o mesmo envio (reenvio automático) nunca vira dois pedidos\n  if coalesce(p->>'envio','') <> '' then\n    select po.id, po.numero into r from public.pedidos_online po where po.dados->>'envio' = p->>'envio' limit 1;\n    if found then pedido_id := r.id; numero_pedido := r.numero; return next; return; end if;\n  end if;\n  insert into public.pedidos_online (cliente_nome, cliente_tel, modo, total, dados)\n  -- V6.5: telefone guardado sempre só com dígitos (DDD + número), pra o mesmo\n  -- cliente nunca virar dois por causa de parênteses, espaço ou +55\n  values (left(p->'cliente'->>'nome',120),\n          nullif(right(regexp_replace(coalesce(nullif(p->'cliente'->>'telDigitos',''), p->'cliente'->>'tel',''),'\\D','','g'),11),''),\n          left(p->>'modo',20),\n          case when (p->>'total') ~ '^[0-9]+(\\.[0-9]+)?$' then (p->>'total')::numeric else null end, p)\n  returning id, numero into r;\n  pedido_id := r.id; numero_pedido := r.numero; return next;\nend $$;\nrevoke all on function public.registrar_pedido(jsonb) from public;\ngrant execute on function public.registrar_pedido(jsonb) to anon, authenticated;\n\n-- V6.5: padroniza os telefones dos pedidos que já estavam gravados\nupdate public.pedidos_online\n   set cliente_tel = nullif(right(regexp_replace(cliente_tel,'\\D','','g'),11),'')\n where cliente_tel ~ '\\D';\n\n-- pedido novo chega na hora no ERP (tempo real)\ndo $$ begin\n  alter publication supabase_realtime add table public.pedidos_online;\nexception when others then null; end $$;\n\n-- 3. EQUIPE E ACESSOS (quem é gerente e quem é vendedor)\ncreate table if not exists public.equipe (\n  user_id   uuid primary key references auth.users(id) on delete cascade,\n  email     text,\n  nome      text,\n  papel     text not null default 'vendedor' check (papel in ('gerente','vendedor')),\n  ativo     boolean not null default true,\n  criado_em timestamptz not null default now()\n);\nalter table public.equipe enable row level security;\ndrop policy if exists \"equipe: cada um lê o seu\" on public.equipe;\ncreate policy \"equipe: cada um lê o seu\" on public.equipe for select to authenticated using (user_id = auth.uid());\n"+SQL_MEDICAO+SQL_CLIENTES;
+var SQL_V70="\n-- 7. VERSÃO 7.0 — FIDELIDADE, AVALIAÇÕES E TEMPO ENTRE AS ETAPAS\n--    Tudo aqui é \"se não existir, cria\". Pode rodar de novo sem medo.\n\n-- 7a. Pontos de fidelidade: o saldo mora no próprio cadastro do cliente,\n--     junto de pedidos e gasto. O histórico guarda as últimas movimentações.\ndo $fid$\nbegin\n  if to_regclass('public.clientes') is not null then\n    alter table public.clientes add column if not exists pontos     numeric(12,2) not null default 0;\n    alter table public.clientes add column if not exists pontos_log jsonb not null default '[]'::jsonb;\n  end if;\nend $fid$;\n\n-- 7b. Avaliação pós-entrega: uma por pedido, feita pela página de acompanhamento\ncreate table if not exists public.avaliacoes (\n  pedido_id     uuid primary key,\n  numero        bigint,\n  nota          integer not null check (nota between 1 and 5),\n  comentario    text,\n  tags          jsonb not null default '[]'::jsonb,\n  cliente_nome  text,\n  cliente_tel   text,\n  criado_em     timestamptz not null default now(),\n  respondido_em timestamptz\n);\ncreate index if not exists avaliacoes_criado on public.avaliacoes (criado_em desc);\nalter table public.avaliacoes enable row level security;\ndrop policy if exists \"avaliacoes: equipe\" on public.avaliacoes;\ncreate policy \"avaliacoes: equipe\" on public.avaliacoes for all to authenticated using (true) with check (true);\n\n-- em que etapa o pedido está (mesma regra do acompanhamento)\ncreate or replace function public.etapa_do_pedido(p_id uuid)\nreturns text\nlanguage plpgsql stable security definer set search_path = public as $$\ndeclare r record; st text; etapa text;\nbegin\n  select * into r from public.pedidos_online where id = p_id;\n  if not found then return null; end if;\n  etapa := case r.status when 'novo' then 'recebido' when 'recusado' then 'recusado'\n                         when 'cancelado' then 'cancelado' else 'agendado' end;\n  if r.status = 'aceito' and r.encomenda_id is not null then\n    begin\n      execute 'select status from public.encomendas where id = $1' into st using r.encomenda_id;\n    exception when others then st := null;\n    end;\n    if st in ('agendado','preparo','pronto','entregue') then etapa := st; end if;\n  end if;\n  return etapa;\nend $$;\nrevoke all on function public.etapa_do_pedido(uuid) from public;\n\n-- o cliente avalia pelo link do pedido: só depois de entregue e uma vez só\ncreate or replace function public.avaliar_pedido(p_id uuid, p_nota integer, p_comentario text default null, p_tags jsonb default '[]'::jsonb)\nreturns jsonb\nlanguage plpgsql security definer set search_path = public as $$\ndeclare r record; n integer;\nbegin\n  select * into r from public.pedidos_online where id = p_id;\n  if not found then return jsonb_build_object('ok',false,'motivo','nao_achou'); end if;\n  if coalesce(public.etapa_do_pedido(p_id),'') <> 'entregue' then\n    return jsonb_build_object('ok',false,'motivo','nao_entregue');\n  end if;\n  if p_nota is null or p_nota < 1 or p_nota > 5 then\n    return jsonb_build_object('ok',false,'motivo','nota');\n  end if;\n  insert into public.avaliacoes (pedido_id, numero, nota, comentario, tags, cliente_nome, cliente_tel)\n  values (p_id, r.numero, p_nota, nullif(left(trim(coalesce(p_comentario,'')),600),''),\n          case when jsonb_typeof(p_tags) = 'array' and jsonb_array_length(p_tags) <= 10 then p_tags else '[]'::jsonb end,\n          r.cliente_nome, r.cliente_tel)\n  on conflict (pedido_id) do nothing;\n  get diagnostics n = row_count;\n  if n = 0 then return jsonb_build_object('ok',false,'motivo','ja_avaliado'); end if;\n  return jsonb_build_object('ok',true);\nend $$;\nrevoke all on function public.avaliar_pedido(uuid,integer,text,jsonb) from public;\ngrant execute on function public.avaliar_pedido(uuid,integer,text,jsonb) to anon, authenticated;\n\n-- acompanhamento v7.0: devolve também a avaliação (se já teve) e o saldo de pontos\ncreate or replace function public.acompanhar_pedido(p_id uuid)\nreturns jsonb\nlanguage plpgsql stable security definer set search_path = public as $$\ndeclare r record; st text; dia text; hr text; etapa text; nota integer; pts numeric;\nbegin\n  select * into r from public.pedidos_online where id = p_id;\n  if not found then return null; end if;\n  etapa := case r.status when 'novo' then 'recebido' when 'recusado' then 'recusado'\n                         when 'cancelado' then 'cancelado' else 'agendado' end;\n  if r.status = 'aceito' and r.encomenda_id is not null then\n    begin\n      execute 'select status, dados->>''entrega'', dados->>''hora'' from public.encomendas where id = $1'\n        into st, dia, hr using r.encomenda_id;\n    exception when others then st := null;\n    end;\n    if st in ('agendado','preparo','pronto','entregue') then etapa := st; end if;\n  end if;\n  select a.nota into nota from public.avaliacoes a where a.pedido_id = p_id;\n  if r.cliente_tel is not null then\n    begin\n      execute 'select pontos from public.clientes where public.so_tel(tel) = $1 order by pontos desc nulls last limit 1'\n        into pts using r.cliente_tel;\n    exception when others then pts := null;\n    end;\n  end if;\n  return jsonb_build_object(\n    'numero', r.numero, 'etapa', etapa, 'criado_em', r.criado_em, 'atualizado_em', r.atualizado_em,\n    'modo', r.modo, 'total', r.total, 'nome', split_part(coalesce(r.cliente_nome,''),' ',1),\n    'entrega', dia, 'hora', hr, 'agendado', r.dados->'agendado',\n    'pagamento', r.dados->>'pagamentoNome', 'totalTxt', r.dados->>'totalTxt',\n    'avaliacao', nota, 'pontos', pts,\n    'itens', coalesce((select jsonb_agg(jsonb_build_object('qtd', i->'qtd', 'nome', i->>'nome',\n                        'montagem', i->'montagem', 'extras', i->'extras'))\n                         from jsonb_array_elements(r.dados->'itens') i), '[]'::jsonb));\nend $$;\nrevoke all on function public.acompanhar_pedido(uuid) from public;\ngrant execute on function public.acompanhar_pedido(uuid) to anon, authenticated;\n\n-- 7c. Desempenho v7.0: o resumo ganha o tempo entre as etapas do funil.\n--     É a MEDIANA (metade das pessoas leva menos que isso), que não se deixa\n--     levar por quem abriu o cardápio e voltou horas depois. Passos acima de\n--     3 horas ficam de fora da conta pelo mesmo motivo.\ncreate or replace function public.resumo_cardapio(p_de timestamptz, p_ate timestamptz)\nreturns jsonb\nlanguage sql security definer set search_path = public as $$\nwith ev as (\n  select e.sessao, e.tipo, e.cod, e.nome, e.novo, e.criado_em,\n         (e.criado_em at time zone 'America/Sao_Paulo') as local\n    from public.eventos_cardapio e\n   where e.criado_em >= p_de and e.criado_em < p_ate\n),\nses as (\n  select sessao,\n         min(local)               as inicio,\n         bool_or(novo)            as novo,\n         bool_or(tipo='produto')  as viu,\n         bool_or(tipo='sacola')   as poz,\n         bool_or(tipo='checkout') as chk,\n         bool_or(tipo='pedido')   as ped,\n         min(criado_em) filter (where tipo='visita')   as t_vis,\n         min(criado_em) filter (where tipo='produto')  as t_pro,\n         min(criado_em) filter (where tipo='sacola')   as t_sac,\n         min(criado_em) filter (where tipo='checkout') as t_chk,\n         min(criado_em) filter (where tipo='pedido')   as t_ped\n    from ev group by sessao\n),\npassos as (\n  select extract(epoch from (t_pro - t_vis)) as a,\n         extract(epoch from (t_sac - t_pro)) as b,\n         extract(epoch from (t_chk - t_sac)) as c,\n         extract(epoch from (t_ped - t_chk)) as d,\n         extract(epoch from (t_ped - t_vis)) as z\n    from ses\n)\nselect jsonb_build_object(\n  'funil', (select jsonb_build_object(\n      'visitas',  count(*),\n      'produto',  count(*) filter (where viu),\n      'sacola',   count(*) filter (where poz),\n      'checkout', count(*) filter (where chk),\n      'pedido',   count(*) filter (where ped),\n      'novos',    count(*) filter (where novo),\n      'voltaram', count(*) filter (where not novo)\n    ) from ses),\n  'tempos', (select jsonb_build_object(\n      'visita_produto',   round((percentile_cont(0.5) within group (order by a) filter (where a between 0 and 10800))::numeric),\n      'produto_sacola',   round((percentile_cont(0.5) within group (order by b) filter (where b between 0 and 10800))::numeric),\n      'sacola_checkout',  round((percentile_cont(0.5) within group (order by c) filter (where c between 0 and 10800))::numeric),\n      'checkout_pedido',  round((percentile_cont(0.5) within group (order by d) filter (where d between 0 and 10800))::numeric),\n      'visita_pedido',    round((percentile_cont(0.5) within group (order by z) filter (where z between 0 and 10800))::numeric),\n      'amostra',          count(*) filter (where z between 0 and 10800)\n    ) from passos),\n  'porDia', coalesce((select jsonb_agg(x order by x->>'dia') from (\n      select jsonb_build_object(\n               'dia',     to_char(inicio::date,'YYYY-MM-DD'),\n               'visitas', count(*),\n               'pedidos', count(*) filter (where ped)) as x\n        from ses group by inicio::date) d), '[]'::jsonb),\n  'porHora', coalesce((select jsonb_agg(x order by (x->>'h')::int) from (\n      select jsonb_build_object(\n               'h',       extract(hour from inicio)::int,\n               'visitas', count(*)) as x\n        from ses group by extract(hour from inicio)::int) h), '[]'::jsonb),\n  'abandono', (select jsonb_build_object(\n      'sessoes', (select count(*) from ses where poz and not ped),\n      'valor',   coalesce((select sum(e.valor) from public.eventos_cardapio e\n                            join ses on ses.sessao = e.sessao and ses.poz and not ses.ped\n                           where e.tipo = 'sacola' and e.cod is not null\n                             and e.criado_em >= p_de and e.criado_em < p_ate), 0),\n      'produtos', coalesce((select jsonb_agg(x order by (x->>'n')::int desc) from (\n          select jsonb_build_object('cod', e.cod, 'nome', max(e.nome), 'n', count(distinct e.sessao),\n                                    'valor', coalesce(sum(e.valor),0)) as x\n            from public.eventos_cardapio e\n            join ses on ses.sessao = e.sessao and ses.poz and not ses.ped\n           where e.tipo = 'sacola' and e.cod is not null\n             and e.criado_em >= p_de and e.criado_em < p_ate\n           group by e.cod order by count(distinct e.sessao) desc limit 8) a), '[]'::jsonb))),\n  'produtos', coalesce((select jsonb_agg(x order by (x->>'vistas')::int desc) from (\n      select jsonb_build_object(\n               'cod',    cod,\n               'nome',   max(nome),\n               'vistas', count(distinct sessao) filter (where tipo='produto'),\n               'sacola', count(distinct sessao) filter (where tipo='sacola')) as x\n        from ev where cod is not null group by cod) p), '[]'::jsonb)\n);\n$$;\nrevoke all on function public.resumo_cardapio(timestamptz,timestamptz) from public;\ngrant execute on function public.resumo_cardapio(timestamptz,timestamptz) to authenticated;\n";
+var SQL_COMPLETO="-- ═══════════════════════════════════════════════════════════════════\n--  TudoBrow! · SQL da versão 7.0 — rode uma vez no Supabase (SQL Editor › New query › Run)\n--  Pode rodar de novo sem medo: tudo aqui é \"se não existir, cria\".\n-- ═══════════════════════════════════════════════════════════════════\n\n-- 1. FOTOS E BANNERS (bucket público \"cardapio\")\ninsert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)\nvalues ('cardapio','cardapio', true, 5242880, array['image/jpeg','image/png','image/webp'])\non conflict (id) do update set public = true;\ndrop policy if exists \"cardapio envio\"  on storage.objects;\ndrop policy if exists \"cardapio troca\"  on storage.objects;\ndrop policy if exists \"cardapio remove\" on storage.objects;\ncreate policy \"cardapio envio\"  on storage.objects for insert to authenticated with check (bucket_id = 'cardapio');\ncreate policy \"cardapio troca\"  on storage.objects for update to authenticated using (bucket_id = 'cardapio');\ncreate policy \"cardapio remove\" on storage.objects for delete to authenticated using (bucket_id = 'cardapio');\n\n-- 2. PEDIDOS DO CARDÁPIO (nenhum pedido se perde, cada um ganha número)\ncreate sequence if not exists public.pedidos_online_num start 1001;\ncreate table if not exists public.pedidos_online (\n  id            uuid primary key default gen_random_uuid(),\n  numero        bigint not null unique default nextval('public.pedidos_online_num'),\n  criado_em     timestamptz not null default now(),\n  atualizado_em timestamptz not null default now(),\n  status        text not null default 'novo' check (status in ('novo','aceito','recusado','cancelado')),\n  cliente_nome  text,\n  cliente_tel   text,\n  modo          text,\n  total         numeric(10,2),\n  encomenda_id  text,\n  dados         jsonb not null\n);\ncreate index if not exists pedidos_online_criado on public.pedidos_online (criado_em desc);\ncreate index if not exists pedidos_online_envio  on public.pedidos_online ((dados->>'envio'));\nalter table public.pedidos_online enable row level security;\n-- a equipe logada vê e atualiza; o público NÃO lê a tabela (dados de cliente)\ndrop policy if exists \"pedidos: equipe\" on public.pedidos_online;\ncreate policy \"pedidos: equipe\" on public.pedidos_online for all to authenticated using (true) with check (true);\n\n-- o cardápio (sem login) só consegue CRIAR pedido, por esta função\ncreate or replace function public.registrar_pedido(p jsonb)\nreturns table(pedido_id uuid, numero_pedido bigint)\nlanguage plpgsql security definer set search_path = public as $$\ndeclare r record;\nbegin\n  if p is null or jsonb_typeof(p->'itens') is distinct from 'array' or jsonb_array_length(p->'itens') = 0 then\n    raise exception 'pedido vazio';\n  end if;\n  if length(p::text) > 30000 then raise exception 'pedido grande demais'; end if;\n  -- o mesmo envio (reenvio automático) nunca vira dois pedidos\n  if coalesce(p->>'envio','') <> '' then\n    select po.id, po.numero into r from public.pedidos_online po where po.dados->>'envio' = p->>'envio' limit 1;\n    if found then pedido_id := r.id; numero_pedido := r.numero; return next; return; end if;\n  end if;\n  insert into public.pedidos_online (cliente_nome, cliente_tel, modo, total, dados)\n  -- V6.5: telefone guardado sempre só com dígitos (DDD + número), pra o mesmo\n  -- cliente nunca virar dois por causa de parênteses, espaço ou +55\n  values (left(p->'cliente'->>'nome',120),\n          nullif(right(regexp_replace(coalesce(nullif(p->'cliente'->>'telDigitos',''), p->'cliente'->>'tel',''),'\\D','','g'),11),''),\n          left(p->>'modo',20),\n          case when (p->>'total') ~ '^[0-9]+(\\.[0-9]+)?$' then (p->>'total')::numeric else null end, p)\n  returning id, numero into r;\n  pedido_id := r.id; numero_pedido := r.numero; return next;\nend $$;\nrevoke all on function public.registrar_pedido(jsonb) from public;\ngrant execute on function public.registrar_pedido(jsonb) to anon, authenticated;\n\n-- V6.5: padroniza os telefones dos pedidos que já estavam gravados\nupdate public.pedidos_online\n   set cliente_tel = nullif(right(regexp_replace(cliente_tel,'\\D','','g'),11),'')\n where cliente_tel ~ '\\D';\n\n-- pedido novo chega na hora no ERP (tempo real)\ndo $$ begin\n  alter publication supabase_realtime add table public.pedidos_online;\nexception when others then null; end $$;\n\n-- 3. EQUIPE E ACESSOS (quem é gerente e quem é vendedor)\ncreate table if not exists public.equipe (\n  user_id   uuid primary key references auth.users(id) on delete cascade,\n  email     text,\n  nome      text,\n  papel     text not null default 'vendedor' check (papel in ('gerente','vendedor')),\n  ativo     boolean not null default true,\n  criado_em timestamptz not null default now()\n);\nalter table public.equipe enable row level security;\ndrop policy if exists \"equipe: cada um lê o seu\" on public.equipe;\ncreate policy \"equipe: cada um lê o seu\" on public.equipe for select to authenticated using (user_id = auth.uid());\n"+SQL_MEDICAO+SQL_CLIENTES+SQL_V70;
 /* um lugar só para o SQL: fotos, pedidos e equipe */
 function modalSqlCompleto(){
-  abrir('<h2>SQL da versão 6.9</h2>'+
+  abrir('<h2>SQL da versão 7.0</h2>'+
     '<p class="dica">Rode uma vez no Supabase: <b>SQL Editor › New query</b>, cole o texto e toque em <b>Run</b>. '+
-    'Pode rodar de novo sem medo: tudo aqui é “se não existir, cria”. Ativa fotos e banners, o registro dos pedidos do cardápio e a equipe.</p>'+
+    'Pode rodar de novo sem medo: tudo aqui é “se não existir, cria”. Ativa fotos e banners, o registro dos pedidos do cardápio, a equipe e, na 7.0, fidelidade, avaliações e o tempo entre as etapas.</p>'+
     '<pre class="sqlCaixa">'+esc(SQL_COMPLETO)+'</pre>'+
     '<div class="f2" style="margin-top:12px"><button class="btn suave" data-m="fechar">Fechar</button>'+
     '<button class="btn" data-m="copiar">📋 Copiar o SQL</button></div>',
@@ -3927,7 +3935,7 @@ T.inicio=function(){
   link, quantas olham um produto, põem na sacola, vão ao checkout e mandam o
   pedido. Cada degrau que cai muito é dinheiro parado — e aqui dá pra ver onde.
   Os dados vêm da tabela eventos_cardapio (anônima) resumida no próprio banco. */
-var ANL={dados:null, estado:'', erro:'', dias:30, comp:null};
+var ANL={dados:null, estado:'', erro:'', dias:30, comp:null, aba:'funil'};
 var PERIODOS=[[7,'7 dias'],[30,'30 dias'],[90,'3 meses']];
 function faixaDias(n,deslocar){
   var ate=new Date(); ate.setHours(23,59,59,999);
@@ -3970,7 +3978,7 @@ function degrau(rot,dica,n,base,antes){
 function T_analyticsVazio(msg,botao){
   return '<div class="card"><h2>📈 Desempenho do cardápio</h2><p class="dica">'+msg+'</p>'+(botao||'')+'</div>';
 }
-T.analytics=function(){
+function T_funil(){
   if(ANL.dados===null && ANL.estado!=='carregando' && !ANL.erro) setTimeout(carregarAnalytics,0);
   var chips='<div class="chips anlPeriodo">'+PERIODOS.map(function(p){
     return '<button class="chip'+(ANL.dias===p[0]?' on':'')+'" data-anl="dias:'+p[0]+'">'+p[1]+'</button>'; }).join('')+
@@ -4048,7 +4056,7 @@ T.analytics=function(){
       'Em geral é preço, foto ou descrição. Ajuste em Produtos.</p></div>' : '';
   var atual = ANL.em ? '<p class="mini fraco" style="margin:-4px 0 10px">Atualizado às '+
       new Date(ANL.em).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+' · atualiza sozinho a cada minuto</p>' : '';
-  return '<h3>Desempenho do cardápio</h3>'+chips+atual+topo+funil+abandono+dias+horas+prod+
+  return '<h3>Desempenho do cardápio</h3>'+chips+atual+topo+funil+htmlTempos(d)+abandono+dias+horas+prod+
     '<p class="mini fraco" style="text-align:center;margin:14px 8px 0">Medição anônima: guardamos só o caminho do visitante, '+
     'sem nome, telefone ou endereço.</p>';
 };
@@ -4113,7 +4121,7 @@ function modalConferirMedicao(){
       (falta?'<button class="btn p" data-m="sql" style="margin-top:10px">Ver o SQL e como rodar</button>':''));
   });
 }
-function acaoAnalytics(a){
+function acaoAnalyticsBase(a){
   var q=a.split(':');
   if(q[0]==='dias'){ ANL.dias=+q[1]; ANL.dados=null; redesenharMantendo(); return carregarAnalytics(); }
   if(q[0]==='atualizar'){ ANL.dados=null; ANL.erro=''; redesenharMantendo(); return carregarAnalytics(); }
@@ -4121,11 +4129,11 @@ function acaoAnalytics(a){
   if(q[0]==='sql') return modalSqlCompleto();
 }
 
+var CLI_BUSCA='';
 T.clientes=function(){
   var niver=aniversariantes(7);
   var lista=(D.clientes||[]).slice().sort(function(a,b){ return pnum(b.gasto)-pnum(a.gasto); });
   var maior=lista.length?pnum(lista[0].gasto):0;
-
   var alerta = niver.length ? '<div class="card azul"><h2>🎂 Aniversário chegando</h2>'+
     '<p class="dica">Uma mensagem no dia certo vende bolo e kit festa sozinha.</p>'+
     '<div class="lista">'+niver.map(function(x){
@@ -4135,42 +4143,58 @@ T.clientes=function(){
         '<div class="mini fraco">'+esc(x.c.tel||'sem telefone')+' · já gastou '+money(x.c.gasto)+'</div></div>'+
         (so9(x.c.tel)?'<button class="btn azul p" data-niver="'+x.c.id+'">💬 Parabenizar</button>':'')+
         '</div>'; }).join('')+'</div></div>' : '';
-
   var ranking=lista.slice(0,10).map(function(c,i){
     var medalha = i===0?'🥇':i===1?'🥈':i===2?'🥉':(i+1)+'º';
     return '<div><div style="width:28px;text-align:center;font-weight:700">'+medalha+'</div>'+
       '<div class="cresce"><div class="peq b corta">'+esc(c.nome)+'</div>'+
-      '<div class="barra" style="margin-top:5px"><i style="width:'+
-        (maior?pnum(c.gasto)/maior*100:0)+'%"></i></div></div>'+
+      '<div class="barra" style="margin-top:5px"><i style="width:'+(maior?pnum(c.gasto)/maior*100:0)+'%"></i></div></div>'+
       '<div style="text-align:right"><div class="num b peq">'+money(c.gasto)+'</div>'+
       '<div class="mini fraco">'+(c.pedidos||0)+' pedido(s)</div></div></div>'; }).join('')
     || semNada('Ninguém no ranking ainda. Ele se enche sozinho conforme você vende.',true);
-
-  var perfis=perfilClientes(), segDe={};
-  perfis.forEach(function(x){ segDe[x.c.id]=x.seg; });
+  var perfis=perfilClientes(), por={};
+  perfis.forEach(function(x){ por[x.c.id]=x; });
+  var fid=cfgFid().ativo;
   var todos=lista.map(function(c){
-    var d=diasParaAniversario(c.nasc), sg=segInfo(segDe[c.id]);
-    return '<div><div class="cresce"><div class="peq b corta">'+esc(c.nome)+
+    var x=por[c.id]||{}, d=diasParaAniversario(c.nasc), sg=segInfo(x.seg);
+    var busca=chaveBusca(c.nome+' '+(c.nomes||[]).join(' '))+' '+so9(c.tel);
+    return '<div data-busca="'+esc(busca)+'"><div class="cresce"><div class="peq b corta">'+esc(c.nome)+
       ' <span class="tag crmTag seg-'+sg.k+'" title="'+esc(sg.d)+'">'+sg.ic+' '+sg.t+'</span>'+
-      (d!=null&&d<=7?' <span class="tag laranja">🎂</span>':'')+'</div>'+
+      (d!=null&&d<=7?' <span class="tag laranja">🎂</span>':'')+
+      (fid&&pnum(c.pontos)>0?' <span class="tag">🎁 '+num(pnum(c.pontos),0)+'</span>':'')+'</div>'+
       '<div class="mini fraco">'+esc(c.tel||'sem telefone')+
-      (c.nasc?' · nasceu '+dataBR(c.nasc):'')+
-      (c.ultimaCompra?' · última compra '+dataBR(c.ultimaCompra):'')+'</div>'+
+        (x.pedidos?' · '+x.pedidos+' pedido(s) · ticket '+money(x.ticket):'')+
+        (x.ultima?' · último pedido '+dataBR(x.ultima)+(x.dias!=null?' ('+(x.dias===0?'hoje':x.dias+' dia'+(x.dias===1?'':'s'))+')':''):'')+
+        (x.primeira?' · cliente desde '+dataBR(x.primeira)+'/'+String(x.primeira).slice(2,4):'')+'</div>'+
       ((c.nomes||[]).length?'<div class="mini fraco">também já usou: '+esc(c.nomes.slice(0,3).join(', '))+'</div>':'')+'</div>'+
-      (so9(c.tel)?'<button class="ibtn" data-zap-cli="'+esc(c.tel)+'|'+esc(c.nome)+'">💬</button>':'')+
+      (so9(c.tel)?'<button class="ibtn" data-zap-cli="'+esc(c.tel)+'|'+esc(c.nome)+'" aria-label="WhatsApp de '+esc(c.nome)+'">💬</button>':'')+
       '<button class="btn suave p" data-cli-edit="'+c.id+'">abrir</button></div>'; }).join('')
     || semNada('Nenhum cliente cadastrado.');
-
   var rep=gruposRepetidos(), nrep=rep.reduce(function(s,x){ return s+x.length; },0);
   var repetidos = rep.length ? '<div class="aviso laranja"><span class="ico">🧩</span><div><b>'+nrep+' cadastros</b> são a mesma pessoa '+
       '(mesmo WhatsApp): '+rep.slice(0,3).map(function(g){ return esc(g.map(function(c){ return c.nome; }).join(' = ')); }).join(' · ')+
       (rep.length>3?' e mais '+(rep.length-3):'')+
       '<br><button class="btn p" data-cli-juntar="1" style="margin-top:8px">Juntar repetidos</button></div></div>' : '';
+  setTimeout(filtrarClientes,0);
   return alerta+repetidos+
     '<button class="btn" data-cli-novo="1">+ Novo cliente</button>'+htmlCrm(perfis)+
     '<h3>Quem mais compra</h3><div class="card"><div class="lista">'+ranking+'</div></div>'+
-    '<h3>Todo mundo ('+lista.length+')</h3><div class="card"><div class="lista">'+todos+'</div></div>';
+    '<h3>Todo mundo ('+lista.length+')</h3><div class="card">'+
+      '<input id="cliBusca" type="search" class="cliBusca" placeholder="🔎 Pesquise por nome ou telefone" value="'+esc(CLI_BUSCA)+'" aria-label="Pesquisar clientes">'+
+      '<p class="mini fraco" id="cliBuscaRes" style="margin:6px 2px 0"></p>'+
+      '<div class="lista" id="cliTodos">'+todos+'</div></div>';
 };
+function filtrarClientes(){
+  var q=chaveBusca(CLI_BUSCA).trim(), dg=so9(CLI_BUSCA), n=0, tot=0;
+  Array.prototype.forEach.call(document.querySelectorAll('#cliTodos [data-busca]'),function(el){
+    var b=el.getAttribute('data-busca'), ok=!q || b.indexOf(q)>-1 || (dg.length>=3 && b.indexOf(dg)>-1);
+    el.style.display=ok?'':'none'; tot++; if(ok) n++;
+  });
+  var r=$('#cliBuscaRes'); if(r) r.textContent=q?(n+' de '+tot+' cliente(s)'):'';
+}
+document.addEventListener('input',function(ev){
+  if(!ev.target || ev.target.id!=='cliBusca') return;
+  CLI_BUSCA=ev.target.value; filtrarClientes();
+});
 
 /*═════════ PRODUÇÃO ═════════*/
 T.producao=function(){
@@ -5122,9 +5146,11 @@ function registrarCliente(nome,tel,valor){
           D.clientes.push(c); }
   else if(telNorm(tel) && telNorm(tel)===telNorm(c.tel)) atualizarNomeCliente(c,nome);
   if(telNorm(tel)) c.tel=telBonito(tel); else if(tel) c.tel=tel;
+  var pedidosAntes=pnum(c.pedidos);
   c.pedidos=(c.pedidos||0)+1;
   c.gasto=(c.gasto||0)+pnum(valor);
   c.ultimaCompra=hoje();
+  ganharPontos(c,pnum(valor),pedidosAntes===0);        /* V7.0 · fidelidade */
   salvar(true); nvCliente(c); return c;
 }
 function abrirZap(tel,nome,status){
@@ -5192,7 +5218,9 @@ function modalEncomenda(id){
         if(!e.cliente) return toast('Qual o nome do cliente?');
         if(!e.itens.length) return toast('Adiciona pelo menos um item 🙂');
         if(id) D.encomendas=D.encomendas.map(function(x){return x.id===id?e:x;});
-        else { D.encomendas.push(e); registrarCliente(e.cliente,e.tel,0); }
+        /* V7.0: antes chamava registrarCliente aqui também, e a mesma encomenda contava
+           2 pedidos (um na criação, outro na entrega). Agora só garante o cadastro. */
+        else { D.encomendas.push(e); garantirCliente(e.cliente,e.tel); }
         salvar(true); nvEncomenda(e); fechar(); desenhar(); toast('Encomenda anotada!');
       }
     }
@@ -5213,7 +5241,8 @@ function avancarFase(id,nova){
     var meio=(D.cfg.meios[0]||{}).nome||'PIX';
     var v=lancarVenda(itens,e.canal||CANAL,
       saldo>0.005?[{meio:meio,valor:saldo}]:[], 'encomenda', e.cliente,
-      {desconto:pnum(e.desconto),frete:pnum(e.frete),adiantado:adiantado,enc:e.id});
+      {desconto:pnum(e.desconto),frete:pnum(e.frete),adiantado:adiantado,enc:e.id, cupom:e.cupom||'',
+       descPontos:(e.resgates||[]).reduce(function(s,r){ return s+pnum(r.valor); },0)});
     registrarCliente(e.cliente,e.tel,v.receita+adiantado);
     e.status='entregue'; e.entregueEm=hoje(); e.entregueHora=new Date().toISOString(); e.venda=v.id;
     if(FASE!=='todas') FASE='entregue';              /* V6.8: o funil acompanha a encomenda */
@@ -5503,7 +5532,12 @@ var CARDAPIO_PADRAO={
         chamada:'Monte o seu box: escolha tamanho e sabor de cada brownie.',
         modoPreco:'soma', misturar:true, tabela:[], sabores:[] },
   /* V6.9 · agendamento de pedidos (Loja › Agendamento) */
-  agenda:{ ativo:false, comLojaFechada:true, antecedenciaH:2, diasMax:7, intervalo:30, obrigatorio:false, aviso:'' }
+  agenda:{ ativo:false, comLojaFechada:true, antecedenciaH:2, diasMax:7, intervalo:30, obrigatorio:false, aviso:'' },
+  /* V7.0 · fidelidade, opções do checkout e mensagens de avaliação */
+  fidelidade:{ ativo:false, real:1, pontos:1, bonusNovo:10, texto:'', retroFeito:false,
+    recompensas:[{id:'r1',nome:'1 brownie de presente',pontos:120,valor:0},{id:'r2',nome:'R$ 10 de desconto no pedido',pontos:200,valor:10}] },
+  checkout:{ cpf:false, refObrigatoria:false, acompanhar:true, avisoAlergenos:true },
+  avaliacao:{ msgPedir:'', msgBoa:'', msgRuim:'' }
 };
 /* completa o que faltar sem apagar o que a pessoa já configurou */
 function mesclarPadrao(atual,padrao){
@@ -5548,6 +5582,8 @@ function montarCardapioPublico(){
     if(p.foto) o.foto=String(p.foto);
     if(p.destaque) o.destaque=true;
     if(pnum(p.antecedencia)>0) o.antecedencia=pnum(p.antecedencia);   /* V6.9 */
+    if(p.peso) o.peso=String(p.peso).slice(0,60);                       /* V7.0 */
+    if(p.alergenos) o.alergenos=String(p.alergenos).slice(0,160);
     return o;
   });
   var adic=adicionais().filter(function(a){
@@ -5597,6 +5633,8 @@ function montarCardapioPublico(){
     produtos:produtos, adicionais:adic, estoque:estoque,
     box:boxPublico(produtos),               /* V6.2 · regras do box montado */
     agenda:agendaPublica(),                 /* V6.9 · agendamento */
+    fidelidade:fidPublica(),                /* V7.0 · programa de pontos */
+    checkout:checkoutPublico(),             /* V7.0 · CPF, referência, alérgenos */
     textos:textosPublicos()
   };
 }
@@ -6285,8 +6323,8 @@ function lojaBlocoBairros(){
 var LOJA_ABA = 'status';
 var ABAS_LOJA=[['status','🟢','Status'],['produtos','📖','Produtos'],['adicionais','➕','Adicionais'],
                ['box','🎁','Box montado'],['agenda','📅','Agendamento'],
-               ['entrega','🛵','Entrega'],['pagamentos','💳','Pagamentos'],['cupons','🎟️','Cupons'],
-               ['infos','🏪','Loja e divulgação'],['textos','✏️','Textos']];
+               ['entrega','🛵','Entrega'],['pagamentos','💳','Pagamentos'],['cupons','🎟️','Cupons'],['fidelidade','🎁','Fidelidade'],
+               ['infos','🏪','Loja e divulgação'],['textos','✏️','Textos e opções']];
 function navLoja(atual){
   return '<div class="chips lojaAbas" role="tablist" aria-label="Configurações do cardápio">'+
     ABAS_LOJA.map(function(a){
@@ -6335,6 +6373,7 @@ function mudarCampoCard(el){
     v=semAcento(String(v)).toUpperCase();
   if(cam==='cepLoja') v=String(v).replace(/\D/g,'').replace(/^(\d{5})(\d{3})$/,'$1-$2');
   if(cam==='cnpj') v=String(v).replace(/\D/g,'').replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/,'$1.$2.$3/$4-$5');
+  if(cam==='fidelidade.ativo' && v && !CLI_PONTOS_OK){ el.checked=false; toast('Antes de ligar, rode o SQL 7.0 no Supabase'); return modalSqlCompleto(); }
   if(JSON.stringify(lerCaminho(cfgCard(),cam))===JSON.stringify(v)) return;
   gravarCaminho(cfgCard(),cam,v);
   if(/^entrega\./.test(cam) || cam==='cepLoja'){ DIST_ERP={}; if(typeof pintarMapa==='function') pintarMapa(); }
@@ -6355,6 +6394,7 @@ T.loja_virtual=function(){
   if(aba==='box') return html+lojaSecaoBox();
   if(aba==='agenda') return html+lojaSecaoAgenda();
   if(aba==='textos') return html+lojaSecaoTextos();
+  if(aba==='fidelidade') return html+lojaSecaoFidelidade();
   return html+lojaSecaoStatus();
 };
 
@@ -7077,7 +7117,12 @@ function acaoBox(o){
 }
 
 function lojaSecaoTextos(){
-  var html='<div class="aviso azul"><span class="ico">✏️</span><div>Tudo o que o cliente lê no cardápio. '+
+  var html='<h3>Opções do checkout</h3><div class="cfgLista">'+
+    campoCard('checkout.cpf','Mostrar campo de CPF na nota',{t:'chk',dica:'O cliente pode informar o CPF no checkout. Para ele é opcional.'})+
+    campoCard('checkout.refObrigatoria','Ponto de referência obrigatório na entrega',{t:'chk',dica:'Sem a referência, o pedido de entrega não avança.'})+
+    campoCard('checkout.avisoAlergenos','Avisar os alérgenos antes de enviar',{t:'chk',dica:'Junta o “Contém” de cada produto da sacola e mostra na confirmação.'})+
+    campoCard('checkout.acompanhar','Mostrar ao cliente as etapas do pedido',{t:'chk',dica:'Desligado, a página do pedido não mostra “em preparo / pronto”. A avaliação pós-entrega continua funcionando.'})+
+  '</div>'+'<div class="aviso azul"><span class="ico">✏️</span><div>Tudo o que o cliente lê no cardápio. '+
     'Deixe vazio para usar o texto padrão (o que aparece clarinho). Grava e publica quando você sai do campo.</div></div>';
   TEXTOS_CARD.forEach(function(g){
     html+='<h3>'+g[0]+'</h3><div class="card">'+g[1].map(function(f){
@@ -7425,7 +7470,9 @@ function modalVitrine(tipo,cod){
     {k:'precoDe',rot:'Preço antes, riscado (promoção)',val:pnum(x.precoDe),dec:2,dica:'0 = sem promoção'},
     {k:'desc',rot:'Descrição no cardápio',tipo:'texto',val:x.desc||'',dica:'Ex.: massa molhadinha e recheio cremoso'},
     {k:'destaque',rot:'Destacar no topo do cardápio',tipo:'toggle',val:!!x.destaque},
-    {k:'antecedencia',rot:'Antecedência mínima para agendar (horas)',val:pnum(x.antecedencia),dec:0,dica:'0 = segue a regra da loja. Ex.: kit de festa 48.'}];
+    {k:'antecedencia',rot:'Antecedência mínima para agendar (horas)',val:pnum(x.antecedencia),dec:0,dica:'0 = segue a regra da loja. Ex.: kit de festa 48.'},
+    {k:'peso',rot:'Peso ou tamanho (aparece no cardápio)',tipo:'texto',val:x.peso||'',dica:'Ex.: aprox. 90 g · 5x5 cm'},
+    {k:'alergenos',rot:'Contém (alérgenos)',tipo:'texto',val:x.alergenos||'',dica:'Ex.: glúten, leite, ovo'}];
   var pIf=precoCanal(x,'iFood'), p99=precoCanal(x,'99Food');
   abrir('<h2>'+esc(x.nome)+'</h2>'+
     blocoFoto('fv',x.foto,previaDe(x))+
@@ -7433,6 +7480,8 @@ function modalVitrine(tipo,cod){
       '. iFood '+money(pIf)+(pnum(x.precoIfood)>0?'':' (automático)')+' · 99Food '+money(p99)+(pnum(x.preco99)>0?'':' (automático)')+
       '. Os preços de delivery se ajustam na tela Preços.</p>'+
     campos(fs)+
+    '<div class="algAtalhos"><span class="mini fraco">Toque para marcar:</span>'+ALERGENOS_COMUNS.map(function(a){
+      return '<button type="button" class="chip" data-m="alg:'+a+'">'+a+'</button>'; }).join('')+'</div>'+
     '<div class="f2" style="margin-top:4px"><button class="btn suave" data-m="cancelar">Cancelar</button>'+
     '<button class="btn" data-m="ok">Salvar e publicar</button></div>'+
     '<button class="btn perigo p" data-m="del" style="width:100%;margin-top:11px">Excluir produto</button>',
@@ -7441,6 +7490,8 @@ function modalVitrine(tipo,cod){
       if(a==='fotoTirar'){ FU.url=''; FU.pinta(); var l=$('#fv_link'); if(l) l.value=''; return; }
       if(a==='cancelar'){ descartarFU(FU); return fechar(); }
       if(a==='del'){ fechar(); return excluirProduto(cod); }
+      if(/^alg:/.test(a)){ var ia=$('#c_alergenos'); if(!ia) return; var al=a.slice(4), l=normalizarAlergenos(ia.value).split(', ').filter(Boolean);
+        ia.value=(l.indexOf(al)>-1?l.filter(function(z){ return z!==al; }):l.concat([al])).join(', '); return; }
       if(a!=='ok') return;
       if(FU.enviando) return toast('Espere a foto terminar de subir');
       var o=lerCampos(fs);
@@ -7454,6 +7505,9 @@ function modalVitrine(tipo,cod){
       if(o.precoDe>x.preco) x.precoDe=Math.round(o.precoDe*100)/100; else delete x.precoDe;
       x.desc=String(o.desc||'').trim(); x.destaque=!!o.destaque;
       if(pnum(o.antecedencia)>0) x.antecedencia=Math.round(pnum(o.antecedencia)); else delete x.antecedencia;
+      var pe=String(o.peso||'').trim().slice(0,60), ag=normalizarAlergenos(o.alergenos);
+      if(pe) x.peso=pe; else delete x.peso;
+      if(ag) x.alergenos=ag; else delete x.alergenos;
       if(FU.url) x.foto=FU.url; else delete x.foto;
       if(!x.desc) delete x.desc;
       limparFotosFU(FU);
@@ -8278,6 +8332,7 @@ function modalCliente(id){
     (novo?'':'<div class="kpis"><div class="kpi"><div class="rot">Já gastou</div>'+
       '<div class="val">'+money(c.gasto)+'</div></div>'+
       '<div class="kpi"><div class="rot">Pedidos</div><div class="val">'+(c.pedidos||0)+'</div></div></div>')+
+    (novo?'':htmlFidCliente(c))+
     campos(fs)+
     (d!=null?'<div class="aviso azul"><span class="ico">🎂</span><div>'+
       (d===0?'É hoje!':d===1?'É amanhã!':'Faltam '+d+' dias pro aniversário.')+'</div></div>':'')+
@@ -8285,6 +8340,8 @@ function modalCliente(id){
     '<button class="btn" data-m="ok">Salvar</button></div>'+
     (novo?'':'<button class="btn perigo p" data-m="del" style="width:100%;margin-top:10px">Excluir cliente</button>'),
     function(a){
+      if(a==='fidTroca') return modalResgate(c.id);
+      if(a==='fidAjuste') return modalAjustePontos(c.id);
       if(a==='ok'){
         var o=lerCampos(fs);
         if(!o.nome) return toast('Qual o nome?');
@@ -8487,6 +8544,849 @@ function restaurarBackup(arq){
   fr.readAsText(arq);
 }
 
+/*═══════════════════════════════════════════════════════════════════════════
+  V7.0 · IDEIAS DOS CONCORRENTES, AJUSTÁVEIS AQUI MESMO (sem programar)
+    · RFV de 11 grupos com as faixas editáveis ........ Clientes › Parâmetros RFV
+    · Fidelidade por pontos, regra e recompensas ........ Loja › Fidelidade
+    · Avaliação pós-entrega (página de acompanhamento) .. Desempenho › Avaliações
+    · Descontos e cancelamentos, com motivo ............. Desempenho › Descontos / Cancelamentos
+    · Tempo entre as etapas do funil .................... Desempenho › Funil do cardápio
+    · Peso e alérgenos do produto, CPF na nota .......... Produtos / Loja › Textos e opções
+═══════════════════════════════════════════════════════════════════════════*/
+
+/*════════════════════ 1. RFV — 11 GRUPOS ════════════════════
+  Cada cliente ganha três notas de 1 a 5:
+    R = recência  (dias desde o último pedido — quanto MENOS dias, maior a nota)
+    F = frequência (quantos pedidos já fez)
+    V = valor     (ticket médio: quanto gasta, em média, por pedido)
+  A matriz cruza R (colunas) com a média de F e V (linhas, arredondada para
+  baixo) — o mesmo desenho do Cardápio Web. As faixas de cada nota são suas:
+  mude em Clientes › Parâmetros RFV. Guardado em D.cfg.rfv:
+    r:[até X dias → 5, até → 4, até → 3, até → 2]   (acima do último = 1)
+    f:[a partir de → 2, → 3, → 4, → 5]             (abaixo do primeiro = 1)
+    v:[a partir de R$ → 2, → 3, → 4, → 5]           (abaixo do primeiro = 1) */
+var RFV_PADRAO={r:[15,30,45,60], f:[2,3,4,6], v:[25,35,50,70]};
+function cfgRfv(){
+  var k=D.cfg.rfv;
+  function ok(a){ return Array.isArray(a) && a.length===4 && a.every(function(x){ return isFinite(+x) && +x>0; }); }
+  if(!k || !ok(k.r) || !ok(k.f) || !ok(k.v))
+    k=D.cfg.rfv={r:RFV_PADRAO.r.slice(), f:RFV_PADRAO.f.slice(), v:RFV_PADRAO.v.slice()};
+  return k;
+}
+function notaRecencia(d){ var r=cfgRfv().r; if(d==null) return null;
+  return d<=r[0]?5 : d<=r[1]?4 : d<=r[2]?3 : d<=r[3]?2 : 1; }
+function notaSobe(x,a){ x=pnum(x); return x>=a[3]?5 : x>=a[2]?4 : x>=a[1]?3 : x>=a[0]?2 : 1; }
+/* linha = média de F e V (5 no topo) · coluna = R (1 à esquerda) */
+var GRADE_RFV={
+  5:['naoperder','risco',  'fiel',    'fiel',     'campeao'],
+  4:['risco',    'risco',  'fiel',    'fiel',     'fiel'],
+  3:['risco',    'risco',  'atencao', 'potencial','potencial'],
+  2:['perdido',  'hibernando','dormente','potencial','potencial'],
+  1:['perdido',  'perdido','dormente','promissor','novo']
+};
+function segmentoDe(x){
+  if(!(x.pedidos>0) || x.dias==null) return 'sem';
+  var k=cfgRfv();
+  x.R=notaRecencia(Math.max(0,x.dias)); x.F=notaSobe(x.pedidos,k.f); x.V=notaSobe(x.ticket,k.v);
+  x.FM=Math.max(1,Math.floor((x.F+x.V)/2));
+  return GRADE_RFV[x.FM][x.R-1];
+}
+/* onde o nome do grupo aparece na matriz (linha-coluna) e se o texto pode
+   se esticar pra célula vizinha, que é do mesmo grupo */
+var ROT_RFV={campeao:'Campe\u00adões', potencial:'Em poten\u00adcial', promissor:'Promis\u00adsores', hibernando:'Hiber\u00adnando',
+  atencao:'Precisam de aten\u00adção', dormente:'Quase dor\u00admentes', naoperder:'Não posso perder'};
+var CURTO_RFV={atencao:'Atenção', naoperder:'Não perder'};
+var ANCORA_RFV={naoperder:[5,1], risco:[4,1,1], fiel:[5,3,1], campeao:[5,5], atencao:[3,3],
+  potencial:[3,4,1], perdido:[2,1], hibernando:[2,2], dormente:[2,3], promissor:[1,4], novo:[1,5]};
+function htmlMatrizRfv(conta,tot){
+  var cel='';
+  for(var l=5;l>=1;l--) for(var c=1;c<=5;c++){
+    var k=GRADE_RFV[l][c-1], s=segInfo(k), a=ANCORA_RFV[k];
+    var cls='rfvCel seg-'+k+(CRM_FILTRO===k?' on':'');
+    if(l===5 || GRADE_RFV[l+1][c-1]!==k) cls+=' bt';
+    if(l===1 || GRADE_RFV[l-1][c-1]!==k) cls+=' bb';
+    if(c===1 || GRADE_RFV[l][c-2]!==k) cls+=' bl';
+    if(c===5 || GRADE_RFV[l][c]!==k) cls+=' br';
+    var rot = a && a[0]===l && a[1]===c
+      ? '<span class="rfvRot'+(a[2]?' larga':'')+'"><b>'+(CURTO_RFV[k]?'<span class="rfvL">'+esc(ROT_RFV[k]||s.t)+'</span><span class="rfvC">'+esc(CURTO_RFV[k])+'</span>':esc(ROT_RFV[k]||s.t))+'</b><span class="num">'+conta[k]+
+        ' ('+(tot?pct(conta[k]/tot):'0,0%')+')</span></span>' : '';
+    cel+='<div class="'+cls+'" data-crm="filtro:'+k+'" title="'+esc(s.t+': '+s.d)+'">'+rot+'</div>';
+  }
+  return '<div class="rfvCaixa'+(CRM_FILTRO&&CRM_FILTRO!=='sem'?' filtrando':'')+'">'+
+    '<div class="rfvEixoY">Frequência e ticket médio</div>'+
+    '<div class="rfvNumsY"><span>5</span><span>4</span><span>3</span><span>2</span><span>1</span></div>'+
+    '<div class="rfvGrade" role="img" aria-label="Matriz RFV: clientes por recência, frequência e ticket médio">'+cel+'</div>'+
+    '<div class="rfvNumsX"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span></div>'+
+    '<div class="rfvEixoX">Recência (5 = comprou há pouco)</div></div>';
+}
+function htmlCrm(perfis){
+  var k=cfgRfv(), tot=perfis.length, receita=perfis.reduce(function(s,x){ return s+x.gasto; },0);
+  var conta={}, rec={}; SEG_CRM.forEach(function(s){ conta[s.k]=0; rec[s.k]=0; });
+  perfis.forEach(function(x){ conta[x.seg]++; rec[x.seg]+=x.gasto; });
+  var compradores=perfis.filter(function(x){ return x.pedidos>0; });
+  var ativos=compradores.filter(function(x){ return x.dias!=null && x.dias<=pnum(k.r[3]); }).length;
+  var recompra=compradores.length ? compradores.filter(function(x){ return x.pedidos>=2; }).length/compradores.length : null;
+  var ticket=compradores.reduce(function(s,x){ return s+x.gasto; },0)/Math.max(1,compradores.reduce(function(s,x){ return s+x.pedidos; },0));
+  var ltv=compradores.length ? compradores.reduce(function(s,x){ return s+x.gasto; },0)/compradores.length : 0;
+  var kpis='<div class="crmKpis">'+
+    '<div><b class="num">'+tot+'</b><span>clientes no cadastro</span></div>'+
+    '<div><b class="num">'+ativos+'</b><span>ativos (compraram em até '+pnum(k.r[3])+' dias)</span></div>'+
+    '<div><b class="num">'+(recompra==null?'—':pct(recompra))+'</b><span>voltaram a comprar</span></div>'+
+    '<div><b class="num">'+money(ticket||0)+'</b><span>ticket médio</span></div>'+
+    '<div><b class="num">'+money(ltv)+'</b><span>gasto médio por cliente</span></div></div>';
+  var linhas=SEG_CRM.map(function(s){
+    var n=conta[s.k], p=tot?n/tot:0, pr=receita?rec[s.k]/receita:0;
+    return '<button type="button" class="crmSeg seg-'+s.k+(CRM_FILTRO===s.k?' on':'')+(n?'':' zerado')+'" data-crm="filtro:'+s.k+'">'+
+      '<span class="crmIc" aria-hidden="true">'+s.ic+'</span>'+
+      '<span class="crmTxt"><b>'+s.t+'</b><small>'+s.d+'</small></span>'+
+      '<span class="crmNum"><b class="num">'+n+'</b><small class="num">'+pct(p)+'</small></span>'+
+      '<span class="crmBarra" aria-hidden="true"><i style="width:'+(p*100).toFixed(1)+'%"></i></span>'+
+      '<span class="crmRec mini fraco num">'+(rec[s.k]>0?money(rec[s.k])+' · '+pct(pr)+' do faturamento':'—')+'</span>'+
+    '</button>';
+  }).join('');
+  var sel=CRM_FILTRO?segInfo(CRM_FILTRO):null, grupo='', km=cfgCrm();
+  if(sel){
+    var membros=perfis.filter(function(x){ return x.seg===sel.k; }).sort(function(a,b){ return b.gasto-a.gasto; });
+    var modelo=(km.msgs&&km.msgs[sel.k])||sel.msg;
+    grupo='<div class="card crmGrupo" id="crmGrupo"><div class="entre"><h2 style="margin:0">'+sel.ic+' '+sel.t+' ('+membros.length+')</h2>'+
+        '<button class="ibtn" data-crm="filtro:" aria-label="Fechar grupo">✕</button></div>'+
+      '<p class="dica" style="margin:6px 0 10px"><b>O que fazer:</b> '+esc(sel.acao)+'</p>'+
+      '<label class="f"><span>Mensagem para este grupo ({nome} vira o nome'+(modelo.indexOf('{cupom}')>-1?', {cupom} vira o cupom abaixo':'')+
+        (fidLigada()?', {pontos} vira o saldo de pontos':'')+')</span>'+
+        '<textarea id="crmMsg" rows="3" data-crmmsg="'+sel.k+'">'+esc(modelo)+'</textarea></label>'+
+      (modelo.indexOf('{cupom}')>-1?'<label class="f"><span>Cupom para trazer de volta</span><input data-crmcfg="cupom" value="'+esc(km.cupom||'')+
+        '" placeholder="Ex.: VOLTA10 (crie em Loja › Cupons)"></label>':'')+
+      (membros.length?'<div class="lista">'+membros.map(function(x){
+        return '<div><div class="cresce"><div class="peq b corta">'+esc(x.c.nome)+
+            (x.R?' <span class="tag rfvNotas" title="Recência, Frequência e Valor">R'+x.R+' F'+x.F+' V'+x.V+'</span>':'')+'</div>'+
+          '<div class="mini fraco">'+x.pedidos+' pedido(s) · ticket '+money(x.ticket)+(x.dias!=null?' · última há '+x.dias+' dia(s)':'')+
+            (x.favorito?' · gosta de '+esc(x.favorito):'')+'</div></div>'+
+          (so9(x.c.tel)?'<button class="btn suave p" data-crm="zap:'+x.c.id+'">💬 Enviar</button>':'<span class="mini fraco">sem telefone</span>')+
+          '<button class="ibtn" data-cli-edit="'+x.c.id+'" aria-label="Abrir '+esc(x.c.nome)+'">›</button></div>';
+      }).join('')+'</div>':semNada('Ninguém neste grupo agora.'))+
+    '</div>';
+  }
+  return '<div class="entre" style="margin:18px 4px 8px"><h3 style="margin:0">Análise RFV · seus clientes em 11 grupos</h3>'+
+      '<div class="envolve"><button class="btn suave p" data-crm="rfv">⚙️ Parâmetros RFV</button>'+
+      '<button class="btn suave p" data-crm="xlsx">⬇️ Exportar</button></div></div>'+
+    '<div class="card">'+kpis+
+      '<p class="dica" style="margin:12px 0 6px">A RFV separa os clientes pelo comportamento de compra. Toque num grupo, na matriz ou na lista, '+
+        'para ver quem está nele e mandar a mensagem certa.</p>'+
+      htmlMatrizRfv(conta,tot)+
+      (conta.sem?'<p class="mini fraco" style="margin:0 0 8px">'+conta.sem+' cliente(s) sem compra registrada ficam fora da matriz.</p>':'')+
+      '<div class="crmLista">'+linhas+'</div>'+
+    '</div>'+grupo;
+}
+/*── Parâmetros RFV (o modal do print do Cardápio Web) ──*/
+function modalRfv(){
+  var k=cfgRfv();
+  function inp(d,i,dec){ return '<input class="n rfvIn" inputmode="'+(dec?'decimal':'numeric')+'" data-rfvin="'+d+':'+i+'" value="'+campoNum(k[d][i],dec?2:0)+'" aria-label="'+d+' '+i+'">'; }
+  function tx(id){ return '<b class="rfvTx num" data-rfvtx="'+id+'"></b>'; }
+  function lin(n,html){ return '<div class="rfvLinha"><span class="rfvNota n'+n+'" aria-label="nota '+n+'">'+n+'</span><div class="rfvFx">'+html+'</div></div>'; }
+  function col(t,d,h){ return '<div class="rfvCol"><b class="rfvColT">'+t+'</b><p class="mini fraco">'+d+'</p>'+h+'</div>'; }
+  abrir('<h2>Editar parâmetros RFV</h2>'+
+    '<p class="dica">Escala de 1 a 5 em cada dimensão: 1 é o menor valor e 5 o maior. Mude o número e o resto da faixa se ajusta sozinho.</p>'+
+    '<div class="rfvCols">'+
+      col('Recência','Dias desde o último pedido.',
+        lin(5,'Até '+inp('r',0)+' dias')+lin(4,'De '+tx('r1')+' a '+inp('r',1)+' dias')+lin(3,'De '+tx('r2')+' a '+inp('r',2)+' dias')+
+        lin(2,'De '+tx('r3')+' a '+inp('r',3)+' dias')+lin(1,'Acima de '+tx('r4')+' dias'))+
+      col('Frequência','Quantos pedidos o cliente já fez.',
+        lin(5,'A partir de '+inp('f',3)+' pedidos')+lin(4,'De '+inp('f',2)+' '+tx('f4'))+lin(3,'De '+inp('f',1)+' '+tx('f3'))+
+        lin(2,'De '+inp('f',0)+' '+tx('f2'))+lin(1,'Até '+tx('f1')+' pedido'))+
+      col('Valor','Ticket médio: quanto gasta, em média, por pedido.',
+        lin(5,'A partir de R$ '+inp('v',3,1))+lin(4,'De R$ '+inp('v',2,1)+' a '+tx('v4'))+lin(3,'De R$ '+inp('v',1,1)+' a '+tx('v3'))+
+        lin(2,'De R$ '+inp('v',0,1)+' a '+tx('v2'))+lin(1,'Até '+tx('v1')))+
+    '</div>'+
+    '<div class="erroLogin" id="rfvErro"></div>'+
+    '<div class="envolve" style="margin:10px 0"><button class="btn suave p" data-m="sugerir">✨ Sugerir pelos meus dados</button>'+
+      '<button class="btn suave p" data-m="padrao">Voltar ao padrão</button></div>'+
+    '<div class="f2"><button class="btn suave" data-m="fechar">Cancelar</button><button class="btn" data-m="salvar">Salvar</button></div>',
+    function(a){
+      if(a==='padrao'){ preencherRfv(RFV_PADRAO); return; }
+      if(a==='sugerir') return sugerirRfv();
+      if(a!=='salvar') return;
+      var v=lerRfv(), e=erroRfv(v), er=$('#rfvErro');
+      if(e){ if(er){ er.textContent=e; er.className='erroLogin on'; } return; }
+      D.cfg.rfv=v; salvar(true); fechar(); redesenharMantendo(); toast('Parâmetros RFV salvos ✅');
+    });
+  $('#modal').oninput=function(ev){ if(ev.target && ev.target.hasAttribute('data-rfvin')) pintarRfvTx(); };
+  pintarRfvTx();
+}
+function lerRfv(){
+  var o={r:[0,0,0,0], f:[0,0,0,0], v:[0,0,0,0]};
+  Array.prototype.forEach.call(document.querySelectorAll('[data-rfvin]'),function(el){
+    var q=el.getAttribute('data-rfvin').split(':'); o[q[0]][+q[1]] = q[0]==='v' ? Math.round(pnum(el.value)*100)/100 : Math.round(pnum(el.value));
+  });
+  return o;
+}
+function erroRfv(o){
+  function sobe(a){ for(var i=1;i<a.length;i++) if(!(a[i]>a[i-1])) return false; return true; }
+  if(!(o.r[0]>=1) || !sobe(o.r)) return 'Recência: cada faixa precisa de mais dias que a anterior (e a primeira, pelo menos 1).';
+  if(!(o.f[0]>=2) || !sobe(o.f)) return 'Frequência: a nota 2 começa em pelo menos 2 pedidos, e cada nota pede mais pedidos que a anterior.';
+  if(!(o.v[0]>0) || !sobe(o.v)) return 'Valor: cada faixa precisa de um ticket maior que a anterior.';
+  return '';
+}
+function pintarRfvTx(){
+  var o=lerRfv();
+  function p(id,t){ var el=document.querySelector('[data-rfvtx="'+id+'"]'); if(el) el.textContent=t; }
+  p('r1',o.r[0]+1); p('r2',o.r[1]+1); p('r3',o.r[2]+1); p('r4',o.r[3]);
+  function fx(a,b){ return b>a ? 'a '+b+' pedidos' : (a===1?'pedido':'pedidos'); }
+  p('f4',fx(o.f[2],o.f[3]-1)); p('f3',fx(o.f[1],o.f[2]-1)); p('f2',fx(o.f[0],o.f[1]-1)); p('f1',Math.max(0,o.f[0]-1));
+  p('v4',money(o.v[3]-0.01)); p('v3',money(o.v[2]-0.01)); p('v2',money(o.v[1]-0.01)); p('v1',money(o.v[0]-0.01));
+  var er=$('#rfvErro'), e=erroRfv(o); if(er){ er.textContent=e; er.className='erroLogin'+(e?' on':''); }
+}
+function preencherRfv(o){
+  Array.prototype.forEach.call(document.querySelectorAll('[data-rfvin]'),function(el){
+    var q=el.getAttribute('data-rfvin').split(':'); el.value=campoNum(o[q[0]][+q[1]],q[0]==='v'?2:0); });
+  pintarRfvTx();
+}
+/* quintis dos seus clientes: 20% em cada nota, arredondado e sempre subindo */
+function sugerirRfv(){
+  var comp=perfilClientes().filter(function(x){ return x.pedidos>0 && x.dias!=null; });
+  if(comp.length<10) return toast('Só '+comp.length+' cliente(s) com compra. Com pelo menos 10 a sugestão fica confiável.');
+  function q(l,ps){ l=l.slice().sort(function(a,b){ return a-b; }); return ps.map(function(p){ return l[Math.min(l.length-1,Math.floor(p*(l.length-1)))]; }); }
+  function subir(a,min,passo){ for(var i=0;i<a.length;i++){ a[i]=Math.max(a[i], i?a[i-1]+passo:min); } return a; }
+  var r=subir(q(comp.map(function(x){ return x.dias; }),[.2,.4,.6,.8]).map(Math.round),1,1);
+  var f=subir(q(comp.map(function(x){ return x.pedidos; }),[.2,.4,.6,.8]).map(Math.round),2,1);
+  var v=subir(q(comp.map(function(x){ return x.ticket; }),[.2,.4,.6,.8]).map(Math.round),1,1);
+  preencherRfv({r:r,f:f,v:v});
+  toast('Sugestão feita com '+comp.length+' clientes. Confira e toque em Salvar.');
+}
+
+/*════════════════════ 2. FIDELIDADE POR PONTOS ════════════════════
+  Regra e recompensas moram em D.cfg.cardapio.fidelidade (publicadas no
+  cardápio). O saldo mora no cadastro do cliente (colunas pontos e
+  pontos_log, criadas pelo SQL 7.0). Sem essas colunas o programa não liga:
+  ponto que não vai pra nuvem se perderia na próxima abertura do ERP.
+  Os pontos entram sozinhos em registrarCliente — ou seja, na venda do
+  Vender com nome do cliente e na entrega de uma encomenda.            */
+var CLI_PONTOS_OK=false;
+function cfgFid(){ return cfgCard().fidelidade; }
+function fidLigada(){ return !!(cfgFid().ativo && CLI_PONTOS_OK); }
+function sondarColunaPontos(){
+  if(!supabaseClient || EMERGENCIA) return Promise.resolve(CLI_PONTOS_OK);
+  return Promise.resolve(supabaseClient.from('clientes').select('pontos').limit(1)).then(function(r){
+    CLI_PONTOS_OK=!(r && r.error); return CLI_PONTOS_OK; }).catch(function(){ return CLI_PONTOS_OK; });
+}
+function pontosDaCompra(valor){
+  var f=cfgFid(), real=pnum(f.real)||1;
+  return valor>0 ? Math.floor(valor/real+1e-9)*(pnum(f.pontos)||1) : 0;
+}
+function mexerPontos(c,delta,motivo){
+  c.pontos=Math.max(0,Math.round((pnum(c.pontos)+pnum(delta))*100)/100);
+  c.pontosLog=[{d:hoje(), q:Math.round(pnum(delta)*100)/100, m:String(motivo||'').slice(0,80)}].concat(c.pontosLog||[]).slice(0,30);
+}
+function ganharPontos(c,valor,primeira){
+  if(!c || !fidLigada()) return 0;
+  var g=pontosDaCompra(pnum(valor)), b=primeira?pnum(cfgFid().bonusNovo):0;
+  if(b>0) mexerPontos(c,b,'Bônus de primeira compra');
+  if(g>0) mexerPontos(c,g,'Compra de '+money(valor));
+  return g+b;
+}
+function recompensas(){
+  return (cfgFid().recompensas||[]).filter(function(r){ return r && String(r.nome||'').trim() && pnum(r.pontos)>0; })
+    .sort(function(a,b){ return pnum(a.pontos)-pnum(b.pontos); });
+}
+function menorRecompensa(){ var r=recompensas(); return r.length?pnum(r[0].pontos):Infinity; }
+function textoRegraFid(f){
+  f=f||cfgFid();
+  return 'A cada '+money(pnum(f.real)||1)+' em compras você ganha '+num(pnum(f.pontos)||1,0)+(pnum(f.pontos)===1?' ponto':' pontos')+'.'+
+    (pnum(f.bonusNovo)>0?' Na primeira compra ganha mais '+num(pnum(f.bonusNovo),0)+' pontos de boas-vindas.':'');
+}
+function fidPublica(){
+  var f=cfgFid();
+  if(!fidLigada()) return {ativo:false};
+  return {ativo:true, real:pnum(f.real)||1, pontos:pnum(f.pontos)||1, bonusNovo:pnum(f.bonusNovo),
+    texto:String(f.texto||'').trim().slice(0,300),
+    recompensas:recompensas().slice(0,12).map(function(r){ return {nome:String(r.nome).trim().slice(0,80), pontos:pnum(r.pontos), valor:pnum(r.valor)}; })};
+}
+function clienteDaEncomenda(e){ return clientePorTel(e.tel) || acharCliente(e.cliente); }
+function modalResgate(cliId,encId){
+  var c=clienteDe(cliId); if(!c) return;
+  var e=encId?encDe(encId):null, saldo=pnum(c.pontos), rec=recompensas();
+  abrir('<h2>🎁 Trocar pontos</h2><p class="dica"><b>'+esc(c.nome)+'</b> tem <b class="num">'+num(saldo,0)+' pontos</b>.'+
+      (e?' A troca entra na encomenda de '+dataBR(e.entrega)+'.':' Para virar desconto no valor, faça a troca pelo botão 🎁 da encomenda.')+'</p>'+
+    (rec.length?'<div class="lista">'+rec.map(function(r){
+      var pode=saldo>=pnum(r.pontos);
+      return '<div><div class="cresce"><div class="peq b">'+esc(r.nome)+'</div><div class="mini fraco">'+num(pnum(r.pontos),0)+' pontos · '+
+          (pnum(r.valor)>0?money(r.valor)+' de desconto'+(e?'':' (só numa encomenda)'):'brinde')+'</div></div>'+
+        (pode&&(e||!(pnum(r.valor)>0))?'<button class="btn p" data-m="troca:'+esc(r.id)+'">Trocar</button>'
+          :'<span class="mini fraco">'+(pode?'use numa encomenda':'faltam '+num(pnum(r.pontos)-saldo,0))+'</span>')+'</div>';
+    }).join('')+'</div>':semNada('Nenhuma recompensa cadastrada. Cadastre em Loja › Fidelidade.'))+
+    '<button class="btn suave" data-m="fechar" style="margin-top:12px">Fechar</button>',
+    function(a){
+      var m=/^troca:(.+)$/.exec(a); if(!m) return;
+      var r=rec.filter(function(x){ return String(x.id)===m[1]; })[0]; if(!r) return;
+      if(pnum(c.pontos)<pnum(r.pontos)) return toast('Pontos insuficientes');
+      mexerPontos(c,-pnum(r.pontos),'Troca: '+r.nome);
+      if(e){
+        e.resgates=(e.resgates||[]).concat([{nome:r.nome, pontos:pnum(r.pontos), valor:pnum(r.valor), data:hoje()}]);
+        if(pnum(r.valor)>0) e.desconto=Math.round((pnum(e.desconto)+pnum(r.valor))*100)/100;
+        e.querPontos=false; nvEncomenda(e);
+      }
+      salvar(true); nvCliente(c); fechar(); redesenharMantendo();
+      toast('Troca feita: '+r.nome+' 🎁'+(e&&pnum(r.valor)>0?' (−'+money(r.valor)+' na encomenda)':''));
+    });
+}
+function modalAjustePontos(cliId){
+  var c=clienteDe(cliId); if(!c) return;
+  abrir('<h2>Ajustar pontos</h2><p class="dica">'+esc(c.nome)+' tem <b class="num">'+num(pnum(c.pontos),0)+' pontos</b>. '+
+      'Use número negativo para tirar (ex.: −50).</p>'+
+    '<label class="f"><span>Pontos</span><input class="n" id="ajPts" inputmode="decimal" placeholder="50"></label>'+
+    '<label class="f"><span>Motivo</span><input id="ajMot" placeholder="presente de aniversário, correção…"></label>'+
+    '<div class="f2"><button class="btn suave" data-m="fechar">Cancelar</button><button class="btn" data-m="ok">Salvar</button></div>',
+    function(a){ if(a!=='ok') return;
+      var q=pnum(($('#ajPts')||{}).value); if(!q) return toast('Quantos pontos?');
+      mexerPontos(c,q,($('#ajMot')||{}).value||'Ajuste manual'); salvar(true); nvCliente(c); fechar(); redesenharMantendo();
+      toast('Saldo agora: '+num(pnum(c.pontos),0)+' pontos'); });
+}
+function htmlFidCliente(c){
+  if(!cfgFid().ativo || !c || !c.id) return '';
+  var log=(c.pontosLog||[]).slice(0,5).map(function(x){
+    return '<div><div class="cresce mini">'+dataBR(x.d)+' · '+esc(x.m||'')+'</div><div class="num mini b '+(x.q<0?'vermelho':'verde')+'">'+
+      (x.q>0?'+':'')+num(x.q,0)+'</div></div>'; }).join('');
+  return '<div class="card fidCli"><div class="entre"><div><div class="mini fraco">Fidelidade</div>'+
+      '<div class="b" style="font-family:var(--titulo);font-size:20px"><span class="num">'+num(pnum(c.pontos),0)+'</span> pontos</div></div>'+
+      '<div class="envolve"><button class="btn p" data-m="fidTroca">🎁 Trocar</button><button class="btn suave p" data-m="fidAjuste">± Ajustar</button></div></div>'+
+    (log?'<div class="lista" style="margin-top:8px">'+log+'</div>':'')+
+    (CLI_PONTOS_OK?'':'<p class="mini vermelho" style="margin:6px 0 0">Rode o SQL 7.0 para os pontos ficarem guardados na nuvem.</p>')+'</div>';
+}
+/*── Loja › Fidelidade ──*/
+function lojaSecaoFidelidade(){
+  var f=cfgFid(), rec=f.recompensas||[];
+  var html='';
+  if(!CLI_PONTOS_OK) html+='<div class="aviso vermelho"><span class="ico">🧩</span><div><b>Falta um passo no Supabase.</b> '+
+    'O saldo de pontos fica no cadastro do cliente, numa coluna que o SQL da versão 7.0 cria. Rode o SQL uma vez e toque em “Já rodei”.'+
+    '<div class="envolve" style="margin-top:8px"><button class="btn p" data-anl="sql">Ver o SQL</button>'+
+    '<button class="btn suave p" data-fid="sondar">Já rodei</button></div></div></div>';
+  html+='<h3>Programa de pontos</h3><div class="cfgLista">'+
+    campoCard('fidelidade.ativo','Programa de fidelidade ligado',{t:'chk',dica:'Liga o cartão “Troque pontos por recompensas” no cardápio e passa a somar pontos em cada compra.'})+'</div>'+
+    '<div class="card"><div class="grade2">'+
+      campoCard('fidelidade.real','A cada (R$ em compras)',{t:'num',dica:'Conta o valor dos produtos, já com desconto. A entrega não conta.'})+
+      campoCard('fidelidade.pontos','O cliente ganha (pontos)',{t:'num',dec:0})+
+      campoCard('fidelidade.bonusNovo','Bônus na primeira compra (pontos)',{t:'num',dec:0,dica:'0 = sem bônus.'})+
+    '</div>'+
+    '<div class="formula"><b>Como o cliente lê:</b> '+esc(textoRegraFid(f))+'</div>'+
+    campoCard('fidelidade.texto','Regras extras (opcional)',{t:'area',linhas:2,ph:'Ex.: pontos valem por 6 meses. Troca combinada no WhatsApp.'})+
+    '</div>';
+  html+='<h3>Recompensas</h3><div class="card"><p class="dica" style="margin:0 0 10px">Desconto em R$ vira desconto na encomenda na hora da troca. '+
+    'Com R$ zero é brinde (você entrega junto).</p><div class="fidRecs">'+
+    rec.map(function(r,i){
+      return '<div class="fidRec"><label class="f"><span>Recompensa</span><input data-fidr="'+i+':nome" value="'+esc(r.nome||'')+'" placeholder="1 brownie de presente"></label>'+
+        '<label class="f"><span>Pontos</span><input class="n" inputmode="numeric" data-fidr="'+i+':pontos" value="'+campoNum(pnum(r.pontos),0)+'"></label>'+
+        '<label class="f"><span>Desconto (R$)</span><input class="n" inputmode="decimal" data-fidr="'+i+':valor" value="'+campoNum(pnum(r.valor),2)+'"></label>'+
+        '<button class="ibtn" data-fid="rm:'+i+'" aria-label="Remover recompensa">🗑️</button></div>';
+    }).join('')+'</div>'+
+    '<button class="btn suave p" data-fid="add" style="margin-top:6px">+ Recompensa</button></div>';
+  var comPts=(D.clientes||[]).filter(function(c){ return pnum(c.pontos)>0; }).sort(function(a,b){ return pnum(b.pontos)-pnum(a.pontos); });
+  var totPts=comPts.reduce(function(s,c){ return s+pnum(c.pontos); },0), menor=menorRecompensa();
+  html+='<h3>Quem tem pontos</h3><div class="card">'+
+    '<div class="kpis" style="margin:0 0 10px"><div class="kpi"><div class="rot">Clientes com pontos</div><div class="val">'+comPts.length+'</div></div>'+
+    '<div class="kpi"><div class="rot">Já podem trocar</div><div class="val">'+comPts.filter(function(c){ return pnum(c.pontos)>=menor; }).length+'</div></div>'+
+    '<div class="kpi"><div class="rot">Pontos em aberto</div><div class="val">'+num(totPts,0)+'</div></div></div>'+
+    (comPts.length?'<div class="lista">'+comPts.slice(0,10).map(function(c){
+      return '<div><div class="cresce"><div class="peq b corta">'+esc(c.nome)+'</div><div class="mini fraco">'+num(pnum(c.pontos),0)+' pontos'+
+        (pnum(c.pontos)>=menor?' · <span class="verde b">já pode trocar</span>':'')+'</div></div>'+
+        (so9(c.tel)?'<button class="btn suave p" data-fid="zap:'+c.id+'">💬 Avisar saldo</button>':'')+
+        '<button class="ibtn" data-cli-edit="'+c.id+'" aria-label="Abrir '+esc(c.nome)+'">›</button></div>'; }).join('')+'</div>'
+      :semNada('Ninguém tem pontos ainda. Eles entram a cada venda com o nome do cliente e a cada encomenda entregue.'))+
+    (!f.retroFeito && CLI_PONTOS_OK && (D.clientes||[]).some(function(c){ return pnum(c.gasto)>0; })
+      ? '<button class="btn suave" data-fid="retro" style="width:100%;margin-top:12px">🎉 Dar pontos pelas compras que já foram feitas</button>':'')+
+  '</div>';
+  return html;
+}
+function acaoFid(a){
+  var q=a.split(':'), f=cfgFid();
+  if(q[0]==='sondar') return sondarColunaPontos().then(function(ok){ redesenharMantendo();
+    toast(ok?'Tudo certo: os pontos já podem ser guardados ✅':'Ainda não achei a coluna. Rode o SQL 7.0 e tente de novo.'); });
+  if(q[0]==='add'){ f.recompensas=(f.recompensas||[]).concat([{id:uid(),nome:'',pontos:100,valor:0}]); redesenharMantendo(); return gravarCfgLoja('Recompensa criada ✅'); }
+  if(q[0]==='rm'){ f.recompensas.splice(+q[1],1); redesenharMantendo(); return gravarCfgLoja('Recompensa removida'); }
+  if(q[0]==='troca') return modalResgate(q[1],q[2]);
+  if(q[0]==='zap'){ var c=clienteDe(q[1]); if(!c) return;
+    var r=recompensas().filter(function(x){ return pnum(c.pontos)>=pnum(x.pontos); }).pop();
+    var msg='Oi '+String(c.nome||'').split(' ')[0]+'! Você tem '+num(pnum(c.pontos),0)+' pontos na '+(D.cfg.par.negocio||'TudoBrow!')+' 🎁'+
+      (r?' Já dá pra trocar por: '+r.nome+'. Quer usar no próximo pedido?':' Continue juntando: '+textoRegraFid());
+    try{ window.open(urlZap(c.tel,msg),'_blank'); }catch(e){} return; }
+  if(q[0]==='retro'){
+    var lista=(D.clientes||[]).filter(function(c){ return pnum(c.gasto)>0; }), tot=0;
+    lista.forEach(function(c){ tot+=pontosDaCompra(pnum(c.gasto)); });
+    return confirmar('Dar '+num(tot,0)+' pontos para '+lista.length+' clientes?',
+      'Cada cliente ganha os pontos do que já gastou até hoje, pela regra atual ('+esc(textoRegraFid())+' O bônus de primeira compra não entra). Isso só pode ser feito uma vez.',
+      'Dar os pontos',function(){
+        lista.forEach(function(c){ var p=pontosDaCompra(pnum(c.gasto)); if(p>0){ mexerPontos(c,p,'Compras anteriores ao programa'); nvCliente(c); } });
+        f.retroFeito=true; salvar(true); gravarCfgLoja('Pontos distribuídos 🎉'); redesenharMantendo();
+      });
+  }
+}
+document.addEventListener('click',function(ev){
+  var b=ev.target.closest && ev.target.closest('[data-fid]'); if(!b) return;
+  acaoFid(b.getAttribute('data-fid'));
+});
+document.addEventListener('change',function(ev){
+  var el=ev.target; if(!el || !el.hasAttribute || !el.hasAttribute('data-fidr')) return;
+  var q=el.getAttribute('data-fidr').split(':'), r=(cfgFid().recompensas||[])[+q[0]]; if(!r) return;
+  if(!r.id) r.id=uid();
+  r[q[1]] = q[1]==='nome' ? String(el.value||'').trim().slice(0,80) : Math.max(0,pnum(el.value));
+  gravarCfgLoja('Recompensa salva e publicada ✅');
+});
+
+/*════════════════════ 3. MOTIVOS DE RECUSA E CANCELAMENTO ════════════════════
+  A lista é sua: edite em Desempenho › Cancelamentos. Pedido do cardápio
+  guarda o motivo dentro do próprio pedido (dados.motivo). Encomenda manual
+  cancelada vai para D.meta.cancelamentos (sobe junto com o resto).        */
+var MOTIVOS_PADRAO=['Acabou o produto','Fora da área de entrega','Fora do horário ou agenda cheia','Pagamento não confirmado',
+  'Cliente desistiu','Dados ou endereço incompletos','Pedido duplicado ou teste','Suspeita de trote'];
+function motivosCancel(){
+  if(!Array.isArray(D.cfg.motivos) || !D.cfg.motivos.filter(Boolean).length) D.cfg.motivos=MOTIVOS_PADRAO.slice();
+  return D.cfg.motivos.filter(function(m){ return String(m||'').trim(); });
+}
+function modalMotivo(o){
+  var lista=motivosCancel(), sel=null;
+  abrir('<h2>'+esc(o.titulo)+'</h2>'+(o.texto?'<p class="dica">'+o.texto+'</p>':'')+
+    '<div class="mini b" style="margin:6px 0">Qual foi o motivo?</div>'+
+    '<div class="chips motChips" role="radiogroup" aria-label="Motivo">'+lista.map(function(m,i){
+      return '<button type="button" class="chip" role="radio" aria-checked="false" data-m="mot:'+i+'">'+esc(m)+'</button>'; }).join('')+
+      '<button type="button" class="chip" role="radio" aria-checked="false" data-m="mot:outro">Outro…</button></div>'+
+    '<label class="f" id="motOutroCx" style="display:none;margin-top:8px"><span>Escreva o motivo</span><input id="motOutro" maxlength="80"></label>'+
+    (o.tel?'<label class="tgl" for="motZap" style="margin-top:10px"><span class="cresce"><b>Avisar o cliente no WhatsApp</b>'+
+      '<small>Abre a conversa com a mensagem pronta; você confere antes de enviar.</small></span>'+
+      '<input type="checkbox" role="switch" class="sw" id="motZap"'+(o.avisar!==false?' checked':'')+'></label>':'')+
+    (o.teste?'<label class="tgl" for="motTeste"><span class="cresce"><b>Foi teste ou erro de digitação</b>'+
+      '<small>Não entra na análise de cancelamentos.</small></span><input type="checkbox" role="switch" class="sw" id="motTeste"></label>':'')+
+    '<div class="erroLogin" id="motErro"></div>'+
+    '<div class="f2" style="margin-top:12px"><button class="btn suave" data-m="fechar">Voltar</button>'+
+    '<button class="btn perigo" data-m="ok">'+esc(o.botao||'Confirmar')+'</button></div>',
+    function(a){
+      var m=/^mot:(.+)$/.exec(a);
+      if(m){ sel=m[1];
+        Array.prototype.forEach.call(document.querySelectorAll('.motChips .chip'),function(b){
+          var on=b.getAttribute('data-m')===a; b.classList.toggle('on',on); b.setAttribute('aria-checked',on); });
+        var cx=$('#motOutroCx'); if(cx) cx.style.display=sel==='outro'?'':'none';
+        if(sel==='outro'){ var io=$('#motOutro'); if(io) io.focus(); }
+        var z=$('#motZap'), t=sel==='outro'?'':lista[+sel];
+        if(z && /trote|teste|duplicad/i.test(t)) z.checked=false;
+        var te=$('#motTeste'); if(te && /teste|duplicad/i.test(t)) te.checked=true;
+        return; }
+      if(a!=='ok') return;
+      var mot = sel==='outro' ? String(($('#motOutro')||{}).value||'').trim() : (sel!=null?lista[+sel]:'');
+      var er=$('#motErro');
+      if(!mot){ if(er){ er.textContent=sel==='outro'?'Escreva o motivo.':'Escolha um motivo — é ele que mostra onde você está perdendo pedido.'; er.className='erroLogin on'; } return; }
+      return o.aoOk(mot, !!(($('#motZap')||{}).checked), !!(($('#motTeste')||{}).checked));
+    });
+}
+function recusarPedido(id){
+  var p=pedidoDe(id); if(!p) return;
+  var cli=(p.dados||{}).cliente||{};
+  modalMotivo({titulo:'Recusar o pedido #'+p.numero+'?', texto:'Ele fica no histórico como recusado, com o motivo.',
+    botao:'Recusar pedido', tel:so9(cli.tel), avisar:true,
+    aoOk:function(mot,avisar){
+      var dados=Object.assign({},p.dados||{},{motivo:mot, recusadoEm:new Date().toISOString()});
+      return marcarPedido(p,'recusado',{dados:dados}).then(function(){
+        fechar(); pintarBadgePedidos(); redesenharMantendo(); toast('Pedido #'+p.numero+' recusado');
+        if(avisar) try{ window.open(urlZap(cli.tel,'Oi '+(String(cli.nome||'').split(' ')[0])+'! Aqui é da '+(D.cfg.par.negocio||'TudoBrow!')+
+          '. Infelizmente não vamos conseguir atender o pedido #'+p.numero+' agora ('+mot.toLowerCase()+') 😔 Posso te ajudar com outra opção?'),'_blank'); }catch(e){}
+      }).catch(function(){ toast('Não consegui recusar agora. Confira a internet.'); });
+    }});
+}
+function registrarCancelamento(e,mot){
+  var reg={id:uid(), data:hoje(), em:new Date().toISOString(), valor:Math.round(totalEncomenda(e)*100)/100, motivo:mot,
+    modo:e.modoEntrega||(e.endereco?'delivery':'retirada'), canal:e.canal||'', cliente:e.cliente||'', origem:'encomenda'};
+  function guardaLocal(){ D.meta.cancelamentos=(D.meta.cancelamentos||[]).concat([reg]).slice(-400); return true; }
+  if(!e.pedidoId || !supabaseClient || EMERGENCIA) return Promise.resolve(guardaLocal());
+  return Promise.resolve(supabaseClient.from('pedidos_online').select('dados').eq('id',e.pedidoId).maybeSingle()).then(function(r){
+    if(r.error || !r.data) throw r.error||new Error('sem pedido');
+    var dados=Object.assign({},r.data.dados||{},{motivo:mot, canceladoEm:reg.em, valorCancelado:reg.valor});
+    return Promise.resolve(supabaseClient.from('pedidos_online').update({status:'cancelado', atualizado_em:reg.em, dados:dados}).eq('id',e.pedidoId))
+      .then(function(u){ if(u.error) throw u.error; var p=pedidoDe(e.pedidoId); if(p){ p.status='cancelado'; p.dados=dados; } return true; });
+  }).catch(guardaLocal);
+}
+function excluirEncomendaV7(id){
+  var e=encDe(id); if(!e) return;
+  function apaga(msg){ D.encomendas=D.encomendas.filter(function(x){ return x.id!==id; });
+    salvar(true); nvApagarEncomenda(id); fechar(); desenhar(); toast(msg); }
+  if(e.status==='entregue') return confirmar('Excluir a encomenda?','A venda da entrega continua no caixa. Aqui some só o card do funil.','Excluir',function(){ apaga('Encomenda excluída'); });
+  var pago=jaPago(e);
+  modalMotivo({titulo:'Cancelar a encomenda de '+(e.cliente||'cliente')+'?',
+    texto:(pago>0.005?'⚠️ Ela tem <b>'+money(pago)+'</b> de sinal lançado. Se devolveu o dinheiro, apague o sinal (🗑️ ao lado dele) antes de cancelar.<br>':'')+
+      'O motivo entra na análise de cancelamentos.'+(e.pedidoId?' O pedido '+esc(e.pedidoNum||'')+' aparece como cancelado para o cliente.':''),
+    botao:'Cancelar encomenda', tel:so9(e.tel), avisar:false, teste:true,
+    aoOk:function(mot,avisar,teste){
+      return (teste?Promise.resolve():registrarCancelamento(e,mot)).then(function(){
+        apaga(teste?'Encomenda excluída':'Encomenda cancelada · motivo anotado');
+        if(avisar) try{ window.open(urlZap(e.tel,'Oi '+String(e.cliente||'').split(' ')[0]+'! Aqui é da '+(D.cfg.par.negocio||'TudoBrow!')+
+          '. Sua encomenda de '+dataBR(e.entrega)+' foi cancelada ('+mot.toLowerCase()+'). Qualquer dúvida, é só chamar 🧡'),'_blank'); }catch(x){}
+      });
+    }});
+}
+
+/*════════════════════ 4. AVALIAÇÕES PÓS-ENTREGA ════════════════════*/
+var AVAL={lista:null, carregando:false, erro:'', filtro:'todas'};
+/* o Supabase devolve “…+00:00” com microssegundos; o ERP compara em “…Z” */
+function isoUtc(v){ var d=new Date(v); return isFinite(d)?d.toISOString():''; }
+function carregarAvaliacoes(){
+  if(!supabaseClient || EMERGENCIA || AVAL.carregando) return Promise.resolve(false);
+  AVAL.carregando=true;
+  return Promise.resolve(supabaseClient.from('avaliacoes').select('*').order('criado_em',{ascending:false}).limit(500)).then(function(r){
+    if(r.error) throw r.error; AVAL.lista=r.data||[]; AVAL.erro=''; return true;
+  }).catch(function(e){ AVAL.erro=erroPedidos(e); if(AVAL.lista===null) AVAL.lista=[]; return false; })
+    .then(function(ok){ AVAL.carregando=false; if(TELA==='analytics'||TELA==='encomendas') redesenharMantendo(); return ok; });
+}
+function avaliacaoDoPedido(pid){ return (AVAL.lista||[]).filter(function(a){ return a.pedido_id===pid; })[0]||null; }
+function estrelas(n){ n=Math.round(pnum(n)); return '<span class="estrelas" aria-label="'+n+' de 5 estrelas">'+'★★★★★'.slice(0,n)+'<i>'+'★★★★★'.slice(n)+'</i></span>'; }
+function linkAcompErp(pid){
+  var base=String(cfgCard().linkCardapio||linkCardapioSugerido()||'').split('#')[0].split('?')[0];
+  if(!/^https?:\/\//i.test(base)) return '';
+  if(!/\.html$/i.test(base) && !/\/$/.test(base)) base+='/';
+  return base+'?pedido='+pid;
+}
+function msgAval(tipo,o){
+  var a=cfgCard().avaliacao||{}, m=a[tipo]||AVAL_PADRAO[tipo];
+  return String(m).replace(/\{nome\}/g,String(o.nome||'').split(' ')[0]).replace(/\{numero\}/g,o.numero||'')
+    .replace(/\{link\}/g,o.link||'').replace(/\{loja\}/g,D.cfg.par.negocio||'TudoBrow!');
+}
+function pedirAvaliacao(encId){
+  var e=encDe(encId); if(!e || !e.pedidoId) return;
+  var link=linkAcompErp(e.pedidoId);
+  if(!link) return toast('Informe o link do cardápio em Loja › Loja e divulgação');
+  try{ window.open(urlZap(e.tel,msgAval('msgPedir',{nome:e.cliente, numero:e.pedidoNum, link:link})),'_blank'); }catch(x){}
+  e.avalPedida=hoje(); salvar(true); nvEncomenda(e); redesenharMantendo();
+}
+function responderAvaliacao(pid){
+  var a=(AVAL.lista||[]).filter(function(x){ return x.pedido_id===pid; })[0]; if(!a) return;
+  var tipo=pnum(a.nota)>=4?'msgBoa':'msgRuim';
+  try{ window.open(urlZap(a.cliente_tel,msgAval(tipo,{nome:a.cliente_nome, numero:'#'+a.numero})),'_blank'); }catch(x){}
+  var em=new Date().toISOString(); a.respondido_em=em;
+  if(supabaseClient) supabaseClient.from('avaliacoes').update({respondido_em:em}).eq('pedido_id',pid).then(function(){},function(){});
+  redesenharMantendo();
+}
+document.addEventListener('click',function(ev){
+  var b=ev.target.closest && ev.target.closest('[data-aval]'); if(!b) return;
+  var q=b.getAttribute('data-aval').split(':'), v=q.slice(1).join(':');
+  if(q[0]==='pedir') return pedirAvaliacao(v);
+  if(q[0]==='responder') return responderAvaliacao(v);
+  if(q[0]==='filtro'){ AVAL.filtro=v; return redesenharMantendo(); }
+  if(q[0]==='recarregar'){ AVAL.lista=null; redesenharMantendo(); return carregarAvaliacoes(); }
+});
+function htmlAvaliacoes(){
+  if(AVAL.lista===null){ if(!AVAL.carregando) setTimeout(carregarAvaliacoes,0); return '<div class="card"><p class="vazio">Buscando as avaliações…</p></div>'; }
+  if(AVAL.erro==='tabela'||AVAL.erro==='permissao') return '<div class="card"><h2>⭐ Avaliações</h2><p class="dica">Para o cliente avaliar pela página de acompanhamento, '+
+    'falta rodar uma vez o SQL da versão 7.0 no Supabase.</p><button class="btn p" data-anl="sql">Ver o SQL e como rodar</button></div>';
+  var de=faixaDias(ANL.dias)[0], todas=AVAL.lista.filter(function(a){ return isoUtc(a.criado_em)>=de; });
+  var n=todas.length, media=n?todas.reduce(function(s,a){ return s+pnum(a.nota); },0)/n:0;
+  var dist=[5,4,3,2,1].map(function(k){ return {k:k, n:todas.filter(function(a){ return pnum(a.nota)===k; }).length}; });
+  var boas=todas.filter(function(a){ return pnum(a.nota)>=4; }).length, ruins=todas.filter(function(a){ return pnum(a.nota)<=3; });
+  var semResp=ruins.filter(function(a){ return !a.respondido_em; }).length;
+  var tags={}; todas.forEach(function(a){ (Array.isArray(a.tags)?a.tags:[]).forEach(function(t){ var k=(pnum(a.nota)>=4?'+':'−')+t; tags[k]=(tags[k]||0)+1; }); });
+  var tagHtml=Object.keys(tags).sort(function(a,b){ return tags[b]-tags[a]; }).slice(0,10).map(function(k){
+    return '<span class="tag '+(k.charAt(0)==='+'?'verde':'vermelho')+'">'+(k.charAt(0)==='+'?'👍 ':'👎 ')+esc(k.slice(1))+' · '+tags[k]+'</span>'; }).join(' ');
+  var f=AVAL.filtro, vis=todas.filter(function(a){ return f==='comentario'?!!a.comentario : f==='baixas'?pnum(a.nota)<=3 : true; });
+  var filtros=[['todas','Todas'],['comentario','Com comentário'],['baixas','Nota 1 a 3']].map(function(x){
+    return '<button class="chip'+(f===x[0]?' on':'')+'" data-aval="filtro:'+x[0]+'">'+x[1]+'</button>'; }).join('');
+  var lista=vis.slice(0,60).map(function(a){
+    var ruim=pnum(a.nota)<=3;
+    return '<div class="avItem'+(ruim&&!a.respondido_em?' pendente':'')+'"><div class="entre" style="align-items:flex-start"><div class="cresce">'+
+        estrelas(a.nota)+' <b class="peq">'+esc(a.cliente_nome||'Cliente')+'</b> <span class="mini fraco">#'+esc(a.numero)+' · '+horaPedido(a.criado_em)+'</span>'+
+        (a.comentario?'<p class="peq" style="margin:4px 0 0">“'+esc(a.comentario)+'”</p>':'')+
+        ((a.tags||[]).length?'<div class="mini fraco" style="margin-top:3px">'+esc(a.tags.join(' · '))+'</div>':'')+'</div>'+
+      (so9(a.cliente_tel)?'<button class="btn '+(ruim&&!a.respondido_em?'':'suave ')+'p" data-aval="responder:'+a.pedido_id+'">'+
+        (a.respondido_em?'✓ Respondida':ruim?'💬 Resolver':'💬 Agradecer')+'</button>':'')+'</div></div>';
+  }).join('') || semNada(n?'Nenhuma avaliação neste filtro.':'Ainda sem avaliações neste período. Depois de entregar, toque em ⭐ Pedir avaliação na encomenda.');
+  return '<div class="anlTopo">'+
+      '<div class="anlKpi destaque"><span>Nota média</span><b class="num">'+(n?num(media,1):'—')+'</b>'+(n?estrelas(media):'')+'</div>'+
+      '<div class="anlKpi"><span>Avaliações</span><b class="num">'+n+'</b><span class="varZero">no período</span></div>'+
+      '<div class="anlKpi"><span>Gostaram (4 e 5)</span><b class="num">'+(n?pct(boas/n):'—')+'</b></div>'+
+      '<div class="anlKpi"><span>Notas baixas sem resposta</span><b class="num '+(semResp?'vermelho':'')+'">'+semResp+'</b></div></div>'+
+    '<h3>Distribuição</h3><div class="card">'+dist.map(function(x){
+      var p=n?x.n/n:0;
+      return '<div class="avDist"><span class="mini b">'+x.k+' ★</span><span class="funilBarra"><i style="width:'+(p*100).toFixed(1)+'%"></i></span>'+
+        '<span class="mini num">'+x.n+'</span></div>'; }).join('')+
+      (tagHtml?'<div class="mini b" style="margin:12px 0 6px">O que os clientes marcaram</div><div class="envolve">'+tagHtml+'</div>':'')+'</div>'+
+    '<h3>O que disseram</h3><div class="chips">'+filtros+'<button class="chip" data-aval="recarregar">↻ Atualizar</button></div>'+
+    '<div class="card">'+lista+'</div>'+
+    '<details class="card crmCrit"><summary>Mensagens de avaliação (WhatsApp)</summary><div style="margin-top:10px">'+
+      campoCard('avaliacao.msgPedir','Pedir avaliação ({nome}, {numero}, {link})',{t:'area',linhas:3})+
+      campoCard('avaliacao.msgBoa','Agradecer nota 4 ou 5',{t:'area',linhas:2})+
+      campoCard('avaliacao.msgRuim','Resolver nota 1 a 3',{t:'area',linhas:2})+'</div></details>';
+}
+var AVAL_PADRAO={
+  msgPedir:'Oi {nome}! Aqui é da {loja} 🧡 Seu pedido {numero} chegou direitinho? Conta pra gente como foi, leva 10 segundos: {link}',
+  msgBoa:'Oi {nome}! Obrigada pela avaliação do pedido {numero} 🧡 Ficamos muito felizes! Até a próxima fornada 🍫',
+  msgRuim:'Oi {nome}, vi sua avaliação do pedido {numero} e sinto muito que não foi como esperava. Me conta o que aconteceu? Quero resolver pra você.'
+};
+
+/*════════════════════ 5. DESCONTOS (a partir das vendas) ════════════════════*/
+function diaLocal(d){ return new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10); }
+function periodoDias(n,anterior){
+  var ate=new Date(); ate.setHours(12,0,0,0); if(anterior) ate=new Date(ate.getTime()-n*864e5);
+  return [diaLocal(new Date(ate.getTime()-(n-1)*864e5)), diaLocal(ate)];
+}
+function vendasNoPeriodo(de,ate){
+  var out=[], arq=0;
+  Object.keys(D.mov||{}).forEach(function(m){
+    var M=D.mov[m]; if(!M) return;
+    if(M.arquivado){ if(m>=de.slice(0,7) && m<=ate.slice(0,7)) arq++; return; }
+    (M.vendas||[]).forEach(function(v){ if(v.data>=de && v.data<=ate) out.push(v); });
+  });
+  out.arquivados=arq; return out;
+}
+function cupomDaVenda(v){
+  if(v.cupom) return String(v.cupom).toUpperCase();
+  var e=v.enc?encDe(v.enc):null; if(!e) return '';
+  if(e.cupom) return String(e.cupom).toUpperCase();
+  var m=/Cupom ([A-Z0-9_-]+)(?! NÃO)/i.exec(e.obs||''); return m?m[1].toUpperCase():'';
+}
+function partesDesconto(v){
+  var d=pnum(v.desconto); if(!(d>0.005)) return [];
+  var pts=Math.min(d,pnum(v.descPontos)), resto=Math.round((d-pts)*100)/100, out=[];
+  if(pts>0.005) out.push(['Troca de pontos',pts]);
+  if(resto>0.005){ var c=cupomDaVenda(v);
+    out.push([c?'Cupom '+c : v.origem==='encomenda'?'Desconto na encomenda' : v.descontoTipo==='pct'?'Desconto no balcão (%)':'Desconto no balcão (R$)', resto]); }
+  return out;
+}
+function resumoDescontos(vs){
+  var r={n:vs.length, com:0, total:0, pctSoma:0, fat:0, porTipo:{}, porDia:{}};
+  vs.forEach(function(v){
+    var d=pnum(v.desconto); if(!(d>0.005)) return;
+    var sub=subtotalVenda(v); r.com++; r.total+=d; r.fat+=sub-d; r.pctSoma+=sub>0?d/sub:0;
+    r.porDia[v.data]=(r.porDia[v.data]||0)+d;
+    partesDesconto(v).forEach(function(p){ var t=r.porTipo[p[0]]||(r.porTipo[p[0]]={n:0,desc:0,fat:0});
+      t.n++; t.desc+=p[1]; t.fat+=sub-d; });
+  });
+  r.medio=r.com?r.total/r.com:0; r.pctPed=r.n?r.com/r.n:0; r.pctMedio=r.com?r.pctSoma/r.com:0;
+  return r;
+}
+function kpiComp(rot,val,agora,antes,fmt,invertido){
+  var v='';
+  if(antes!=null && isFinite(antes) && antes!==0){ var d=(agora-antes)/Math.abs(antes);
+    if(Math.abs(d)>=0.005){ var bom=invertido?d<0:d>0;
+      v='<span class="var '+(bom?'sobe':'desce')+'">'+(d>0?'▲':'▼')+' '+pct(Math.abs(d))+' vs anterior</span>'; } }
+  return '<div class="anlKpi"><span>'+rot+'</span><b class="num">'+val+'</b>'+v+'</div>';
+}
+function barrasPorDia(de,ate,mapa,fmt){
+  var dias=[], d=new Date(de+'T12:00'), fim=new Date(ate+'T12:00');
+  while(d<=fim){ dias.push(diaLocal(d)); d=new Date(d.getTime()+864e5); }
+  var max=Math.max.apply(null,[0.01].concat(dias.map(function(x){ return pnum(mapa[x]); }))), passo=Math.ceil(dias.length/8);
+  return '<div class="anlDias">'+dias.map(function(x,i){
+    var v=pnum(mapa[x]), mostra=i===dias.length-1 || (i%passo===0 && dias.length-1-i>=Math.ceil(passo*0.7));
+    return '<div class="anlDia" title="'+dataBR(x)+': '+fmt(v)+'"><span class="anlDuo"><i style="height:'+(v?Math.max(3,v/max*100):0).toFixed(0)+'%"></i></span>'+
+      '<span class="anlRot">'+(mostra?x.slice(8)+'/'+x.slice(5,7):'')+'</span></div>'; }).join('')+'</div>';
+}
+function htmlDescontos(){
+  var n=ANL.dias, a=periodoDias(n), b=periodoDias(n,true);
+  var vs=vendasNoPeriodo(a[0],a[1]), va=vendasNoPeriodo(b[0],b[1]), r=resumoDescontos(vs), ra=resumoDescontos(va);
+  var tipos=Object.keys(r.porTipo).sort(function(x,y){ return r.porTipo[y].desc-r.porTipo[x].desc; });
+  var dica = !r.com ? 'Nenhum desconto dado neste período.'
+    : r.pctMedio>0.25 ? 'O desconto médio passa de 25% do pedido. Vale conferir se algum cupom está generoso demais.'
+    : r.pctPed>0.4 ? 'Mais de 40% dos pedidos saem com desconto: o cliente pode estar se acostumando a só comprar com cupom.'
+    : 'Descontos dentro do normal: usados de vez em quando e sem pesar muito no pedido.';
+  return (vs.arquivados?'<div class="aviso azul"><span class="ico">🗄️</span><div>Parte deste período está num mês encerrado: as vendas detalhadas dele não entram aqui.</div></div>':'')+
+    '<div class="anlTopo">'+
+      kpiComp('Pedidos com desconto',num(r.com,0),r.com,ra.com)+
+      kpiComp('Desconto dado',money(r.total),r.total,ra.total,null,true)+
+      kpiComp('Desconto médio',money(r.medio),r.medio,ra.medio,null,true)+
+      kpiComp('% dos pedidos com desconto',pct(r.pctPed),r.pctPed,ra.pctPed,null,true)+
+      kpiComp('Desconto médio sobre o pedido',pct(r.pctMedio),r.pctMedio,ra.pctMedio,null,true)+
+      kpiComp('Faturamento desses pedidos',money(r.fat),r.fat,ra.fat)+'</div>'+
+    '<h3>Desconto por dia</h3><div class="card">'+barrasPorDia(a[0],a[1],r.porDia,money)+
+      '<p class="dica" style="margin:10px 0 0">'+esc(dica)+'</p></div>'+
+    '<h3>Por tipo de desconto</h3><div class="card">'+(tipos.length?'<div class="rolax"><table><thead><tr><th>Tipo</th><th class="n">Pedidos</th>'+
+      '<th class="n">Desconto</th><th class="n">Faturamento</th><th class="n">Ticket</th></tr></thead><tbody>'+tipos.map(function(k){
+        var t=r.porTipo[k]; return '<tr><td class="peq">'+esc(k)+'</td><td class="n">'+t.n+'</td><td class="n">'+money(t.desc)+'</td>'+
+          '<td class="n">'+money(t.fat)+'</td><td class="n">'+money(t.n?t.fat/t.n:0)+'</td></tr>'; }).join('')+'</tbody></table></div>'
+      :semNada('Sem descontos no período.'))+
+    '<p class="mini fraco" style="margin:10px 0 0">Conta as vendas registradas (Vender e encomendas entregues). O cupom do cardápio aparece pelo código.</p></div>';
+}
+
+/*════════════════════ 6. CANCELAMENTOS ════════════════════*/
+var CANC={lista:null, dias:0, carregando:false, erro:'', por:'motivo'};
+function carregarCancelamentos(){
+  if(!supabaseClient || EMERGENCIA){ CANC.lista=[]; CANC.dias=ANL.dias; CANC.erro='offline';
+    if(TELA==='analytics') setTimeout(redesenharMantendo,0); return Promise.resolve(); }
+  if(CANC.carregando) return Promise.resolve();
+  CANC.carregando=true; var de=faixaDias(ANL.dias,true)[0], ate=faixaDias(ANL.dias)[1], dias=ANL.dias;
+  return Promise.resolve(supabaseClient.from('pedidos_online').select('id,numero,status,total,criado_em,atualizado_em,modo,cliente_nome,dados')
+    .gte('criado_em',de).lt('criado_em',ate).order('criado_em',{ascending:false}).limit(3000)).then(function(r){
+      if(r.error) throw r.error; CANC.lista=r.data||[]; CANC.dias=dias; CANC.erro='';
+    }).catch(function(e){ CANC.lista=[]; CANC.erro=erroPedidos(e); })
+    .then(function(){ CANC.carregando=false; if(TELA==='analytics') redesenharMantendo(); });
+}
+function linhasCancel(de,ate){
+  var out=[], deD=de.slice(0,10);
+  (CANC.lista||[]).forEach(function(p){
+    var em=isoUtc(p.criado_em); if(em<de || em>=ate) return;
+    var d=p.dados||{}, canc=p.status==='recusado'||p.status==='cancelado';
+    out.push({online:true, canc:canc, valor:pnum(d.valorCancelado)||pnum(p.total), motivo:d.motivo||'Sem motivo informado',
+      modo:(p.modo||d.modo)==='delivery'?'Entrega':'Retirada', canal:'Cardápio digital',
+      situacao:p.status==='recusado'?'Recusado antes de aceitar':'Cancelado depois de aceito', numero:p.numero, cliente:p.cliente_nome, em:p.criado_em});
+  });
+  var deL=diaLocal(new Date(de)), ateL=diaLocal(new Date(new Date(ate).getTime()-1));
+  (D.meta.cancelamentos||[]).forEach(function(c){
+    if(c.data<deL || c.data>ateL) return;
+    out.push({online:false, canc:true, valor:pnum(c.valor), motivo:c.motivo||'Sem motivo informado', modo:c.modo==='delivery'?'Entrega':'Retirada',
+      canal:!c.canal?'Encomenda':/encomenda/i.test(c.canal)?c.canal:'Encomenda · '+c.canal, situacao:'Cancelado depois de aceito', cliente:c.cliente, em:c.em||c.data});
+  });
+  return out;
+}
+var CORES_CANC=['#f9451b','#592d17','#26c1ff','#e0a100','#1f7a44','#8e7a6b','#c0301a','#9b59b6','#16a085','#bbb'];
+function htmlCancelamentos(){
+  if(CANC.lista===null || CANC.dias!==ANL.dias){ if(!CANC.carregando) setTimeout(carregarCancelamentos,0);
+    return '<div class="card"><p class="vazio">Somando os cancelamentos…</p></div>'; }
+  var fa=faixaDias(ANL.dias), fb=faixaDias(ANL.dias,true);
+  var L=linhasCancel(fa[0],fa[1]), La=linhasCancel(fb[0],fb[1]);
+  var c=L.filter(function(x){ return x.canc; }), ca=La.filter(function(x){ return x.canc; });
+  var onl=L.filter(function(x){ return x.online; }), onlA=La.filter(function(x){ return x.online; });
+  var taxa=onl.length?onl.filter(function(x){ return x.canc; }).length/onl.length:null;
+  var taxaA=onlA.length?onlA.filter(function(x){ return x.canc; }).length/onlA.length:null;
+  var val=c.reduce(function(s,x){ return s+x.valor; },0), valA=ca.reduce(function(s,x){ return s+x.valor; },0);
+  var por=CANC.por, grupos={};
+  c.forEach(function(x){ var k=x[por]||'—', g=grupos[k]||(grupos[k]={n:0,v:0}); g.n++; g.v+=x.valor; });
+  var ks=Object.keys(grupos).sort(function(a,b){ return grupos[b].v-grupos[a].v || grupos[b].n-grupos[a].n; });
+  var ac=0, fatias=ks.map(function(k,i){ var p=val?grupos[k].v/val:grupos[k].n/c.length, ini=ac; ac+=p;
+    return CORES_CANC[i%CORES_CANC.length]+' '+(ini*360).toFixed(1)+'deg '+(ac*360).toFixed(1)+'deg'; }).join(',');
+  var seletor=[['motivo','Motivo'],['modo','Tipo de pedido'],['canal','Canal de venda'],['situacao','Momento']].map(function(x){
+    return '<button class="chip'+(por===x[0]?' on':'')+'" data-canc="por:'+x[0]+'">'+x[1]+'</button>'; }).join('');
+  var tabela=ks.map(function(k,i){ var g=grupos[k];
+    return '<tr><td class="peq"><i class="pontoCor" style="background:'+CORES_CANC[i%CORES_CANC.length]+'"></i>'+esc(k)+'</td>'+
+      '<td class="n">'+money(g.v)+'</td><td class="n">'+g.n+'</td><td class="n">'+money(g.n?g.v/g.n:0)+'</td></tr>'; }).join('');
+  var recentes=c.slice().sort(function(a,b){ return String(b.em).localeCompare(String(a.em)); }).slice(0,12).map(function(x){
+    return '<div><div class="cresce"><div class="peq b corta">'+(x.numero?'#'+x.numero+' · ':'')+esc(x.cliente||'Sem nome')+'</div>'+
+      '<div class="mini fraco">'+esc(x.motivo)+' · '+esc(x.situacao.toLowerCase())+' · '+esc(x.canal)+'</div></div>'+
+      '<div class="num peq">'+money(x.valor)+'</div></div>'; }).join('');
+  return (CANC.erro==='offline'?'<div class="aviso azul"><span class="ico">📴</span><div>Sem internet: aparecem só as encomendas canceladas aqui no ERP. Os pedidos do cardápio voltam quando a conexão voltar.</div></div>':'')+
+    (CANC.erro&&CANC.erro!=='offline'?'<div class="aviso laranja"><span class="ico">⚠️</span><div>Não consegui ler os pedidos do cardápio agora; aparecem só as encomendas.</div></div>':'')+
+    '<div class="anlTopo">'+
+      kpiComp('Cancelados e recusados',num(c.length,0),c.length,ca.length,null,true)+
+      kpiComp('Valor que não entrou',money(val),val,valA,null,true)+
+      kpiComp('Taxa no cardápio',taxa==null?'—':pct(taxa),taxa||0,taxaA,null,true)+
+      kpiComp('Ticket médio cancelado',money(c.length?val/c.length:0),c.length?val/c.length:0,ca.length?valA/ca.length:null,null,true)+'</div>'+
+    '<h3>Análise dos cancelamentos por</h3><div class="chips">'+seletor+'</div>'+
+    '<div class="card">'+(c.length?'<div class="cancGrade"><div class="rosca" style="background:conic-gradient('+fatias+')" role="img" aria-label="Divisão dos cancelamentos"><span></span></div>'+
+      '<div class="rolax cancTab"><table><thead><tr><th>'+esc({motivo:'Motivo',modo:'Tipo',canal:'Canal',situacao:'Momento'}[por])+'</th><th class="n">Valor</th><th class="n">Pedidos</th><th class="n">Ticket</th></tr></thead>'+
+      '<tbody>'+tabela+'</tbody></table></div></div>':semNada('Nenhum pedido cancelado ou recusado neste período 🎉'))+'</div>'+
+    (recentes?'<h3>Os últimos</h3><div class="card"><div class="lista">'+recentes+'</div></div>':'')+
+    '<details class="card crmCrit"><summary>Editar a lista de motivos</summary><p class="dica" style="margin:8px 0">Um motivo por linha. Aparecem como opções ao recusar um pedido ou cancelar uma encomenda.</p>'+
+      '<textarea id="motLista" rows="7">'+esc(motivosCancel().join('\n'))+'</textarea>'+
+      '<div class="envolve" style="margin-top:8px"><button class="btn p" data-canc="salvarMotivos">Salvar motivos</button>'+
+      '<button class="btn suave p" data-canc="padraoMotivos">Voltar ao padrão</button></div></details>';
+}
+document.addEventListener('click',function(ev){
+  var b=ev.target.closest && ev.target.closest('[data-canc]'); if(!b) return;
+  var q=b.getAttribute('data-canc').split(':');
+  if(q[0]==='por'){ CANC.por=q[1]; return redesenharMantendo(); }
+  if(q[0]==='salvarMotivos'){ var l=String(($('#motLista')||{}).value||'').split('\n').map(function(x){ return x.trim().slice(0,80); }).filter(Boolean);
+    if(!l.length) return toast('Deixe pelo menos um motivo'); D.cfg.motivos=l; salvar(true); redesenharMantendo(); return toast('Motivos salvos ✅'); }
+  if(q[0]==='padraoMotivos'){ D.cfg.motivos=MOTIVOS_PADRAO.slice(); salvar(true); redesenharMantendo(); return toast('Lista padrão de volta'); }
+});
+
+/*════════════════════ 7. TEMPO ENTRE AS ETAPAS ════════════════════*/
+function fmtDur(s){ s=Math.round(Math.abs(pnum(s))); if(s<60) return s+'s';
+  var m=Math.floor(s/60), r=s%60; if(m<60) return m+'min'+(r?' '+r+'s':''); return Math.floor(m/60)+'h '+(m%60)+'min'; }
+function htmlTempos(d){
+  var t=d&&d.tempos;
+  if(!t) return '<h3>Tempo entre as etapas</h3><div class="card"><p class="dica" style="margin:0">Para ver quanto tempo o cliente leva de uma etapa '+
+    'para a outra, rode uma vez o SQL da versão 7.0 no Supabase.</p><button class="btn suave p" data-anl="sql" style="margin-top:10px">Ver o SQL</button></div>';
+  var tc=(ANL.comp&&ANL.comp.tempos)||{};
+  var it=[['visita_produto','👀','Visita → produto'],['produto_sacola','🛍️','Produto → sacola'],['sacola_checkout','🧾','Sacola → checkout'],['checkout_pedido','✅','Checkout → pedido']];
+  var pior=null;
+  var html=it.map(function(x){
+    var v=t[x[0]], a=tc[x[0]], cmp='';
+    if(v!=null && a!=null){ var df=pnum(v)-pnum(a);
+      cmp=Math.abs(df)<3?'<span class="varZero">igual ao período anterior</span>'
+        :'<span class="var '+(df>0?'desce':'sobe')+'">'+(df>0?'+':'−')+fmtDur(df)+' vs período anterior</span>'; }
+    if(v!=null && (!pior || pnum(v)>pnum(pior.v))) pior={v:v,k:x[0]};
+    return '<div class="tempoItem"><span class="tempoIc" aria-hidden="true">'+x[1]+'</span><div><span class="mini fraco">'+x[2]+'</span>'+
+      '<b class="num">'+(v==null?'—':fmtDur(v))+'</b>'+cmp+'</div></div>'; }).join('');
+  var conselho={visita_produto:'Demoram para abrir o primeiro produto: destaques e fotos no topo ajudam a decidir mais rápido.',
+    produto_sacola:'Demoram para pôr na sacola: descrição clara, peso e preço à vista tiram a dúvida.',
+    sacola_checkout:'Ficam um tempo na sacola antes de seguir: confira se o pedido mínimo e a entrega estão claros.',
+    checkout_pedido:'O checkout é a etapa mais longa: cada campo obrigatório a menos encurta esse tempo.'}[pior&&pior.k]||'';
+  return '<h3>Tempo entre as etapas</h3><div class="card"><div class="tempos">'+html+'</div>'+
+    (t.visita_pedido!=null?'<p class="peq" style="margin:12px 0 0">Da visita ao pedido enviado: <b class="num">'+fmtDur(t.visita_pedido)+'</b> '+
+      '<span class="mini fraco">('+num(pnum(t.amostra),0)+' pedido(s) medidos)</span></p>':'')+
+    '<p class="dica" style="margin:8px 0 0">'+esc(conselho)+' Os tempos são a mediana: metade das pessoas leva menos que isso.</p></div>';
+}
+
+/*════════════════════ 8. ABAS DO DESEMPENHO ════════════════════*/
+var ABAS_ANL=[['funil','📈','Funil do cardápio'],['descontos','🏷️','Descontos'],['cancelamentos','✖️','Cancelamentos'],['avaliacoes','⭐','Avaliações']];
+function htmlAbasAnl(){
+  return '<div class="chips anlAbas" role="tablist" aria-label="Relatórios">'+ABAS_ANL.map(function(a){
+    var on=(ANL.aba||'funil')===a[0];
+    return '<button class="chip'+(on?' on':'')+'" role="tab" aria-selected="'+on+'" data-anl="aba:'+a[0]+'">'+a[1]+' '+a[2]+'</button>'; }).join('')+'</div>';
+}
+function chipsPeriodoV7(){
+  return '<div class="chips anlPeriodo">'+PERIODOS.map(function(p){
+    return '<button class="chip'+(ANL.dias===p[0]?' on':'')+'" data-anl="dias:'+p[0]+'">'+p[1]+'</button>'; }).join('')+
+    '<button class="chip" data-anl="atualizar">↻ Atualizar</button></div>';
+}
+T.analytics=function(){
+  var aba=ANL.aba||'funil';
+  if(aba==='funil') return htmlAbasAnl()+T_funil();
+  var tit={descontos:'Análise de descontos',cancelamentos:'Análise de cancelamentos',avaliacoes:'Avaliações dos clientes'}[aba];
+  var corpo=aba==='descontos'?htmlDescontos():aba==='cancelamentos'?htmlCancelamentos():htmlAvaliacoes();
+  return htmlAbasAnl()+'<h3>'+tit+'</h3>'+chipsPeriodoV7()+corpo;
+};
+function acaoAnalytics(a){
+  var q=a.split(':');
+  if(q[0]==='aba'){ ANL.aba=q[1]; return redesenharMantendo(); }
+  if(q[0]==='dias'||q[0]==='atualizar'){
+    if(q[0]==='dias') ANL.dias=+q[1];
+    CANC.lista=null; if(q[0]==='atualizar') AVAL.lista=null;
+    if((ANL.aba||'funil')!=='funil'){ redesenharMantendo(); if(q[0]==='dias'){ ANL.dados=null; carregarAnalytics(); } return; }
+  }
+  return acaoAnalyticsBase(a);
+}
+
+/*════════════════════ 9. PEÇAS QUE ENTRAM EM TELAS QUE JÁ EXISTIAM ════════════════════*/
+/* card do pedido novo: CPF e “quer usar pontos” */
+function linhasPedidoV7(d){
+  var h='';
+  if(d.cpf) h+='<div class="mini fraco">🧾 CPF na nota: '+esc(d.cpf)+'</div>';
+  if(d.querPontos){
+    var c=clientePorTel(((d.cliente||{}).telDigitos)||((d.cliente||{}).tel));
+    h+='<div class="aviso laranja" style="margin:8px 0 0"><span class="ico">🎁</span><div>O cliente quer usar os pontos de fidelidade'+
+      (c?': tem <b>'+num(pnum(c.pontos),0)+' pontos</b>'+(pnum(c.pontos)>=menorRecompensa()?'. Depois de aceitar, toque em 🎁 na encomenda para fazer a troca.':', ainda não dá para nenhuma recompensa.')
+        :', mas ainda não tem cadastro (primeira compra).')+'</div></div>';
+  }
+  return h;
+}
+/* etiquetas ao lado do nome, no card da encomenda */
+function tagsEncomendaV7(e){
+  var h='';
+  if(e.querPontos) h+=' <span class="tag laranja">🎁 quer usar pontos</span>';
+  if(e.pedidoId){ var av=avaliacaoDoPedido(e.pedidoId);
+    if(av) h+=' <span class="tag verde" title="Avaliação do cliente">'+'★'.repeat(Math.round(pnum(av.nota)))+'</span>';
+    else if(e.avalPedida) h+=' <span class="tag">avaliação pedida</span>'; }
+  return h;
+}
+/* botões extras do card da encomenda */
+function botoesEncomendaV7(e){
+  var h='';
+  if(fidLigada() && e.status!=='entregue'){
+    var c=clienteDaEncomenda(e);
+    if(c && pnum(c.pontos)>=menorRecompensa()) h+='<button class="btn suave p" data-fid="troca:'+c.id+':'+e.id+'">🎁 Pontos ('+num(pnum(c.pontos),0)+')</button>';
+  }
+  if(e.status==='entregue' && e.pedidoId && so9(e.tel) && !avaliacaoDoPedido(e.pedidoId))
+    h+='<button class="btn suave p" data-aval="pedir:'+e.id+'">⭐ '+(e.avalPedida?'Pedir de novo':'Pedir avaliação')+'</button>';
+  return h;
+}
+function detalhesEncomendaV7(e){
+  return (e.resgates||[]).map(function(r){
+    return '<div class="mini fraco">🎁 '+esc(r.nome)+' ('+num(pnum(r.pontos),0)+' pontos'+(pnum(r.valor)>0?', −'+money(r.valor):'')+')</div>'; }).join('')+
+    (e.cpf?'<div class="mini fraco">🧾 CPF na nota: '+esc(e.cpf)+'</div>':'');
+}
+/* vale o mesmo que o cliente lê no cardápio */
+function checkoutPublico(){
+  var k=cfgCard().checkout||{};
+  return {cpf:!!k.cpf, refObrigatoria:!!k.refObrigatoria, acompanhar:k.acompanhar!==false, avisoAlergenos:k.avisoAlergenos!==false};
+}
+/* alérgenos: texto livre, normalizado em minúsculas e sem repetição */
+var ALERGENOS_COMUNS=['glúten','leite','ovo','amendoim','castanhas','soja','nozes','coco'];
+function normalizarAlergenos(t){
+  var vistos={};
+  return String(t||'').split(/[,;\n]+/).map(function(x){ return x.trim().toLowerCase(); })
+    .filter(function(x){ if(!x || vistos[x]) return false; vistos[x]=1; return true; }).join(', ').slice(0,160);
+}
+
 /*───────────────────────── EVENTOS ─────────────────────────*/
 /* V6.6 · renomeia o produto do box quando ele passou a aceitar os dois tamanhos */
 document.addEventListener('click',function(ev){
@@ -8644,10 +9544,7 @@ document.addEventListener('click',function(ev){
   if(d.zapCli!==undefined){ var pp=d.zapCli.split('|'); return abrirZap(pp[0],pp[1],''); }
   if(d.encNova!==undefined) return modalEncomenda(null);
   if(d.encEdit!==undefined) return modalEncomenda(d.encEdit);
-  if(d.encDel!==undefined) return confirmar('Excluir a encomenda?',
-    'Some do funil. Se já tinha virado venda, a venda continua registrada.','Excluir',
-    function(){ D.encomendas=D.encomendas.filter(function(x){return x.id!==d.encDel;});
-      salvar(true); nvApagarEncomenda(d.encDel); desenhar(); toast('Encomenda excluída'); });
+  if(d.encDel!==undefined) return excluirEncomendaV7(d.encDel);
   if(d.ed!==undefined){ var s=d.ed.split(':'); return modalCadastro(s[0],s[1]); }
   if(d.novo!==undefined){
     if(d.novo==='canal'){ D.cfg.canais.push({nome:'Novo canal',taxa:0}); salvar(true); return desenhar(); }
@@ -8913,7 +9810,7 @@ setInterval(pulsoDeRede, 20000);
   e continua publicando o cardápio no formato antigo. Foi assim que o box
   apareceu com R$ 6,00. Agora o ERP confere a cada 5 minutos (e sempre que
   você volta para a aba) se existe versão nova e mostra o botão de atualizar. */
-var VERSAO_ERP='6.9';
+var VERSAO_ERP='7.0';
 function conferirVersaoErp(){
   if(!/^https?:$/.test(location.protocol) || !window.fetch) return;
   fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){ return r.ok?r.text():''; }).then(function(t){

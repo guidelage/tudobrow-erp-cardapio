@@ -981,6 +981,38 @@ footer a:focus-visible,footer button:focus-visible{outline:2px solid #ff7a4d;out
 .boxTotal small{display:block;font-size:11.5px;opacity:.7;font-weight:400;margin-top:2px}
 @media(hover:hover){ .boxAba:not([disabled]):hover{border-color:var(--laranja)} }
 .btn[disabled]{opacity:.5;pointer-events:none}
+
+/*──────── V7.0 · fidelidade, alérgenos, avaliação ────────*/
+#fidCard{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;cursor:pointer;margin:0 0 12px;
+  background:var(--creme);border-radius:var(--r-m);padding:12px 14px;box-shadow:var(--sombra);color:var(--marrom);font:inherit;
+  border-left:4px solid var(--laranja)}
+#fidCard b{display:block;font-family:var(--titulo);font-weight:600;font-size:15px}
+#fidCard small{display:block;font-size:12.5px;color:var(--fraco);line-height:1.35;margin-top:1px}
+#fidCard .fidIc{font-size:24px}
+#fidCard .cresce{flex:1;min-width:0}
+.fidRecompensa{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--fino)}
+.fidRecompensa b{color:var(--laranja);white-space:nowrap}
+.fidPrev{margin:10px 0 0;padding:10px 12px;border-radius:var(--r-p);background:var(--laranja-claro);font-size:13.5px}
+.avisoAlerg{margin:10px 0 0;padding:10px 12px;border-radius:var(--r-p);background:#fff4d6;font-size:13.5px}
+.prodExtra{display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 0 0;font-size:13px;color:var(--fraco)}
+.avCaixa{margin:16px 0;padding:16px;border-radius:var(--r-m);background:var(--creme2);text-align:left}
+.avCaixa>b{display:block;font-family:var(--titulo);font-size:17px}
+.avCaixa.feito{text-align:center}
+.avCaixa.feito small{display:block;margin-top:6px;color:var(--fraco)}
+.avEstrelas{display:flex;gap:4px;margin:8px 0 2px}
+.avStar{border:0;background:none;font-size:36px;line-height:1;cursor:pointer;color:rgba(89,45,23,.2);padding:2px 3px;transition:transform .12s,color .12s}
+.avStar.on{color:#f5a623}
+.avStar:focus-visible,.avTag:focus-visible{outline:2px solid var(--laranja);outline-offset:2px;border-radius:8px}
+.avStar:active{transform:scale(1.15)}
+.avEstr{display:block;font-size:26px;color:#f5a623;letter-spacing:2px;margin-top:6px}
+.avEstr i{font-style:normal;color:rgba(89,45,23,.2)}
+.avTags{display:flex;flex-wrap:wrap;gap:6px}
+.avTag{border:1.5px solid var(--tenue);background:#fff;border-radius:20px;padding:6px 12px;font-size:13px;cursor:pointer;color:var(--marrom)}
+.avTag.on{border-color:var(--laranja);background:var(--laranja-claro);font-weight:600}
+.avCaixa .btn{margin-top:12px}
+.acPontos{margin:0 0 14px;padding:10px 12px;border-radius:var(--r-p);background:var(--laranja-claro);font-size:14px}
+.acPontos a{color:var(--laranja-esc);font-weight:600}
+@media(prefers-reduced-motion:reduce){ .avStar{transition:none} }
 </style>
 </head>
 <body>
@@ -1902,7 +1934,7 @@ function pintarProduto(){
   var p=prodDe(sel.cod), lista=extrasVisiveis();
   var html='<div class="prodDlg"><div class="prodFoto">'+foto(p,true)+'</div><div class="prodInfo">'+
     '<h2 style="margin-top:14px">'+esc(p.nome)+'</h2>'+
-    (p.obs?'<p class="sub">'+esc(p.obs)+'</p>':'')+
+    (p.obs?'<p class="sub">'+esc(p.obs)+'</p>':'')+htmlInfoProduto(p)+
     '<p class="sub">'+(p.preco>0?'<b>'+htmlPreco(p)+'</b> a unidade'
       :'<b>Preço a combinar.</b> A gente confirma o valor quando receber o pedido.')+'</p>';
   if(lista.length){
@@ -2358,8 +2390,9 @@ function passoEntrega(){
           '<input id="cCompl" placeholder="apto 401, fundos, casa 2" value="'+esc(pedido.complemento)+'"></label>'+
         '</div>'+
         '<div class="recado ruim" id="errNum">Falta o número — sem ele o entregador se perde 🙂</div>'+
-        '<label class="f"><span>Ponto de referência <i>(ajuda o entregador)</i></span>'+
-        '<input id="cRef" placeholder="portão verde, ao lado da padaria" value="'+esc(pedido.referencia)+'"></label>'
+        '<label class="f"><span>Ponto de referência <i>('+(ck().refObrigatoria?'obrigatório':'ajuda o entregador')+')</i></span>'+
+        '<input id="cRef" placeholder="portão verde, ao lado da padaria" value="'+esc(pedido.referencia)+'"></label>'+
+        '<div class="recado ruim" id="errRef">Conta um ponto de referência pro entregador achar 🙂</div>'
       : '')+
     htmlQuando()+
     '<div class="secao">Seus dados</div>'+
@@ -2372,7 +2405,7 @@ function passoEntrega(){
     '<label class="f"><span>WhatsApp <i>(pra confirmar e acompanhar o pedido)</i></span><input id="cTel" type="tel" inputmode="numeric" required '+
       'maxlength="20" pattern="\\(\\d{2}\\) \\d{4,5}-\\d{4}" autocomplete="tel-national" value="'+esc(pedido.tel)+
       '" placeholder="(21) 99998-2929" aria-describedby="errTel"></label>'+
-    '<div class="recado ruim" id="errTel"></div>',
+    '<div class="recado ruim" id="errTel"></div>'+htmlCpf(),
     rodape:'<button class="btn" data-acao="passo2"'+(ehDel&&avaliarEntrega().status==='fora'?' disabled':'')+
       '>Continuar para o pagamento</button>'});
   /* voltou pro passo 1 (ou trocou pra entrega) com o CEP já digitado: calcula de novo */
@@ -2384,6 +2417,7 @@ function lerEntrega(){
   var cp=$('#cCompl'), rf=$('#cRef');
   if(cp) pedido.complemento=cp.value.trim();
   if(rf) pedido.referencia=rf.value.trim();
+  var cf=$('#cCpf'); if(cf) pedido.cpf=mascaraCpf(cf.value);   /* V7.0 */
   if(n) pedido.nome=n.value.trim();
   if(t) pedido.tel=mascaraTel(t.value);   /* V6.1: guarda sempre (21) 99998-2929 */
   if(c) pedido.cep=c.value.trim();
@@ -2405,7 +2439,7 @@ function validarEntrega(){
   var liberada = aceitandoPedidos() || (pedido.quando==='agendar' && podeAgendar());
   if(!liberada || !modoPermitido(pedido.modo)){ passoEntrega(); return false; }
   var falhou=false;
-  ['errNome','errEnd','errZona','errNum','errCep','errTel'].forEach(function(id){
+  ['errNome','errEnd','errZona','errNum','errCep','errTel','errRef','errCpf'].forEach(function(id){
     var el=$('#'+id); if(el) el.classList.remove('on'); });
   if(!pedido.nome){ var a=$('#errNome'); if(a) a.classList.add('on'); falhou=true; }
   if(agendaLigada() && (pedido.quando==='agendar' || !podeAgora()) && !agendamentoValido()){
@@ -2423,7 +2457,9 @@ function validarEntrega(){
     if(avaliarEntrega().status==='fora'){ pintarBannerUber(); falhou=true; }
     if(!pedido.rua){ var b=$('#errEnd'); if(b) b.classList.add('on'); falhou=true; }
     if(!pedido.numero){ var d=$('#errNum'); if(d) d.classList.add('on'); falhou=true; }
+    if(ck().refObrigatoria && !pedido.referencia){ var er=$('#errRef'); if(er) er.classList.add('on'); falhou=true; }
   }
+  if(ck().cpf && pedido.cpf && !cpfValido(pedido.cpf)){ var ecp=$('#errCpf'); if(ecp) ecp.classList.add('on'); falhou=true; }
   return !falhou;
 }
 /*── Passo 2 ──
@@ -2483,6 +2519,7 @@ function passoPagamento(){
     site+balcao+combinar+
     (pedido.modo==='delivery' && CARD.entrega.modo==='app' && !temValorAberto()
       ? '<p class="notaCombinar">Na entrega por app o motorista não recebe pelo pedido: pague aqui. A corrida você paga direto no app.</p>' : '')+
+    htmlUsarPontos()+
     '<label class="f" style="margin-top:16px"><span>Alguma observação? (opcional)</span>'+
       '<input id="cObs" value="'+esc(pedido.obs)+'" placeholder="sem nozes, troco pra R$ 50…"></label>'+
     '<div class="recado ruim" id="errPag">Escolhe como você prefere pagar 🙂</div>',
@@ -2536,7 +2573,9 @@ function passoConfirmacao(){
         : '🏠 Retirada no local')+
       '<br>'+esc(nomePagamento())+
       (pedido.obs?'<br>📝 '+esc(pedido.obs):'')+
-    '</div>'+
+      (ck().cpf&&pedido.cpf?'<br>🧾 CPF na nota: '+esc(pedido.cpf):'')+
+      (CARD.fidelidade&&pedido.querPontos?'<br>🎁 Quero usar meus pontos':'')+
+    '</div>'+htmlAvisoAlergenos()+htmlPontosPrevistos()+
     (CARD.loja.avisoPedido?'<p class="avisoLoja">ℹ️ '+esc(CARD.loja.avisoPedido)+'</p>':'')+
     '<p class="notaCombinar">Ao enviar, o WhatsApp abre com o pedido completo já escrito. É só tocar em enviar lá.</p>',
     rodape:rodapeTotal()+'<button class="btn" data-acao="confirmar" id="btnConfirmar">Enviar pedido</button>'});
@@ -3057,6 +3096,10 @@ function aplicarSnapshot(s){
   if(s.box) CARD.box=s.box;                 /* V6.2: regras do box montado */
   if(s.agenda) CARD.agenda=Object.assign({ativo:false, comLojaFechada:true, antecedenciaH:2, diasMax:7, intervalo:30, obrigatorio:false, aviso:''}, s.agenda);
   if(s.pagamentos) CARD.pagamentos=s.pagamentos;
+  /* V7.0 · programa de pontos e opções do checkout (Loja › Fidelidade / Textos e opções) */
+  CARD.fidelidade = (s.fidelidade && s.fidelidade.ativo) ? s.fidelidade : null;
+  CARD.checkout = Object.assign({cpf:false, refObrigatoria:false, acompanhar:true, avisoAlergenos:true}, s.checkout||{});
+  pintarFidelidade();
   if(s.boasVindas){ CARD.boasVindas=s.boasVindas; CUPOM_BOAS_VINDAS=s.boasVindas.codigo||CUPOM_BOAS_VINDAS;
     var bv=$('#bvCupom'); if(bv) bv.textContent=CUPOM_BOAS_VINDAS; }
   var l=s.loja||{};
@@ -3096,6 +3139,8 @@ function aplicarProdutos(s,naTela){
     if(x.destaque) o.destaque=true;
     if(n2(x.antecedencia)>0) o.antecedencia=n2(x.antecedencia);   /* V6.9: horas de antecedência do produto */
     if(n2(x.precoDe)>o.preco) o.precoDe=n2(x.precoDe);
+    if(x.peso) o.peso=String(x.peso);                 /* V7.0 */
+    if(x.alergenos) o.alergenos=String(x.alergenos);
     return o;
   });
   var ex=(s.adicionais||[]).map(function(x){ return {cod:x.cod, nome:x.nome, cat:'Adicionais', preco:n2(x.preco), obs:''}; });
@@ -3313,7 +3358,9 @@ function pedidoParaEdge(){
               distanciaKm: pedido.distStatus==='ok' ? Math.round(pedido.distanciaKm*10)/10 : null},
     pagamento: pedido.pagamento,
     agendado: agendado() ? {dia:pedido.agDia, hora:pedido.agHora} : null,
-    cupom: pedido.cupom?pedido.cupom.codigo:null
+    cupom: pedido.cupom?pedido.cupom.codigo:null,
+    cpf: (ck().cpf && pedido.cpf) ? pedido.cpf : '',                        /* V7.0 */
+    querPontos: !!(CARD.fidelidade && pedido.querPontos)
   };
 }
 /* Chama a Edge Function. Se ela ainda não existe (ou a rede falha),
@@ -3806,6 +3853,8 @@ function textoPedido(){
     if(CARD.entrega.modo==='bairro' && pedido.zona) L.push('*Bairro:* '+pedido.zona.bairro);
   }
   L.push('*Pagamento:* '+nomePagamento());
+  if(ck().cpf && pedido.cpf) L.push('*CPF na nota:* '+pedido.cpf);
+  if(CARD.fidelidade && pedido.querPontos) L.push('*🎁 Quero usar meus pontos de fidelidade*');
   L.push('');
   L.push('*ITENS*');
   SACOLA.forEach(function(l){
@@ -4240,7 +4289,7 @@ document.addEventListener('click',function(ev){
     case 'acompanhar': return abrirAcompanhamento(alvo.getAttribute('data-id')||PEDIDO_ID);
     case 'fecharAcomp': return fecharAcompanhamento();
     case 'novoPedido': SACOLA=[]; pedido.cupom=null; pedido.pagamento=''; PASSO=1; PEDIDO_NUM=''; ULTIMO_LINK=''; ZAP_ABRIU=false;
-                       pedido.quando='agora'; pedido.agDia=''; pedido.agHora='';
+                       pedido.quando='agora'; pedido.agDia=''; pedido.agHora=''; pedido.querPontos=false;
                        novaJornadaMedicao();          /* V6.5: a próxima sacola é outra jornada no funil */
                        PEDIDO_ID=''; pintarMeuPedido();
                        pintarSacola(); fecharFolha(); return avisoRapido('Sacola nova, pronta pro próximo pedido 🍫');
@@ -4443,7 +4492,7 @@ function guardarMeuPedido(o){
   try{ localStorage.setItem(CHAVE_MEUS, JSON.stringify(l.slice(0,10))); }catch(e){}
 }
 function htmlBotaoAcompanhar(){
-  if(!PEDIDO_ID) return '';
+  if(!PEDIDO_ID || ck().acompanhar===false) return '';
   return '<button class="btn suave" data-acao="acompanhar" data-id="'+esc(PEDIDO_ID)+'" style="margin-top:10px">📍 Acompanhar o pedido</button>';
 }
 var ETAPAS_ACOMP=[
@@ -4460,7 +4509,7 @@ function textoEtapa(k,modo){
 }
 function abrirAcompanhamento(id){
   if(!/^[0-9a-f-]{36}$/i.test(String(id||''))) return;
-  ACOMP.id=id; ACOMP.dados=null;
+  ACOMP.id=id; ACOMP.dados=null; ACOMP.av=null;
   var el=$('#acomp'); if(!el){ el=document.createElement('div'); el.id='acomp'; el.setAttribute('role','dialog'); el.setAttribute('aria-modal','true'); el.setAttribute('aria-label','Acompanhar pedido'); document.body.appendChild(el); }
   el.classList.add('on'); document.body.style.overflow='hidden';
   fecharFolha(); pintarAcompanhamento(); buscarAcompanhamento();
@@ -4482,7 +4531,7 @@ function buscarAcompanhamento(){
     if(r.error) throw r.error;
     ACOMP.dados=r.data||{naoAchou:true}; ACOMP.em=Date.now(); ACOMP.erro='';
     var m=lerMeusPedidos(), x=m.filter(function(z){ return z.id===id; })[0];
-    if(r.data){ if(x){ x.etapa=r.data.etapa; } else m.unshift({id:id, numero:'#'+r.data.numero, em:Date.now(), modo:r.data.modo, etapa:r.data.etapa});
+    if(r.data){ if(x){ x.etapa=r.data.etapa; if(r.data.avaliacao) x.avaliado=true; } else m.unshift({id:id, numero:'#'+r.data.numero, em:Date.now(), modo:r.data.modo, etapa:r.data.etapa});
       try{ localStorage.setItem(CHAVE_MEUS, JSON.stringify(m.slice(0,10))); }catch(e){} }
     if(r.data && /entregue|recusado|cancelado/.test(r.data.etapa)) clearInterval(ACOMP.timer);
     pintarAcompanhamento();
@@ -4500,7 +4549,7 @@ function pintarAcompanhamento(){
   else {
     var ruim=/recusado|cancelado/.test(d.etapa);
     var idx=ETAPAS_ACOMP.map(function(x){ return x.k; }).indexOf(d.etapa);
-    var passos=ruim ? '' : '<ol class="acPassos">'+ETAPAS_ACOMP.map(function(x,i){
+    var passos=(ruim || ck().acompanhar===false) ? '' : '<ol class="acPassos">'+ETAPAS_ACOMP.map(function(x,i){
       var tx=textoEtapa(x.k,d.modo), cls=i<idx?'feito':i===idx?'agora':'';
       return '<li class="'+cls+'"><span class="acBola" aria-hidden="true">'+(i<idx?'✓':i+1)+'</span><div><b>'+esc(tx.t)+'</b>'+
         (i===idx && tx.d?'<small>'+esc(tx.d)+'</small>':'')+'</div></li>'; }).join('')+'</ol>';
@@ -4517,7 +4566,8 @@ function pintarAcompanhamento(){
       '<h2>Pedido #'+esc(d.numero)+'</h2>'+
       (ruim ? '<div class="acRuim"><b>'+(d.etapa==='recusado'?'Não conseguimos atender este pedido':'Pedido cancelado')+'</b>'+
                 '<small>Fale com a gente no WhatsApp que a gente resolve.</small></div>'
-            : '<p class="acAgora">'+esc(textoEtapa(d.etapa,d.modo).t)+'</p>')+dia+passos+
+            : (ck().acompanhar===false && d.etapa!=='entregue' ? '' : '<p class="acAgora">'+esc(textoEtapa(d.etapa,d.modo).t)+'</p>'))+dia+passos+
+      htmlAvaliar(d)+htmlPontosAcomp(d)+
       '<div class="acResumo"><div class="secao">Seu pedido</div>'+itens+
         '<div class="acTotal"><span>'+esc(d.pagamento||'Total')+'</span><b class="num">'+esc(d.totalTxt||money(n2(d.total)))+'</b></div></div>'+
       '<a class="btn zap" target="_blank" rel="noopener" href="'+esc(linkZap('Oi! Sobre o meu pedido #'+d.numero+' 🙂'))+'">💬 Falar com a loja</a>'+
@@ -4530,14 +4580,20 @@ function pintarAcompanhamento(){
 }
 /* "Pedido #1042 · em preparo" no topo do cardápio, por até 2 dias */
 function pintarMeuPedido(){
-  var box=$('#meuPedido');
-  var m=lerMeusPedidos().filter(function(x){ return Date.now()-(x.em||0)<48*3600*1000 && !/entregue|recusado|cancelado/.test(x.etapa||''); })[0];
-  if(!m){ if(box) box.remove(); return; }
+  var box=$('#meuPedido'), lista=lerMeusPedidos();
+  var m=lista.filter(function(x){ return Date.now()-(x.em||0)<48*3600*1000 && !/entregue|recusado|cancelado/.test(x.etapa||''); })[0];
+  /* V7.0: pedido entregue nos últimos 7 dias e ainda sem nota vira convite pra avaliar */
+  var av=m?null:lista.filter(function(x){ return x.etapa==='entregue' && !x.avaliado && Date.now()-(x.em||0)<7*864e5; })[0];
+  if(!m && !av){ if(box) box.remove(); return; }
+  if(m && ck().acompanhar===false){ if(box) box.remove(); return; }
   if(!box){ box=document.createElement('button'); box.id='meuPedido'; box.type='button'; box.setAttribute('data-acao','acompanhar');
     var col=document.querySelector('.colMenu'); if(!col) return; col.insertBefore(box,col.firstChild); }
-  box.setAttribute('data-id',m.id);
-  box.innerHTML='<span aria-hidden="true">📍</span><span class="cresce"><b>Pedido '+esc(m.numero||'')+'</b> · '+
-    esc(m.etapa?textoEtapa(m.etapa,m.modo).t.toLowerCase():'toque para acompanhar')+'</span><span aria-hidden="true">›</span>';
+  var x=m||av;
+  box.setAttribute('data-id',x.id);
+  box.innerHTML = av
+    ? '<span aria-hidden="true">⭐</span><span class="cresce"><b>Como foi o pedido '+esc(x.numero||'')+'?</b> Toque para avaliar</span><span aria-hidden="true">›</span>'
+    : '<span aria-hidden="true">📍</span><span class="cresce"><b>Pedido '+esc(x.numero||'')+'</b> · '+
+      esc(x.etapa?textoEtapa(x.etapa,x.modo).t.toLowerCase():'toque para acompanhar')+'</span><span aria-hidden="true">›</span>';
 }
 function iniciarAcompanhamento(){
   var q=/[?&]pedido=([0-9a-f-]{36})/i.exec(location.search);
@@ -4553,6 +4609,154 @@ function iniciarAcompanhamento(){
   }
   window.addEventListener('popstate',function(){ if(ACOMP.id && !/[?&]pedido=/.test(location.search)) fecharAcompanhamento(); });
 }
+
+
+/*════════ V7.0 · FIDELIDADE, AVALIAÇÃO, ALÉRGENOS E CPF ════════
+  Tudo vem do ERP (Loja › Fidelidade e Loja › Textos e opções). Nada aqui
+  guarda ponto: o saldo mora no ERP. O cardápio só mostra a regra, calcula
+  quanto o pedido deve render e avisa a loja que o cliente quer trocar.    */
+function ck(){ return CARD.checkout||{cpf:false, refObrigatoria:false, acompanhar:true, avisoAlergenos:true}; }
+function regraFid(f){
+  return 'A cada '+money(n2(f.real)||1)+' em compras você ganha '+(n2(f.pontos)||1)+(n2(f.pontos)===1?' ponto':' pontos')+'.'+
+    (n2(f.bonusNovo)>0?' Novos clientes ganham '+n2(f.bonusNovo)+' pontos na primeira compra.':'');
+}
+function pintarFidelidade(){
+  var f=CARD.fidelidade, el=$('#fidCard');
+  if(!f){ if(el) el.remove(); return; }
+  if(!el){ var ch=$('#chips'); if(!ch) return; el=document.createElement('button'); el.id='fidCard'; el.type='button';
+    el.setAttribute('data-fid','ver'); ch.parentNode.insertBefore(el,ch); }
+  el.innerHTML='<span class="fidIc" aria-hidden="true">🎁</span><span class="cresce"><b>Troque pontos por recompensas</b><small>'+esc(regraFid(f))+'</small></span><span aria-hidden="true">›</span>';
+}
+function folhaFidelidade(){
+  var f=CARD.fidelidade; if(!f) return;
+  abrirFolha('<div class="fidFolha"><h2>🎁 Programa de pontos</h2><p class="sub">'+esc(regraFid(f))+'</p>'+
+    (f.texto?'<p class="sub">'+esc(f.texto)+'</p>':'')+
+    ((f.recompensas||[]).length?'<div class="secao">Recompensas</div>'+f.recompensas.map(function(r){
+      return '<div class="fidRecompensa"><span class="cresce">'+esc(r.nome)+'</span><b class="num">'+n2(r.pontos)+' pontos</b></div>'; }).join(''):'')+
+    '<p class="notaCombinar">Os pontos entram quando o pedido é entregue e o saldo aparece na página do seu pedido. '+
+      'Para trocar, marque “Quero usar meus pontos” no pagamento.</p>'+
+    '<button class="btn" data-acao="fechar" style="margin-top:14px">Ver o cardápio</button></div>');
+}
+function pontosPrevistos(){
+  var f=CARD.fidelidade; if(!f) return 0;
+  var base=Math.max(0,subtotal()-desconto());
+  return Math.floor(base/(n2(f.real)||1)+1e-9)*(n2(f.pontos)||1);
+}
+function htmlPontosPrevistos(){
+  var n=pontosPrevistos(); if(!(n>0)) return '';
+  return '<p class="fidPrev">🎁 Com este pedido você ganha cerca de <b>'+n+' pontos</b>'+
+    (n2(CARD.fidelidade.bonusNovo)>0?' (mais '+n2(CARD.fidelidade.bonusNovo)+' se for sua primeira compra)':'')+'.</p>';
+}
+function htmlUsarPontos(){
+  var f=CARD.fidelidade; if(!f || !(f.recompensas||[]).length) return '';
+  var on=!!pedido.querPontos;
+  return '<div class="secao">Fidelidade</div><div class="escolhas"><div class="escolha'+(on?' on':'')+'" data-fid="usar" role="checkbox" tabindex="0" aria-checked="'+on+'">'+
+    '<span class="ic">🎁</span><span class="txt"><b>Quero usar meus pontos neste pedido</b>'+
+    '<small>A loja confere o seu saldo e aplica a recompensa ao confirmar.</small></span><span class="marca">✓</span></div></div>';
+}
+function htmlInfoProduto(p){
+  var h='';
+  if(p.peso) h+='<span>⚖️ '+esc(p.peso)+'</span>';
+  if(p.alergenos) h+='<span>⚠️ Contém: '+esc(p.alergenos)+'</span>';
+  return h?'<p class="prodExtra">'+h+'</p>':'';
+}
+function alergenosSacola(){
+  var v={};
+  SACOLA.forEach(function(l){
+    [l.cod].concat((l.montagem||[]).map(function(m){ return m.cod; })).forEach(function(c){
+      var p=prodDe(c); if(p && p.alergenos) String(p.alergenos).split(/,\s*/).forEach(function(a){ if(a.trim()) v[a.trim()]=1; }); });
+  });
+  return Object.keys(v);
+}
+function htmlAvisoAlergenos(){
+  if(ck().avisoAlergenos===false) return '';
+  var a=alergenosSacola(); if(!a.length) return '';
+  var t=a.length<2?a[0]:a.slice(0,-1).join(', ')+' e '+a[a.length-1];
+  return '<p class="avisoAlerg">⚠️ Os produtos deste pedido contêm <b>'+esc(t)+'</b>.</p>';
+}
+function mascaraCpf(v){
+  var d=String(v||'').replace(/\D/g,'').slice(0,11), r=d.slice(0,3);
+  if(d.length>3) r+='.'+d.slice(3,6); if(d.length>6) r+='.'+d.slice(6,9); if(d.length>9) r+='-'+d.slice(9);
+  return r;
+}
+function cpfValido(v){
+  var d=String(v||'').replace(/\D/g,'');
+  if(d.length!==11 || /^(\d)\1{10}$/.test(d)) return false;
+  for(var t=9;t<11;t++){ var s=0; for(var i=0;i<t;i++) s+=(+d[i])*(t+1-i); if(((s*10)%11)%10!==+d[t]) return false; }
+  return true;
+}
+function htmlCpf(){
+  if(!ck().cpf) return '';
+  return '<label class="f"><span>CPF na nota <i>(opcional)</i></span><input id="cCpf" inputmode="numeric" maxlength="14" '+
+    'autocomplete="off" placeholder="000.000.000-00" value="'+esc(pedido.cpf||'')+'"></label>'+
+    '<div class="recado ruim" id="errCpf">Esse CPF não parece certo. Confere os números? Se preferir, deixe em branco.</div>';
+}
+/*── avaliação na página do pedido (só depois de entregue, uma vez) ──*/
+var TAGS_AVAL=['Sabor','Textura','Embalagem','Pontualidade','Atendimento','Preço'];
+function htmlAvaliar(d){
+  if(!d || d.etapa!=='entregue') return '';
+  var A=ACOMP.av||(ACOMP.av={nota:0, tags:[], txt:'', erro:'', enviando:false});
+  var feita=d.avaliacao||(A.feito&&A.nota);
+  if(feita) return '<div class="avCaixa feito"><b>Obrigado pela avaliação! 🧡</b><span class="avEstr" aria-label="'+feita+' estrelas">'+
+    '★★★★★'.slice(0,feita)+'<i>'+'★★★★★'.slice(feita)+'</i></span>'+
+    (feita>=4 && LOJA.instagram?'<small>Se puder, marque a gente no Instagram: @'+esc(instagramUsuario())+'</small>':'')+'</div>';
+  var est=[1,2,3,4,5].map(function(i){
+    return '<button type="button" class="avStar'+(i<=A.nota?' on':'')+'" data-av="nota:'+i+'" aria-label="'+i+(i===1?' estrela':' estrelas')+'" aria-pressed="'+(i<=A.nota)+'">★</button>'; }).join('');
+  var resto = A.nota ? '<div class="secao">'+(A.nota>=4?'O que você mais gostou?':'O que podemos melhorar?')+' <span class="op">opcional</span></div>'+
+      '<div class="avTags">'+TAGS_AVAL.map(function(t){ var on=A.tags.indexOf(t)>-1;
+        return '<button type="button" class="avTag'+(on?' on':'')+'" data-av="tag:'+t+'" aria-pressed="'+on+'">'+t+'</button>'; }).join('')+'</div>'+
+      '<label class="f" style="margin-top:10px"><span>Quer contar mais? <i>(opcional)</i></span><textarea id="avTxt" rows="3" maxlength="600" placeholder="'+
+        (A.nota>=4?'O que fez a diferença pra você':'Conta o que aconteceu, a gente quer resolver')+'">'+esc(A.txt)+'</textarea></label>'+
+      (A.erro?'<div class="recado ruim on">'+esc(A.erro)+'</div>':'')+
+      '<button class="btn" data-av="enviar"'+(A.enviando?' disabled':'')+'>'+(A.enviando?'Enviando…':'Enviar avaliação')+'</button>' : '';
+  return '<div class="avCaixa"><b>Como foi o seu pedido?</b><div class="avEstrelas" role="group" aria-label="Sua nota">'+est+'</div>'+resto+'</div>';
+}
+function htmlPontosAcomp(d){
+  if(!CARD.fidelidade || !d || d.pontos==null || !(n2(d.pontos)>0)) return '';
+  return '<div class="acPontos">🎁 Você tem <b class="num">'+Math.floor(n2(d.pontos))+' pontos</b> de fidelidade. '+
+    '<a href="#" data-fid="ver">Ver recompensas</a></div>';
+}
+function enviarAvaliacao(){
+  var A=ACOMP.av; if(!A || !A.nota || A.enviando) return;
+  var t=$('#avTxt'); if(t) A.txt=t.value;
+  if(!sb || !sb.rpc){ A.erro='Sem conexão agora. Tente de novo em instantes.'; return pintarAcompanhamento(); }
+  A.enviando=true; A.erro=''; pintarAcompanhamento();
+  Promise.resolve(sb.rpc('avaliar_pedido',{p_id:ACOMP.id, p_nota:A.nota, p_comentario:A.txt||null, p_tags:A.tags})).then(function(r){
+    if(r.error) throw r.error;
+    var o=r.data||{};
+    if(o.ok || o.motivo==='ja_avaliado'){
+      A.feito=true; if(ACOMP.dados) ACOMP.dados.avaliacao=A.nota;
+      var l=lerMeusPedidos(); l.forEach(function(x){ if(x.id===ACOMP.id) x.avaliado=true; });
+      try{ localStorage.setItem(CHAVE_MEUS, JSON.stringify(l)); }catch(e){}
+    } else A.erro = o.motivo==='nao_entregue' ? 'Dá pra avaliar assim que o pedido for entregue 🙂' : 'Não consegui registrar agora. Tente de novo.';
+  }).catch(function(e){
+    A.erro=/does not exist|PGRST202|42883/.test(String(e&&e.message||e))
+      ? 'A avaliação por aqui ainda não está ligada. Conta pra gente no WhatsApp? 🙂' : 'Sem conexão agora. Tente de novo em instantes.';
+  }).then(function(){ A.enviando=false; pintarAcompanhamento(); pintarMeuPedido(); });
+}
+document.addEventListener('click',function(ev){
+  var b=ev.target.closest && ev.target.closest('[data-fid],[data-av]'); if(!b) return;
+  if(b.hasAttribute('data-fid')){
+    var f=b.getAttribute('data-fid'); ev.preventDefault();
+    if(f==='ver'){ if(ACOMP.id) fecharAcompanhamento(); return folhaFidelidade(); }
+    if(f==='usar'){ lerPagamento(); pedido.querPontos=!pedido.querPontos; return passoPagamento(); }
+    return;
+  }
+  var q=b.getAttribute('data-av').split(':'), A=ACOMP.av||(ACOMP.av={nota:0,tags:[],txt:''});
+  var t=$('#avTxt'); if(t) A.txt=t.value;
+  if(q[0]==='nota'){ A.nota=+q[1]; A.erro=''; return pintarAcompanhamento(); }
+  if(q[0]==='tag'){ var i=A.tags.indexOf(q[1]); if(i>-1) A.tags.splice(i,1); else A.tags.push(q[1]); return pintarAcompanhamento(); }
+  if(q[0]==='enviar') return enviarAvaliacao();
+});
+document.addEventListener('input',function(ev){
+  var t=ev.target; if(!t) return;
+  if(t.id==='avTxt' && ACOMP.av){ ACOMP.av.txt=t.value; return; }
+  if(t.id==='cCpf'){ var f=mascaraCpf(t.value); if(f!==t.value) t.value=f; pedido.cpf=f;
+    var e=$('#errCpf'); if(e && e.classList.contains('on') && (!f || cpfValido(f))) e.classList.remove('on'); }
+});
+document.addEventListener('keydown',function(e){
+  if((e.key==='Enter'||e.key===' ') && e.target && e.target.getAttribute && e.target.getAttribute('data-fid')==='usar'){ e.preventDefault(); e.target.click(); }
+});
 
 /*──────── INÍCIO ────────*/
 window.onload=function(){
