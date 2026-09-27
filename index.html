@@ -1013,6 +1013,46 @@ footer a:focus-visible,footer button:focus-visible{outline:2px solid #ff7a4d;out
 .acPontos{margin:0 0 14px;padding:10px 12px;border-radius:var(--r-p);background:var(--laranja-claro);font-size:14px}
 .acPontos a{color:var(--laranja-esc);font-weight:600}
 @media(prefers-reduced-motion:reduce){ .avStar{transition:none} }
+
+/*──────── V7.1 ────────*/
+#notaLoja{display:flex;align-items:center;gap:8px;width:100%;border:0;background:none;cursor:pointer;font:inherit;color:var(--marrom);
+  padding:4px 2px 10px;text-align:left}
+#notaLoja b{font-family:var(--titulo);font-size:17px}
+#notaLoja .notaEstr{color:#f5a623;font-size:19px}
+#notaLoja .cresce{flex:1;font-size:13.5px;color:var(--fraco)}
+#notaLoja .notaVer{font-size:13px;color:var(--laranja-esc);font-weight:600;white-space:nowrap}
+.notaFolha h2 small{font-size:15px;color:var(--fraco);font-weight:500}
+.notaCom{padding:12px 0;border-bottom:1px solid var(--fino)}
+.notaCom p{margin:4px 0 0;font-size:14.5px}
+.notaComTopo{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.avEstr.pequena{display:inline;font-size:15px;margin:0;letter-spacing:1px}
+.avPub{display:flex;gap:8px;align-items:flex-start;margin:12px 0 0;font-size:13.5px;color:var(--fraco);cursor:pointer}
+.avPub input{width:18px;height:18px;margin-top:1px;accent-color:var(--laranja);flex:none}
+.avGoogle{display:block;margin-top:12px;text-decoration:none;text-align:center}
+.ptPainel{text-align:left}
+.ptVoltar{border:0;background:none;color:var(--laranja-esc);font:inherit;font-weight:600;cursor:pointer;padding:4px 0 10px}
+.ptSaldo{background:var(--laranja-claro);border-radius:var(--r-m);padding:14px 16px;margin:0 0 12px;text-align:center}
+.ptSaldo span{display:block;font-size:13px;color:var(--fraco)}
+.ptSaldo b{display:block;font-family:var(--titulo);font-size:38px;line-height:1.1;color:var(--laranja-esc)}
+.ptSaldo small{display:block;color:var(--fraco);margin-top:2px}
+.ptRec{padding:10px 0;border-bottom:1px solid var(--fino)}
+.ptRecTopo{display:flex;gap:10px;align-items:center}
+.ptRecTopo b{color:var(--laranja);white-space:nowrap}
+.ptRec small{display:block;font-size:12.5px;color:var(--fraco);margin-top:4px}
+.ptRec.ok small{color:#1f7a44;font-weight:600}
+.ptBarra{display:block;height:8px;border-radius:6px;background:var(--tenue);margin-top:6px;overflow:hidden}
+.ptBarra i{display:block;height:100%;background:var(--laranja);border-radius:6px}
+.ptRec.ok .ptBarra i{background:#2e9d5c}
+.cancCaixa{margin:14px 0;text-align:center}
+.cancCaixa small{display:block;margin-top:6px;font-size:12.5px;color:var(--fraco)}
+.cancCaixa.aberto{background:var(--creme2);border-radius:var(--r-m);padding:14px;text-align:left}
+.cancCaixa.aberto>b{font-family:var(--titulo);font-size:16px}
+.cancBotoes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cancBotoes .btn{margin:0}
+.btn.perigoso{background:#c0301a}
+.btn.claro{background:var(--creme2);color:var(--marrom);box-shadow:none;border:1.5px solid var(--tenue)}
+.linkZapAc{display:inline-block;color:var(--laranja-esc);font-weight:600;font-size:14px;text-decoration:none;padding:6px 0}
+.recado a{color:inherit;font-weight:700}
 </style>
 </head>
 <body>
@@ -3100,6 +3140,11 @@ function aplicarSnapshot(s){
   CARD.fidelidade = (s.fidelidade && s.fidelidade.ativo) ? s.fidelidade : null;
   CARD.checkout = Object.assign({cpf:false, refObrigatoria:false, acompanhar:true, avisoAlergenos:true}, s.checkout||{});
   pintarFidelidade();
+  /* V7.1 · nota da loja, link do Google e prazo de cancelamento */
+  CARD.avaliacoes = (s.avaliacoes && s.avaliacoes.ativo) ? s.avaliacoes : null;
+  CARD.linkGoogle = (s.avaliacoes && s.avaliacoes.linkGoogle) || '';
+  CARD.cancelamento = s.cancelamento || {janelaMin:5};
+  pintarNotaLoja(); buscarMeusPontos();
   if(s.boasVindas){ CARD.boasVindas=s.boasVindas; CUPOM_BOAS_VINDAS=s.boasVindas.codigo||CUPOM_BOAS_VINDAS;
     var bv=$('#bvCupom'); if(bv) bv.textContent=CUPOM_BOAS_VINDAS; }
   var l=s.loja||{};
@@ -4509,7 +4554,7 @@ function textoEtapa(k,modo){
 }
 function abrirAcompanhamento(id){
   if(!/^[0-9a-f-]{36}$/i.test(String(id||''))) return;
-  ACOMP.id=id; ACOMP.dados=null; ACOMP.av=null;
+  ACOMP.id=id; ACOMP.dados=null; ACOMP.av=null; ACOMP.verPontos=false; ACOMP.canc=null;
   var el=$('#acomp'); if(!el){ el=document.createElement('div'); el.id='acomp'; el.setAttribute('role','dialog'); el.setAttribute('aria-modal','true'); el.setAttribute('aria-label','Acompanhar pedido'); document.body.appendChild(el); }
   el.classList.add('on'); document.body.style.overflow='hidden';
   fecharFolha(); pintarAcompanhamento(); buscarAcompanhamento();
@@ -4531,7 +4576,8 @@ function buscarAcompanhamento(){
     if(r.error) throw r.error;
     ACOMP.dados=r.data||{naoAchou:true}; ACOMP.em=Date.now(); ACOMP.erro='';
     var m=lerMeusPedidos(), x=m.filter(function(z){ return z.id===id; })[0];
-    if(r.data){ if(x){ x.etapa=r.data.etapa; if(r.data.avaliacao) x.avaliado=true; } else m.unshift({id:id, numero:'#'+r.data.numero, em:Date.now(), modo:r.data.modo, etapa:r.data.etapa});
+    if(r.data){ ACOMP.buscadoEm=Date.now(); if(x){ x.etapa=r.data.etapa; if(r.data.avaliacao) x.avaliado=true; }
+      if(r.data.pontos!=null){ CARD.meusPontos=Math.floor(n2(r.data.pontos)); pintarFidelidade(); } else m.unshift({id:id, numero:'#'+r.data.numero, em:Date.now(), modo:r.data.modo, etapa:r.data.etapa});
       try{ localStorage.setItem(CHAVE_MEUS, JSON.stringify(m.slice(0,10))); }catch(e){} }
     if(r.data && /entregue|recusado|cancelado/.test(r.data.etapa)) clearInterval(ACOMP.timer);
     pintarAcompanhamento();
@@ -4565,9 +4611,9 @@ function pintarAcompanhamento(){
       '<p class="acOi">'+(d.nome?'Oi, '+esc(d.nome)+'!':'Olá!')+'</p>'+
       '<h2>Pedido #'+esc(d.numero)+'</h2>'+
       (ruim ? '<div class="acRuim"><b>'+(d.etapa==='recusado'?'Não conseguimos atender este pedido':'Pedido cancelado')+'</b>'+
-                '<small>Fale com a gente no WhatsApp que a gente resolve.</small></div>'
+                '<small>'+(d.cancelado_por==='cliente'?'Cancelado por você, sem custo.':'Fale com a gente no WhatsApp que a gente resolve.')+'</small></div>'
             : (ck().acompanhar===false && d.etapa!=='entregue' ? '' : '<p class="acAgora">'+esc(textoEtapa(d.etapa,d.modo).t)+'</p>'))+dia+passos+
-      htmlAvaliar(d)+htmlPontosAcomp(d)+
+      htmlCancelar(d)+htmlAvaliar(d)+htmlPontosAcomp(d)+
       '<div class="acResumo"><div class="secao">Seu pedido</div>'+itens+
         '<div class="acTotal"><span>'+esc(d.pagamento||'Total')+'</span><b class="num">'+esc(d.totalTxt||money(n2(d.total)))+'</b></div></div>'+
       '<a class="btn zap" target="_blank" rel="noopener" href="'+esc(linkZap('Oi! Sobre o meu pedido #'+d.numero+' 🙂'))+'">💬 Falar com a loja</a>'+
@@ -4576,6 +4622,7 @@ function pintarAcompanhamento(){
         'conferido às '+new Date(ACOMP.em||Date.now()).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+'</p>'+
     '</div>';
   }
+  if(ACOMP.verPontos && d && !d.naoAchou) corpo=htmlPainelPontos(d);   /* V7.1 */
   el.innerHTML='<div class="acPagina">'+topo+corpo+'</div>';
 }
 /* "Pedido #1042 · em preparo" no topo do cardápio, por até 2 dias */
@@ -4625,14 +4672,14 @@ function pintarFidelidade(){
   if(!f){ if(el) el.remove(); return; }
   if(!el){ var ch=$('#chips'); if(!ch) return; el=document.createElement('button'); el.id='fidCard'; el.type='button';
     el.setAttribute('data-fid','ver'); ch.parentNode.insertBefore(el,ch); }
-  el.innerHTML='<span class="fidIc" aria-hidden="true">🎁</span><span class="cresce"><b>Troque pontos por recompensas</b><small>'+esc(regraFid(f))+'</small></span><span aria-hidden="true">›</span>';
+  el.innerHTML='<span class="fidIc" aria-hidden="true">🎁</span><span class="cresce"><b>'+(CARD.meusPontos!=null?'Você tem '+CARD.meusPontos+' pontos':'Troque pontos por recompensas')+'</b><small>'+esc(regraFid(f))+'</small></span><span aria-hidden="true">›</span>';
 }
 function folhaFidelidade(){
   var f=CARD.fidelidade; if(!f) return;
   abrirFolha('<div class="fidFolha"><h2>🎁 Programa de pontos</h2><p class="sub">'+esc(regraFid(f))+'</p>'+
     (f.texto?'<p class="sub">'+esc(f.texto)+'</p>':'')+
-    ((f.recompensas||[]).length?'<div class="secao">Recompensas</div>'+f.recompensas.map(function(r){
-      return '<div class="fidRecompensa"><span class="cresce">'+esc(r.nome)+'</span><b class="num">'+n2(r.pontos)+' pontos</b></div>'; }).join(''):'')+
+    (CARD.meusPontos!=null?'<div class="ptSaldo"><span>Seus pontos</span><b class="num">'+CARD.meusPontos+'</b></div>':'')+
+    ((f.recompensas||[]).length?'<div class="secao">Recompensas</div>'+htmlProgressoPontos(CARD.meusPontos!=null?CARD.meusPontos:null):'')+
     '<p class="notaCombinar">Os pontos entram quando o pedido é entregue e o saldo aparece na página do seu pedido. '+
       'Para trocar, marque “Quero usar meus pontos” no pagamento.</p>'+
     '<button class="btn" data-acao="fechar" style="margin-top:14px">Ver o cardápio</button></div>');
@@ -4699,7 +4746,9 @@ function htmlAvaliar(d){
   var feita=d.avaliacao||(A.feito&&A.nota);
   if(feita) return '<div class="avCaixa feito"><b>Obrigado pela avaliação! 🧡</b><span class="avEstr" aria-label="'+feita+' estrelas">'+
     '★★★★★'.slice(0,feita)+'<i>'+'★★★★★'.slice(feita)+'</i></span>'+
-    (feita>=4 && LOJA.instagram?'<small>Se puder, marque a gente no Instagram: @'+esc(instagramUsuario())+'</small>':'')+'</div>';
+    (feita>=4 && CARD.linkGoogle?'<a class="btn claro avGoogle" href="'+esc(CARD.linkGoogle)+'" target="_blank" rel="noopener">⭐ Avaliar também no Google</a>'+
+      '<small>Leva 20 segundos e ajuda muito quem ainda não conhece a gente 🧡</small>'
+      :(feita>=4 && LOJA.instagram?'<small>Se puder, marque a gente no Instagram: @'+esc(instagramUsuario())+'</small>':''))+'</div>';
   var est=[1,2,3,4,5].map(function(i){
     return '<button type="button" class="avStar'+(i<=A.nota?' on':'')+'" data-av="nota:'+i+'" aria-label="'+i+(i===1?' estrela':' estrelas')+'" aria-pressed="'+(i<=A.nota)+'">★</button>'; }).join('');
   var resto = A.nota ? '<div class="secao">'+(A.nota>=4?'O que você mais gostou?':'O que podemos melhorar?')+' <span class="op">opcional</span></div>'+
@@ -4707,6 +4756,8 @@ function htmlAvaliar(d){
         return '<button type="button" class="avTag'+(on?' on':'')+'" data-av="tag:'+t+'" aria-pressed="'+on+'">'+t+'</button>'; }).join('')+'</div>'+
       '<label class="f" style="margin-top:10px"><span>Quer contar mais? <i>(opcional)</i></span><textarea id="avTxt" rows="3" maxlength="600" placeholder="'+
         (A.nota>=4?'O que fez a diferença pra você':'Conta o que aconteceu, a gente quer resolver')+'">'+esc(A.txt)+'</textarea></label>'+
+      '<label class="avPub"><input type="checkbox" id="avPub"'+(A.publicar?' checked':'')+'> '+
+        '<span>Pode mostrar meu comentário no cardápio, só com meu primeiro nome</span></label>'+
       (A.erro?'<div class="recado ruim on">'+esc(A.erro)+'</div>':'')+
       '<button class="btn" data-av="enviar"'+(A.enviando?' disabled':'')+'>'+(A.enviando?'Enviando…':'Enviar avaliação')+'</button>' : '';
   return '<div class="avCaixa"><b>Como foi o seu pedido?</b><div class="avEstrelas" role="group" aria-label="Sua nota">'+est+'</div>'+resto+'</div>';
@@ -4719,9 +4770,16 @@ function htmlPontosAcomp(d){
 function enviarAvaliacao(){
   var A=ACOMP.av; if(!A || !A.nota || A.enviando) return;
   var t=$('#avTxt'); if(t) A.txt=t.value;
+  var pb=$('#avPub'); if(pb) A.publicar=pb.checked;
   if(!sb || !sb.rpc){ A.erro='Sem conexão agora. Tente de novo em instantes.'; return pintarAcompanhamento(); }
   A.enviando=true; A.erro=''; pintarAcompanhamento();
-  Promise.resolve(sb.rpc('avaliar_pedido',{p_id:ACOMP.id, p_nota:A.nota, p_comentario:A.txt||null, p_tags:A.tags})).then(function(r){
+  var arg={p_id:ACOMP.id, p_nota:A.nota, p_comentario:A.txt||null, p_tags:A.tags, p_publicar:!!A.publicar};
+  Promise.resolve(sb.rpc('avaliar_pedido',arg)).then(function(r){
+    /* banco ainda sem o SQL 7.1: tenta do jeito antigo, sem a permissão de publicar */
+    if(r.error && /PGRST202|p_publicar|42883|does not exist/.test(String(r.error.code||'')+String(r.error.message||''))){
+      delete arg.p_publicar; return Promise.resolve(sb.rpc('avaliar_pedido',arg)); }
+    return r;
+  }).then(function(r){
     if(r.error) throw r.error;
     var o=r.data||{};
     if(o.ok || o.motivo==='ja_avaliado'){
@@ -4738,12 +4796,15 @@ document.addEventListener('click',function(ev){
   var b=ev.target.closest && ev.target.closest('[data-fid],[data-av]'); if(!b) return;
   if(b.hasAttribute('data-fid')){
     var f=b.getAttribute('data-fid'); ev.preventDefault();
-    if(f==='ver'){ if(ACOMP.id) fecharAcompanhamento(); return folhaFidelidade(); }
+    if(f==='ver'){ if(ACOMP.id && $('#acomp') && $('#acomp').classList.contains('on')){ ACOMP.verPontos=true; pintarAcompanhamento(); var ac=$('#acomp'); if(ac) ac.scrollTop=0; return; }
+      return folhaFidelidade(); }
+    if(f==='voltar'){ ACOMP.verPontos=false; return pintarAcompanhamento(); }
     if(f==='usar'){ lerPagamento(); pedido.querPontos=!pedido.querPontos; return passoPagamento(); }
     return;
   }
   var q=b.getAttribute('data-av').split(':'), A=ACOMP.av||(ACOMP.av={nota:0,tags:[],txt:''});
   var t=$('#avTxt'); if(t) A.txt=t.value;
+  var pb=$('#avPub'); if(pb) A.publicar=pb.checked;
   if(q[0]==='nota'){ A.nota=+q[1]; A.erro=''; return pintarAcompanhamento(); }
   if(q[0]==='tag'){ var i=A.tags.indexOf(q[1]); if(i>-1) A.tags.splice(i,1); else A.tags.push(q[1]); return pintarAcompanhamento(); }
   if(q[0]==='enviar') return enviarAvaliacao();
@@ -4756,6 +4817,121 @@ document.addEventListener('input',function(ev){
 });
 document.addEventListener('keydown',function(e){
   if((e.key==='Enter'||e.key===' ') && e.target && e.target.getAttribute && e.target.getAttribute('data-fid')==='usar'){ e.preventDefault(); e.target.click(); }
+});
+
+/*════════ V7.1 · NOTA DA LOJA, PONTOS DO CLIENTE, CANCELAMENTO ════════*/
+function pintarNotaLoja(){
+  var a=CARD.avaliacoes, el=$('#notaLoja');
+  if(!a){ if(el) el.remove(); return; }
+  if(!el){ var ch=$('#fidCard')||$('#chips'); if(!ch) return; el=document.createElement('button'); el.id='notaLoja'; el.type='button';
+    el.setAttribute('data-nota','ver'); ch.parentNode.insertBefore(el,ch); }
+  var m=String(n2(a.media).toFixed(1)).replace('.',',');
+  el.innerHTML='<span class="notaEstr" aria-hidden="true">★</span><b>'+m+'</b><span class="cresce">'+a.total+' avaliações de clientes</span>'+
+    ((a.destaques||[]).length?'<span class="notaVer">ver comentários ›</span>':'');
+  el.setAttribute('aria-label','Nota '+m+' de 5, '+a.total+' avaliações'+((a.destaques||[]).length?'. Ver comentários':''));
+}
+function folhaNotaLoja(){
+  var a=CARD.avaliacoes; if(!a) return;
+  var m=String(n2(a.media).toFixed(1)).replace('.',',');
+  abrirFolha('<div class="notaFolha"><h2>⭐ '+m+' <small>de 5</small></h2><p class="sub">'+a.total+' avaliações de clientes que receberam o pedido.</p>'+
+    (a.destaques||[]).map(function(d){
+      return '<div class="notaCom"><div class="notaComTopo"><b>'+esc(d.nome)+'</b><span class="avEstr pequena" aria-label="'+d.nota+' estrelas">'+
+        '★★★★★'.slice(0,d.nota)+'<i>'+'★★★★★'.slice(d.nota)+'</i></span></div>'+(d.texto?'<p>“'+esc(d.texto)+'”</p>':'')+'</div>'; }).join('')+
+    '<button class="btn" data-acao="fechar" style="margin-top:14px">Ver o cardápio</button></div>');
+}
+/* saldo: pergunta pelo último pedido feito neste aparelho (o link do pedido é o
+   “documento” do cliente; ninguém consulta os pontos de outra pessoa pelo telefone) */
+function buscarMeusPontos(){
+  if(!CARD.fidelidade || !sb || !sb.rpc || CARD.meusPontosBuscado) return;
+  var l=lerMeusPedidos().filter(function(x){ return x.id; }).sort(function(a,b){ return (b.em||0)-(a.em||0); })[0];
+  if(!l) return; CARD.meusPontosBuscado=true;
+  Promise.resolve(sb.rpc('acompanhar_pedido',{p_id:l.id})).then(function(r){
+    if(!r.error && r.data && r.data.pontos!=null){ CARD.meusPontos=Math.floor(n2(r.data.pontos)); pintarFidelidade(); }
+  }).catch(function(){});
+}
+function htmlProgressoPontos(saldo){
+  var f=CARD.fidelidade; if(!f) return '';
+  return (f.recompensas||[]).map(function(r){
+    var p=n2(r.pontos), ok=saldo!=null && saldo>=p, pc=saldo==null?0:Math.min(100,saldo/p*100);
+    return '<div class="ptRec'+(ok?' ok':'')+'"><div class="ptRecTopo"><span class="cresce">'+esc(r.nome)+'</span><b class="num">'+p+' pts</b></div>'+
+      (saldo!=null?'<span class="ptBarra" aria-hidden="true"><i style="width:'+pc.toFixed(0)+'%"></i></span>'+
+        '<small>'+(ok?'✅ Já dá pra trocar! Marque “Quero usar meus pontos” no próximo pedido.':'Faltam '+Math.ceil(p-saldo)+' pontos')+'</small>':'')+'</div>';
+  }).join('');
+}
+function htmlPainelPontos(d){
+  var f=CARD.fidelidade, saldo=d.pontos!=null?Math.floor(n2(d.pontos)):null;
+  var prev=0; if(f && d.etapa!=='entregue' && !/recusado|cancelado/.test(d.etapa||'')) prev=Math.floor(Math.max(0,n2(d.total))/(n2(f.real)||1))*(n2(f.pontos)||1);
+  return '<div class="acCaixa ptPainel"><button class="ptVoltar" data-fid="voltar">‹ Voltar ao pedido</button>'+
+    '<div class="ptSaldo"><span>Seus pontos</span><b class="num">'+(saldo==null?'—':saldo)+'</b>'+
+      (saldo==null?'<small>Os pontos aparecem aqui depois da primeira entrega.</small>':'')+'</div>'+
+    (prev>0?'<p class="fidPrev" style="margin-top:0">⏳ Este pedido vale cerca de <b>'+prev+' pontos</b>, que entram quando ele for entregue.</p>':'')+
+    (f?'<p class="sub">'+esc(regraFid(f))+'</p>'+(f.texto?'<p class="sub">'+esc(f.texto)+'</p>':'')+
+      '<div class="secao">Recompensas</div>'+htmlProgressoPontos(saldo):'<p class="sub">O programa de pontos não está ativo agora.</p>')+
+  '</div>';
+}
+/*── cancelar: só antes de a loja aceitar e dentro do prazo (o banco confere) ──*/
+var MOTIVOS_CLIENTE=['Pedi errado','Mudei de ideia','Vou refazer o pedido','Demorou para confirmar','Outro motivo'];
+function restanteCancelar(d){
+  if(!d || d.etapa!=='recebido' || !d.cancelar_ate) return 0;
+  var r=Date.parse(d.cancelar_ate)-Date.parse(d.agora||d.cancelar_ate)-(Date.now()-(ACOMP.buscadoEm||Date.now()));
+  return isFinite(r)?Math.max(0,r):0;
+}
+function mmss(ms){ var s=Math.ceil(ms/1000); return Math.floor(s/60)+':'+('0'+(s%60)).slice(-2); }
+function zapPedido(d,acao){ return linkZap('Oi! Preciso '+acao+' o pedido #'+(d.numero||'')+'.'); }
+function htmlCancelar(d){
+  if(!d) return '';
+  if(d.etapa==='cancelado' && d.cancelado_por==='cliente') return '<p class="sub" style="text-align:center">Você cancelou este pedido. Se quiser, é só fazer outro 🧡</p>';
+  if(/recusado|cancelado|entregue/.test(d.etapa||'')) return '';
+  var C=ACOMP.canc||(ACOMP.canc={aberto:false, motivo:'', enviando:false, erro:''});
+  var resta=restanteCancelar(d), pix=/pix/i.test(d.pagamento||'');
+  clearInterval(ACOMP.cancTimer);
+  if(resta>0){
+    ACOMP.cancTimer=setInterval(function(){
+      var e=$('#cancTempo'), r=restanteCancelar(ACOMP.dados);
+      if(!e || r<=0){ clearInterval(ACOMP.cancTimer); if(r<=0) pintarAcompanhamento(); return; }
+      e.textContent=mmss(r);
+    },1000);
+    if(!C.aberto) return '<div class="cancCaixa"><button class="btn claro" data-canc="abrir">Cancelar pedido</button>'+
+      '<small>Você pode cancelar sozinho por mais <b id="cancTempo" class="num">'+mmss(resta)+'</b>, enquanto a loja não confirma.</small></div>';
+    return '<div class="cancCaixa aberto"><b>Cancelar o pedido #'+esc(d.numero)+'?</b>'+
+      '<div class="avTags" style="margin:10px 0">'+MOTIVOS_CLIENTE.map(function(m){
+        return '<button type="button" class="avTag'+(C.motivo===m?' on':'')+'" data-canc="motivo:'+m+'" aria-pressed="'+(C.motivo===m)+'">'+m+'</button>'; }).join('')+'</div>'+
+      (pix?'<p class="sub">Se você já pagou o Pix, a loja devolve o valor: mande o comprovante no WhatsApp.</p>':'')+
+      (C.erro?'<div class="recado ruim on">'+C.erro+'</div>':'')+
+      '<div class="cancBotoes"><button class="btn claro" data-canc="fechar">Voltar</button>'+
+      '<button class="btn perigoso" data-canc="confirmar"'+(C.enviando?' disabled':'')+'>'+(C.enviando?'Cancelando…':'Sim, cancelar')+'</button></div>'+
+      '<small>Tempo restante: <b id="cancTempo" class="num">'+mmss(resta)+'</b></small></div>';
+  }
+  return '<div class="cancCaixa"><a class="linkZapAc" href="'+esc(zapPedido(d,'cancelar ou alterar'))+'" target="_blank" rel="noopener">'+
+    '💬 Precisa cancelar ou mudar algo? Fale com a loja no WhatsApp</a></div>';
+}
+function confirmarCancelamento(){
+  var C=ACOMP.canc, d=ACOMP.dados; if(!C || !d || C.enviando) return;
+  if(!C.motivo){ C.erro='Escolha o motivo, rapidinho 🙂'; return pintarAcompanhamento(); }
+  if(!sb || !sb.rpc){ C.erro='Sem conexão agora. Tente de novo.'; return pintarAcompanhamento(); }
+  C.enviando=true; C.erro=''; pintarAcompanhamento();
+  Promise.resolve(sb.rpc('cancelar_pedido_cliente',{p_id:ACOMP.id, p_motivo:C.motivo})).then(function(r){
+    if(r.error) throw r.error;
+    var o=r.data||{};
+    if(o.ok){ ACOMP.canc=null; d.etapa='cancelado'; d.cancelado_por='cliente';
+      var l=lerMeusPedidos(); l.forEach(function(x){ if(x.id===ACOMP.id) x.etapa='cancelado'; });
+      try{ localStorage.setItem(CHAVE_MEUS, JSON.stringify(l)); }catch(e){}
+      pintarMeuPedido(); return buscarAcompanhamento(); }
+    C.erro = o.motivo==='ja_aceito' ? 'A loja acabou de confirmar o seu pedido. Para cancelar, <a href="'+esc(zapPedido(d,'cancelar'))+'" target="_blank" rel="noopener">fale no WhatsApp</a>.'
+      : o.motivo==='prazo' ? 'O prazo para cancelar por aqui acabou. <a href="'+esc(zapPedido(d,'cancelar'))+'" target="_blank" rel="noopener">Fale no WhatsApp</a>.'
+      : 'Não deu para cancelar por aqui. <a href="'+esc(zapPedido(d,'cancelar'))+'" target="_blank" rel="noopener">Fale no WhatsApp</a>.';
+  }).catch(function(){
+    C.erro='Não consegui cancelar agora. <a href="'+esc(zapPedido(d,'cancelar'))+'" target="_blank" rel="noopener">Fale no WhatsApp</a>.';
+  }).then(function(){ if(ACOMP.canc) ACOMP.canc.enviando=false; pintarAcompanhamento(); });
+}
+document.addEventListener('click',function(ev){
+  var b=ev.target.closest && ev.target.closest('[data-canc],[data-nota]'); if(!b) return;
+  if(b.hasAttribute('data-nota')) return folhaNotaLoja();
+  var q=b.getAttribute('data-canc'), C=ACOMP.canc||(ACOMP.canc={aberto:false,motivo:'',enviando:false,erro:''});
+  if(q==='abrir'){ C.aberto=true; C.erro=''; return pintarAcompanhamento(); }
+  if(q==='fechar'){ C.aberto=false; C.erro=''; return pintarAcompanhamento(); }
+  if(q==='confirmar') return confirmarCancelamento();
+  if(q.indexOf('motivo:')===0){ C.motivo=q.slice(7); C.erro=''; return pintarAcompanhamento(); }
 });
 
 /*──────── INÍCIO ────────*/
