@@ -1085,6 +1085,12 @@ a:not([class]):not(p a):not(.recado a):not(small a):not(.sub a){display:inline-f
 #zoomFoto.on{display:flex}
 #zoomFoto img{max-width:100%;max-height:100%;object-fit:contain;touch-action:pinch-zoom}
 #zoomFoto .zoomX{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:12px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.9);font-size:18px;cursor:pointer}
+/* V7.6 · Pix automático */
+.qrMp{width:220px;height:220px;display:block;margin:10px auto;image-rendering:pixelated;border-radius:12px;background:#fff;padding:8px}
+.pixAguarda{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;color:var(--fraco);margin:12px 0}
+.pontinho{width:10px;height:10px;border-radius:50%;background:var(--laranja);flex:none;margin-top:4px;animation:pulsaPix 1.2s infinite}
+@keyframes pulsaPix{50%{opacity:.25}}
+@media(prefers-reduced-motion:reduce){ .pontinho{animation:none} }
 </style>
 </head>
 <body>
@@ -2394,6 +2400,7 @@ function htmlQuando(){
     var ant=antecedenciaMin();
     h+=(ant>=24?'<p class="agNota">⏳ Algum item da sacola pede <b>'+(ant%24?ant+' h':(ant/24)+(ant/24===1?' dia':' dias'))+'</b> de antecedência.</p>':'')+
       (cfgAgenda().aviso?'<p class="agNota">'+esc(cfgAgenda().aviso)+'</p>':'');
+    h+=htmlLotados();
     if(!dias.length) h+='<p class="agNota">Não há horários disponíveis nos próximos dias. Fale com a gente no WhatsApp.</p>';
     else h+='<div class="agDias" role="listbox" aria-label="Dia">'+dias.map(function(x){
         return '<button type="button" class="agDia'+(x.iso===pedido.agDia?' on':'')+'" data-agdia="'+x.iso+'" aria-selected="'+(x.iso===pedido.agDia)+'">'+
@@ -3178,6 +3185,7 @@ function aplicarSnapshot(s){
   CARD.cancelamento = s.cancelamento || {janelaMin:5};
   pintarNotaLoja(); buscarMeusPontos();
   CARD.rastreio = s.rastreio || {}; ligarRastreio();   /* V7.4 */
+  CARD.capacidade = s.capacidade || {ativo:false}; CARD.ocupacao = s.ocupacao || {};   /* V7.6 */
   if(s.boasVindas){ CARD.boasVindas=s.boasVindas; CUPOM_BOAS_VINDAS=s.boasVindas.codigo||CUPOM_BOAS_VINDAS;
     var bv=$('#bvCupom'); if(bv) bv.textContent=CUPOM_BOAS_VINDAS; }
   var l=s.loja||{};
@@ -5030,6 +5038,69 @@ function eventoAnuncio(tipo,item){
   }catch(e){}
 }
 (function(){ var o=medir; medir=function(tipo,item){ var r=o.apply(this,arguments); eventoAnuncio(tipo,item); return r; }; })();
+
+/*════════ V7.6 · LIMITE DE PRODUÇÃO E PIX AUTOMÁTICO ════════*/
+/* o ERP publica quantas unidades cada dia já tem e o limite; o dia em que o
+   pedido não cabe some do agendamento e aparece na nota “sem vaga”.        */
+var LOTADOS=[];
+function capAtiva(){ var c=CARD.capacidade; return !!(c && c.ativo && Array.isArray(c.dias)); }
+function capDia(iso){ return n2(CARD.capacidade.dias[new Date(iso+'T12:00').getDay()]); }
+function unidadesSacola(){ var n=0; SACOLA.forEach(function(l){ var q=n2(l.qtd)||0;
+  if((l.montagem||[]).length) l.montagem.forEach(function(m){ n+=n2(m.qtd)*q; }); else n+=q; }); return n; }
+function semVaga(iso){ if(!capAtiva()) return false; var cap=capDia(iso); return cap>0 && n2((CARD.ocupacao||{})[iso])+unidadesSacola()>cap; }
+function naoProduz(iso){ return capAtiva() && !(capDia(iso)>0); }
+(function(){
+  var o=diasAgenda;
+  diasAgenda=function(){
+    var l=o.apply(this,arguments); if(!capAtiva()){ LOTADOS=[]; return l; }
+    LOTADOS=l.filter(function(x){ return semVaga(x.iso); });
+    return l.filter(function(x){ return !semVaga(x.iso) && !naoProduz(x.iso); });
+  };
+  var oa=podeAgora;
+  podeAgora=function(){ if(!oa.apply(this,arguments)) return false; var hj=diaISOLocal(new Date()); return !(semVaga(hj)||naoProduz(hj)); };
+})();
+function htmlLotados(){
+  if(!LOTADOS.length) return '';
+  return '<p class="agNota">📦 Sem vaga para este pedido em: <b>'+LOTADOS.slice(0,5).map(function(x){ return esc(x.rot)+' '+x.data; }).join(', ')+'</b>. '+
+    'A produção desses dias já está cheia.</p>';
+}
+/* Pix automático: QR Code do próprio pedido e confirmação sozinha */
+var PIXMP={timer:null, ate:0};
+function pixAutomatico(){ return !!(CARD.pagamentos && CARD.pagamentos.pix && CARD.pagamentos.pix.mp); }
+function telaPixPago(){
+  clearInterval(PIXMP.timer);
+  abrirFolha('<div class="pixCaixa"><div class="okGrande" aria-hidden="true">✓</div><h2>Pagamento confirmado!</h2>'+
+    '<p class="sub">Recebemos o seu Pix de <b>'+money(totalFinal())+'</b>. A loja já foi avisada 🧡</p>'+htmlBotaoAcompanhar()+
+    '<button class="btn claro" data-acao="fechar" style="margin-top:8px">Voltar ao cardápio</button></div>');
+}
+function telaPixMp(d){
+  abrirFolha('<div class="pixCaixa"><h2>Pague com PIX</h2><p class="sub">Total <b>'+money(totalFinal())+'</b> · a confirmação é automática</p>'+
+    (d.qr64?'<img class="qrMp" alt="QR Code do Pix deste pedido" src="data:image/png;base64,'+esc(d.qr64)+'">':'')+
+    '<div class="copiaCola" id="pixCodigo">'+esc(d.qr||'')+'</div>'+
+    '<button class="btn" data-acao="copiarPix">Copiar código Pix</button>'+
+    '<p class="pixAguarda" id="pixStatus" role="status"><span class="pontinho" aria-hidden="true"></span> Aguardando o pagamento. Pague pelo app do banco e volte aqui: '+
+      'a tela muda sozinha.</p>'+htmlBotaoAcompanhar()+'</div>');
+  clearInterval(PIXMP.timer); PIXMP.ate=Date.now()+35*60000;
+  PIXMP.timer=setInterval(function(){
+    if(Date.now()>PIXMP.ate){ clearInterval(PIXMP.timer); var st=$('#pixStatus'); if(st) st.textContent='O código expirou. Fale com a loja no WhatsApp para gerar outro.'; return; }
+    Promise.resolve(sb.functions.invoke('pix-mercadopago',{body:{acao:'status',pedido_id:PIXMP.id}})).then(function(r){
+      if(r && r.data && r.data.pago) telaPixPago(); }).catch(function(){});
+  },5000);
+}
+(function(){
+  var o=telaPagamento;
+  telaPagamento=function(res){
+    if(pedido.pagamento!=='pix' || !pixAutomatico() || !PEDIDO_ID || !sb || !sb.functions) return o.apply(this,arguments);
+    var self=this, args=arguments; PIXMP.id=PEDIDO_ID;
+    abrirFolha('<div class="pixCaixa"><h2>Pague com PIX</h2><p class="sub">Gerando o Pix do seu pedido…</p></div>');
+    Promise.resolve(sb.functions.invoke('pix-mercadopago',{body:{acao:'criar',pedido_id:PEDIDO_ID}})).then(function(r){
+      var d=r&&r.data; if(!r || r.error || !d || !d.ok) throw new Error((d&&d.erro)||'falhou');
+      if(d.pago) return telaPixPago();
+      if(!d.qr) throw new Error('sem qr');
+      telaPixMp(d);
+    }).catch(function(){ o.apply(self,args); });            /* qualquer falha: volta para a chave Pix de sempre */
+  };
+})();
 
 /*──────── INÍCIO ────────*/
 window.onload=function(){
